@@ -60,7 +60,11 @@ import { applyWindowBackdrop, windowFloorColour } from './windowBackdrop';
 import { installWindowRecovery } from './crashRecovery';
 import isSupersededNavigation from './navigationAbort';
 import { macWindowOptions } from './macWindowChrome';
-import { shutdownDspHost } from './ipc/dspHost';
+import {
+  shutdownDspHost,
+  endPageOfDspHost,
+  isLibraryPlayingOn,
+} from './ipc/dspHost';
 import { shutdownNativeInference } from './nativeInference';
 import installTaskbarTransport from './taskbarTransport';
 import installGroupMediaKeys from './groupMediaKeys';
@@ -465,7 +469,7 @@ export const createMainWindowFactory = ({
       contents: created.webContents,
       appUrl,
       endPageWork: () =>
-        Promise.allSettled([shutdownNativeInference(), shutdownDspHost()]),
+        Promise.allSettled([shutdownNativeInference(), endPageOfDspHost()]),
       isAway: () => isWindowPutAway(created),
       isMinimized: () => created.isMinimized(),
       log: (message, error) => {
@@ -839,7 +843,7 @@ export const createMainWindowFactory = ({
     // window's first show (`taskbarTransport.ts`). In the same turn as the
     // load, so its IPC handler is registered before the page can have run a
     // line of script to send to.
-    installTaskbarTransport(created, RESOURCES_PATH);
+    installTaskbarTransport(created, RESOURCES_PATH, isLibraryPlayingOn);
     installGroupMediaKeys(created);
     await firstLoad;
     if (created.isDestroyed() || isAppQuitting()) {

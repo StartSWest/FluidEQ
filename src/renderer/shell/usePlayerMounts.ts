@@ -23,6 +23,7 @@ import type { ILibraryTrack } from '../../common/library/types';
 import { usePlaybackOwner } from '../audio/playbackOwner';
 import keepsPlayerMounted from '../audio/playerMount';
 import useSilenceHold, { MEDIA_SILENCE_HOLD_MS } from '../audio/useSilenceHold';
+import { giveUpTakeOver, readTakeOver, useIsTakingOver } from '../dsp/takeOver';
 import {
   readRememberedTransportOwner,
   useLastTransportOwner,
@@ -108,6 +109,14 @@ const usePlayerMounts = ({
   // expanded graph counts as seen: a paused song there is on screen, not
   // behind another tab, and unmounting it blacked the card out.
   const lastTransportOwner = useLastTransportOwner();
+  // A Library song left playing for this page (`dsp/takeOver.ts`): its player
+  // is brought up on whatever tab the window is, or nobody would take it.
+  const isTakingOver = useIsTakingOver();
+  useEffect(() => {
+    if (isTakingOver && !isLibraryOn) {
+      giveUpTakeOver();
+    }
+  }, [isTakingOver, isLibraryOn]);
   const isMediaPlaying =
     playingOwner === 'media' || transportIdentities.media?.isPlaying === true;
   const isMediaHandingOver =
@@ -138,7 +147,8 @@ const usePlayerMounts = ({
     isPlaying:
       playingOwner === 'library' ||
       transportIdentities.library?.isPlaying === true,
-    isHandingOver: transportIdentities.library?.retainWhenHidden === true,
+    isHandingOver:
+      transportIdentities.library?.retainWhenHidden === true || isTakingOver,
     isLastOwner: lastTransportOwner === 'library',
   });
   const keepKaraokeMounted = keepsPlayerMounted({
@@ -186,7 +196,7 @@ const usePlayerMounts = ({
   // Library follows the same eligibility rule. Its providers survive off-tab
   // while a deck is making sound, or while its queue is the last thing played.
   const [hasOpenedLibrary, setHasOpenedLibrary] = useState(
-    () => restoredOwner === 'library',
+    () => restoredOwner === 'library' || readTakeOver() !== undefined,
   );
   // What the now-playing bar asked the Library to show. The nonce is what
   // makes pressing it twice for the same album work: an id alone would look

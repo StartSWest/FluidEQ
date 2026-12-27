@@ -406,6 +406,27 @@ const createNativeMirror = (
     if (volumeStep !== undefined) {
       return volumeStep;
     }
+    // THE SONG THE PAGE BEFORE THIS ONE LEFT PLAYING, taken as it is found:
+    // no load, no cue and no play, each of which would be heard. Whatever is
+    // wanted of it from here on is an ordinary step like any other.
+    const left =
+      loadedPath === undefined && want.mediaPath !== undefined
+        ? options.takeOver?.()
+        : undefined;
+    if (left) {
+      const { deck } = left;
+      options.onTaken?.();
+      if (deck.path === want.mediaPath) {
+        loadedPath = deck.path;
+        deckPath = deck.path;
+        activeDeck = deck.deck;
+        playing = deck.isPlaying;
+        placement.adopt();
+        own(true);
+        standDownElements(deck.positionSeconds);
+        return async () => settleClock();
+      }
+    }
     if (want.mediaPath !== loadedPath) {
       const previous = loadedPath;
       const incoming = want.mediaPath;

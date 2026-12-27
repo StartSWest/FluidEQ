@@ -24,12 +24,20 @@ import useMakerJobControls from '../../../renderer/karaoke/useMakerJobControls';
 
 let mockOwner: string | undefined;
 let mockSmartEqOn = false;
+let mockPlaysAlone = false;
+let mockIsTakingOver = false;
 let mockChatWork: string | undefined;
 let mockSmartPhase: string | undefined;
 let mockIsLoading = false;
 
 jest.mock('../../../renderer/audio/playbackOwner', () => ({
   usePlaybackOwner: () => mockOwner,
+}));
+jest.mock('../../../renderer/library/player/useLibraryPlaysOn', () => ({
+  useLibraryPlaysAlone: () => mockPlaysAlone,
+}));
+jest.mock('../../../renderer/dsp/takeOver', () => ({
+  useIsTakingOver: () => mockIsTakingOver,
 }));
 jest.mock('../../../renderer/utils/continuousEq', () => ({
   useContinuousEq: () => mockSmartEqOn,
@@ -73,6 +81,8 @@ beforeEach(() => {
   sendMessage.mockReset();
   mockOwner = undefined;
   mockSmartEqOn = false;
+  mockPlaysAlone = false;
+  mockIsTakingOver = false;
   mockChatWork = undefined;
   mockSmartPhase = undefined;
   mockIsLoading = false;
@@ -293,6 +303,31 @@ describe('the window’s own holds', () => {
         },
       ),
     ).toEqual([[], ['library'], []]);
+  });
+
+  it('does not hold for a Library song that goes on alone, until something is left to decide', async () => {
+    const after = await page();
+    await after(() => {
+      mockOwner = 'library';
+    });
+    await after(() => {
+      mockPlaysAlone = true;
+    });
+    await after(() => {
+      mockPlaysAlone = false;
+    });
+    expect(told()).toEqual([[], ['library'], [], ['library']]);
+  });
+
+  it('says nothing until a song left playing for it is its own', async () => {
+    mockIsTakingOver = true;
+    mockOwner = 'library';
+    const after = await page();
+    expect(told()).toEqual([]);
+    await after(() => {
+      mockIsTakingOver = false;
+    });
+    expect(told()).toEqual([['library']]);
   });
 
   it('holds while Smart EQ runs, a song at a time', async () => {

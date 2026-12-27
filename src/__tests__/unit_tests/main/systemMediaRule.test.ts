@@ -116,6 +116,22 @@ describe('the rule as the watcher reads it', () => {
     expect(pauseOthers).not.toHaveBeenCalled();
   });
 
+  it('has what is ours give way to a program that starts, and to none found playing', () => {
+    const onStarted = jest.fn();
+    const rule = createExternalPlayerRule(async () => undefined, onStarted);
+    rule.setSinglePlayer(true);
+    rule.heard(reading('Spotify.exe'));
+    rule.heard(reading('Spotify.exe'));
+    expect(onStarted).not.toHaveBeenCalled();
+    rule.heard(reading());
+    rule.heard(reading('Spotify.exe'));
+    expect(onStarted).toHaveBeenCalledTimes(1);
+    rule.setSinglePlayer(false);
+    rule.heard(reading());
+    rule.heard(reading('Spotify.exe'));
+    expect(onStarted).toHaveBeenCalledTimes(1);
+  });
+
   it('leaves both alone when one player at a time is switched off', () => {
     const pauseOthers = jest.fn(() => Promise.resolve());
     const rule = createExternalPlayerRule(pauseOthers);

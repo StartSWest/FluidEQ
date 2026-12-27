@@ -22,8 +22,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *   page. Paused, each keeps its own place and is back at it with the page;
  *   and whether one that plays keeps the page is its listener's choice
  *   (`outOfSight.ts`).
- * - `library`: the Library playing. Its sound is the native player's, but its
- *   queue, the next song and the crossfade are driven from this page.
+ * - `library`: the Library playing, wherever something is left to decide
+ *   about its song: its start, its end, the fade. In between it plays on
+ *   without this page (`libraryPlaysOn.ts`).
  * - `games`: a game's sound being put on, or the music's put back, until its
  *   card is sent. Waiting for a game is main's (`main/ipc/games.ts`).
  * - `maker`: the Karaoke Maker's models at work.

@@ -274,3 +274,22 @@ export const releaseDspSourcePlayback = async (
 };
 
 export const nativeOwnsDspSource = (): boolean => nativeOwns;
+
+/** What the output was last told, for the page after this one (`takeOver.ts`). */
+export const readDspSource = (): ISourceAnalysisUpdate => latest;
+
+/**
+ * The page before this one told the output that, and it is still so: taken
+ * as said and not said again. Said again under an epoch of this page's own,
+ * the song playing would be a new source to the engine, which starts cold.
+ */
+export const seedDspSource = (said: unknown, isOwned: boolean): boolean => {
+  const kept = copySourceAnalysisUpdate(said);
+  if (!kept) {
+    return false;
+  }
+  latest = kept;
+  key = JSON.stringify(latest);
+  nativeOwns = isOwned;
+  return true;
+};

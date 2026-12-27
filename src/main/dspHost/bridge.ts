@@ -18,6 +18,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * the same note at the head of `api.ts`.
  */
 import { ipcRenderer, IpcRendererEvent } from 'electron';
+import {
+  PLAYING_DECK_CHANNEL,
+  type IPlayingDeck,
+} from '../../common/libraryPlaysOn';
 import type { IDspDiagnosticEvent } from '../../common/dsp/diagnostics';
 import type { IDspHostStatus } from '../ipc/dspHost';
 import {
@@ -354,6 +358,9 @@ const setEngineKey = (accelerator: string): Promise<unknown> =>
   ipcRenderer.invoke('engine-key-set', accelerator);
 
 export const dspHostBridge = {
+  /** The song the host is playing, for a page that takes it over. */
+  readPlayingDeck: (): Promise<IPlayingDeck | undefined> =>
+    ipcRenderer.invoke(PLAYING_DECK_CHANNEL),
   /**
    * Each channel of an output with more than two, measured by the engine since
    * the last time it was asked: nothing where nothing new was heard, and null

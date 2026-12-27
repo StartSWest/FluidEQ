@@ -35,7 +35,7 @@ import { onWindowsAudioRestarted } from '../windowsAudioRestarts';
 import { isAppAsleep, sendToApp, wakeApp } from '../windowPage';
 import onWindowMessage from './windowMessages';
 import { registerRemoteAudioPlayback } from './remoteAudioPlayback';
-import { setDspHostRawSharing } from './dspHost';
+import { followLibraryAsleep, setDspHostRawSharing } from './dspHost';
 import {
   audioWorkerEnabled,
   enableAudioWorker,
@@ -477,6 +477,7 @@ export const registerRemoteAudioIpc = ({
     },
   });
   mediaListeners.add(standIn.heardMedia);
+  followLibraryAsleep(standIn.heardLibrary);
 
   /**
    * Share Audio's network, started once and kept: this computer listening on
@@ -709,6 +710,9 @@ export const registerRemoteAudioIpc = ({
     ) {
       // What this computer does with a link is main's to say (`links`).
       return;
+    }
+    if (isLanRemoteAudioSignal(signal)) {
+      standIn.pageSaid(signal);
     }
     lan.sendSignal(signal);
   });

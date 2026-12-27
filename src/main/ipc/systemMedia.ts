@@ -33,6 +33,7 @@ import {
   watchSystemMedia,
 } from '../systemMedia';
 import { createExternalPlayerRule } from '../systemMediaRule';
+import { pauseLibraryAsleep } from './dspHost';
 import onWindowMessage from './windowMessages';
 
 export interface ISystemMediaIpcDeps {
@@ -57,7 +58,9 @@ const registerSystemMediaIpc = ({
   // One player at a time between two programs that are both somebody
   // else's, kept here beside the watcher so it holds while the window's page
   // is let go (`systemMediaRule.ts`). The switch is the window's to say.
-  const rule = createExternalPlayerRule(pauseOtherSystemPlayers);
+  const rule = createExternalPlayerRule(pauseOtherSystemPlayers, () => {
+    pauseLibraryAsleep().catch(() => undefined);
+  });
   let isSinglePlayer = false;
   onWindowMessage(SINGLE_PLAYER_CHANNEL, (event, raw: unknown) => {
     const window = getMainWindow();

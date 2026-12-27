@@ -33,6 +33,7 @@ import { loadLocale } from 'common/i18n';
 import App from './App';
 import { preloadLaunchTour } from './components/featureTour/featureTourPage';
 import ErrorBoundary from './ErrorBoundary';
+import { beginTakeOver } from './dsp/takeOver';
 import watchAppUp from './shell/appUp';
 import { dropRestPicture } from './shell/pageRest';
 import watchWindowSeen from './shell/windowSeen';
@@ -162,6 +163,11 @@ Promise.all([
   }),
   preloadLaunchPages().catch((error: unknown) => {
     reportError('Loading the page the window opens on', error);
+  }),
+  // A Library song the page before this one left playing, before anything of
+  // the player is there to touch it.
+  beginTakeOver().catch((error: unknown) => {
+    reportError('Taking over the song that plays', error);
   }),
   // What it wears, from this computer: opened before that, the window was
   // drawn in FluidEQ's own look and then again in its theme.

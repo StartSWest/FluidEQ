@@ -35,7 +35,16 @@ const EMPTY: ITaskbarTransportState = {
 };
 
 /** The main window owns its toolbar and IPC for exactly its own lifetime. */
-const installTaskbarTransport = (window: BrowserWindow, assetsPath: string) => {
+const installTaskbarTransport = (
+  window: BrowserWindow,
+  assetsPath: string,
+  /**
+   * A Library song goes on without the page that is going
+   * (`libraryPlaysOn.ts`): its buttons stay as they are, and a press has the
+   * page back to answer it.
+   */
+  isPlayingOn: () => boolean = () => false,
+) => {
   if (process.platform !== 'win32') {
     return;
   }
@@ -237,7 +246,7 @@ const installTaskbarTransport = (window: BrowserWindow, assetsPath: string) => {
   nativeTheme.on('updated', update);
   window.webContents.on('render-process-gone', clear);
   window.webContents.on('did-start-navigation', (event) => {
-    if (event.isMainFrame && !event.isSameDocument) {
+    if (event.isMainFrame && !event.isSameDocument && !isPlayingOn()) {
       clear();
     }
   });

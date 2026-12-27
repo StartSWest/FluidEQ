@@ -35,6 +35,7 @@ import {
   writePlaybackMemory,
 } from './playbackMemory';
 import type { IPendingRestore } from './pendingRestore';
+import { readTakeOver } from '../../dsp/takeOver';
 
 export interface ISessionMemory {
   /**
@@ -182,10 +183,17 @@ export const useSessionMemory = (options: {
           stillThere === undefined ? 0 : keptOrder.indexOf(stillThere),
         );
         const restoreTrackId = keptOrder[position];
-        const restoreMs = restorablePositionMs(
-          memory.positionMs,
-          durationById.get(restoreTrackId),
-        );
+        // The song this page takes over as it plays (`dsp/takeOver.ts`) is
+        // where the host has it, and goes on: nobody stopped it.
+        const taken = readTakeOver();
+        const isTaken = taken?.trackId === restoreTrackId;
+        const restoreMs =
+          taken && isTaken
+            ? taken.deck.positionSeconds * 1_000
+            : restorablePositionMs(
+                memory.positionMs,
+                durationById.get(restoreTrackId),
+              );
         /**
          * Cued, never started — and that is unconditional.
          *
@@ -203,6 +211,9 @@ export const useSessionMemory = (options: {
         pendingRestore.current = {
           trackId: restoreTrackId,
           positionMs: restoreMs ?? 0,
+          ...(taken && isTaken && taken.deck.isPlaying
+            ? { startsPlaying: true }
+            : {}),
         };
         if (restoreMs !== undefined) {
           setPositionMs(restoreMs);

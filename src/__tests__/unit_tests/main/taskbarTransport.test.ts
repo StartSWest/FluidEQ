@@ -58,6 +58,7 @@ let delivered: unknown[][];
 let accept: boolean;
 let visible: boolean;
 let minimized: boolean;
+let isPlayingOn = false;
 let window: BrowserWindow;
 const state: ITaskbarTransportState = {
   canToggle: true,
@@ -94,6 +95,7 @@ beforeEach(() => {
   accept = true;
   visible = true;
   minimized = false;
+  isPlayingOn = false;
   theme.shouldUseDarkColorsForSystemIntegratedUI = true;
   const contents = Object.assign(new EventEmitter(), {
     mainFrame: {},
@@ -132,6 +134,7 @@ beforeEach(() => {
   installTaskbarTransport(
     window,
     path.resolve(__dirname, '../../../../assets'),
+    () => isPlayingOn,
   );
 });
 afterEach(() => {
@@ -300,6 +303,19 @@ const expectClearedToolbar = () => {
     ['hidden'],
   ]);
 };
+
+it('leaves the buttons to a song that goes on without the page, and sends a press on', () => {
+  publish({ ...state, isPlaying: true });
+  const shown = updates;
+  isPlayingOn = true;
+  window.webContents.emit('did-start-navigation', {
+    isMainFrame: true,
+    isSameDocument: false,
+  });
+  expect(updates).toBe(shown);
+  buttons[1].click?.();
+  expect(delivered).toEqual([['taskbar-transport-action', 'toggle']]);
+});
 
 it('retries a refused shell write on show and clears stale controls on navigation/crash', () => {
   accept = false;

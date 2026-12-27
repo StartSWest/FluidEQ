@@ -55,6 +55,7 @@ jest.mock('../../../main/remoteAudioCredentials', () => ({
 }));
 jest.mock('../../../main/ipc/dspHost', () => ({
   setDspHostRawSharing: jest.fn().mockResolvedValue(undefined),
+  followLibraryAsleep: jest.fn(),
 }));
 
 // eslint-disable-next-line import/first -- the mocks above must be in place first

@@ -512,6 +512,8 @@ export const useNativeMirror = (
         claimSource: built?.claimSource,
         readHostPosition: built?.readHostPosition,
         onTrackRefused: () => optionsRef.current?.onTrackRefused?.(),
+        takeOver: built?.takeOver,
+        onTaken: built?.onTaken,
         onPlacement: setPlacementHeld,
         onClockTrack: (path) => optionsRef.current?.onClockTrack?.(path),
       },

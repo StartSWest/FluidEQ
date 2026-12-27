@@ -22,6 +22,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import { useSyncExternalStore } from 'react';
 import { onHostClientChange, readHostClient, THostClient } from './hostLease';
 import { hasResidentHost, releaseResidentHost } from './nativeBackend';
+import { readTakeOver } from './takeOver';
 
 const wanting = new Map<THostClient, number>();
 
@@ -94,7 +95,10 @@ export const holdHost = (client: THostClient): (() => void) => {
  * was a second in by the time the host took it over from there.
  */
 export const takesHostOver = (client: THostClient): boolean =>
-  otherHolds(client) || hasResidentHost();
+  otherHolds(client) ||
+  hasResidentHost() ||
+  // Playing for the page before this one (`takeOver.ts`).
+  (client === 'library' && readTakeOver() !== undefined);
 
 /** Players taking the host over, their elements kept quiet until it has. */
 const quiet = new Map<THostClient, number>();

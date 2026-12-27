@@ -31,7 +31,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  * line, and is written through the store's own write path in main.
  */
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { readTakeOver, readTakeOverBegun } from '../../dsp/takeOver';
 
 /** Shorter than this is never a play. */
 const MIN_COUNTED_MS = 30_000;
@@ -104,6 +105,32 @@ export const stepHearing = (
   return { hearing: { ...next, isCounted: true }, isPlay: true };
 };
 
+/** What has been heard of the song so far, and where in it that is. */
+export interface IHearingNow {
+  heardMs: number;
+  atMs: number;
+  isCounted: boolean;
+}
+
+/**
+ * A song this page took over as it played (`takeOver.ts`) has been heard up
+ * to there, by a page that is gone and by nobody since: it is the same play.
+ */
+const hearingTakenOver = (): IHearing | undefined => {
+  const taken = readTakeOverBegun();
+  if (!taken?.heard) {
+    return undefined;
+  }
+  const { heardMs, atMs, isCounted } = taken.heard;
+  const nowMs = taken.deck.positionSeconds * 1_000;
+  return {
+    trackId: taken.trackId,
+    lastMs: nowMs,
+    heardMs: heardMs + Math.max(0, nowMs - atMs),
+    isCounted,
+  };
+};
+
 const usePlayCounter = ({
   trackId,
   positionMs,
@@ -114,12 +141,20 @@ const usePlayCounter = ({
   positionMs: number;
   durationMs: number;
   isPlaying: boolean;
-}): void => {
+}): (() => IHearingNow | undefined) => {
   const hearingRef = useRef<IHearing | undefined>(undefined);
+  const hasBegun = useRef(false);
+  if (!hasBegun.current) {
+    hasBegun.current = true;
+    hearingRef.current = hearingTakenOver();
+  }
 
   useEffect(() => {
     if (trackId === undefined) {
-      hearingRef.current = undefined;
+      // No song yet is not another song, while one is being taken over.
+      if (readTakeOver() === undefined) {
+        hearingRef.current = undefined;
+      }
       return;
     }
     const { hearing, isPlay } = stepHearing(hearingRef.current, {
@@ -139,6 +174,16 @@ const usePlayCounter = ({
         console.error('Could not count a play', trackId, error);
       });
   }, [trackId, positionMs, durationMs, isPlaying]);
+  return useCallback(() => {
+    const now = hearingRef.current;
+    return (
+      now && {
+        heardMs: now.heardMs,
+        atMs: now.lastMs,
+        isCounted: now.isCounted,
+      }
+    );
+  }, []);
 };
 
 export default usePlayCounter;

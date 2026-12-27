@@ -25,6 +25,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
  */
 import { useEffect } from 'react';
 import { usePlaybackOwner } from '../audio/playbackOwner';
+import { useIsTakingOver } from '../dsp/takeOver';
+import { useLibraryPlaysAlone } from '../library/player/useLibraryPlaysOn';
 import { useSmartEq } from '../soundChat/smartEqStore';
 import { useStudioChatWorkOf } from '../studio/chat/studioChatStore';
 import { useContinuousEq } from '../utils/continuousEq';
@@ -47,11 +49,15 @@ export default function WindowHolds() {
   const chatWork = useStudioChatWorkOf(anyChat);
   const smartPhase = useSmartEq().run?.phase;
   const { isLoading } = useFluidEqShell();
+  const playsAlone = useLibraryPlaysAlone();
+  const isTakingOver = useIsTakingOver();
 
   // Playing, and not paused: each of the two keeps its own place and is
   // back at it when the page is (`common/outOfSight.ts`).
   useWindowHold('player', owner === 'media' || owner === 'karaoke');
-  useWindowHold('library', owner === 'library');
+  // Not a Library song under way with nothing left to decide about it, which
+  // main has this page back for in time (`common/libraryPlaysOn.ts`).
+  useWindowHold('library', owner === 'library' && !playsAlone);
   useWindowHold('smart-eq', isSmartEqRunning);
   // Heard here from another computer: the sound is its link's.
   useWindowHold('share-audio', owner === 'remote');
@@ -64,10 +70,13 @@ export default function WindowHolds() {
       smartPhase === 'checking',
   );
   useEffect(() => {
-    if (!isLoading) {
+    // Nor while a song is being taken over: what was asked of this page as it
+    // slept, a pause among it, is sent at its first word, and is about a song
+    // that has to be this page's by then.
+    if (!isLoading && !isTakingOver) {
       announceWindowHolds();
     }
-  }, [isLoading]);
+  }, [isLoading, isTakingOver]);
   // PUT AWAY, THE PAGE SAYS ITS HOLDS AGAIN, with what the listener was in
   // the middle of among them. Main waits for this word: what the page said
   // before may be a moment old (a song started as the window was minimised

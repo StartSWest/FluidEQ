@@ -176,6 +176,48 @@ describe('what plays here, told while the page sleeps', () => {
   });
 });
 
+describe('a Library song playing on with the page let go', () => {
+  const library = {
+    kind: 'now-playing',
+    playing: {
+      ...theirs(true),
+      title: 'Ours',
+      library: { album: 'An album' },
+      positionMs: 60_000,
+    },
+  } as const;
+
+  it('goes on being told as the page told it, second by second', () => {
+    links('desk');
+    links('tv');
+    standIn.pageSaid({ peerId: 'desk', signal: { ...library, started: true } });
+    standIn.heardLibrary(61_000);
+    expect(send).not.toHaveBeenCalled();
+    isAsleep = true;
+    standIn.heardLibrary(62_100);
+    standIn.heardLibrary(62_900);
+    standIn.heardLibrary(63_050);
+    // Only the computer the page had told, and never as a new press.
+    expect(send.mock.calls.map(([message]) => message)).toEqual(
+      [62_100, 63_050].map((positionMs) => ({
+        peerId: 'desk',
+        signal: { ...library, playing: { ...library.playing, positionMs } },
+      })),
+    );
+  });
+
+  it('is nothing to tell where the page last told of something else', () => {
+    links('desk');
+    standIn.pageSaid({
+      peerId: 'desk',
+      signal: { kind: 'now-playing', playing: theirs(true) },
+    });
+    isAsleep = true;
+    standIn.heardLibrary(62_000);
+    expect(send).not.toHaveBeenCalled();
+  });
+});
+
 describe('what the page is woken for', () => {
   beforeEach(() => {
     links('desk');

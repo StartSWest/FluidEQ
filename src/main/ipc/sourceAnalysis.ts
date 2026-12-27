@@ -9,6 +9,12 @@ import onWindowMessage from './windowMessages';
 export const registerSourceAnalysisIpc = (
   getWindow: () => BrowserWindow | null,
   publisher: ISourceAnalysisPublisher,
+  /**
+   * A Library song goes on without the page (`libraryPlaysOn.ts`): the
+   * output is not told that it has ended, or the engine would start the
+   * graph of another source under it, cold.
+   */
+  isPlayingOn: () => boolean,
 ): (() => void) => {
   let owner: BrowserWindow['webContents'] | undefined;
   return onWindowMessage(
@@ -32,7 +38,7 @@ export const registerSourceAnalysisIpc = (
         owner.once('destroyed', release);
         owner.on('render-process-gone', release);
         owner.on('did-start-navigation', (_event, _url, inPlace, mainFrame) => {
-          if (mainFrame && !inPlace) {
+          if (mainFrame && !inPlace && !isPlayingOn()) {
             release();
           }
         });

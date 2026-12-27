@@ -107,6 +107,12 @@ export const setDspTrackLevelGains = (
   nativeTrackGainSink?.(pendingInputGainDb, pendingMasterLoudnessGainDb);
 };
 
+/** The two as they stand, for the page after this one (`takeOver.ts`). */
+export const readDspTrackLevelGains = (): readonly [number, number] => [
+  pendingInputGainDb,
+  pendingMasterLoudnessGainDb,
+];
+
 /**
  * The measured noise floor, published the same way the track gains are.
  *

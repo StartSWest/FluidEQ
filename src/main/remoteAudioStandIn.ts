@@ -8,6 +8,7 @@ import type { ILanRemoteAudioSignal } from '../common/remoteAudio';
 import {
   describeSystemForRemote,
   nowPlayingWireKey,
+  wireMs,
 } from '../common/remoteNowPlaying';
 import type { ISystemMediaSnapshot } from './systemMedia';
 
@@ -57,6 +58,10 @@ export interface IRemoteAudioStandInDeps {
 export interface IRemoteAudioStandIn {
   /** Every reading of what this computer's other programs play. */
   heardMedia: (snapshot: ISystemMediaSnapshot | undefined) => void;
+  /** What the page tells a linked computer, as it goes out. */
+  pageSaid: (message: ILanRemoteAudioSignal) => void;
+  /** A Library song playing on with the page let go, and where it is now. */
+  heardLibrary: (positionMs: number) => void;
   /** What a linked computer says. True: it is the page's, which is there. */
   heardSignal: (message: ILanRemoteAudioSignal) => boolean;
   /**
@@ -136,8 +141,51 @@ const createRemoteAudioStandIn = ({
     });
   };
 
+  /**
+   * What each computer was last told by the page. The Library's song is the
+   * page's to describe, its album and its sound with it; with the page let go
+   * in the middle of it, only where it has got to moves.
+   */
+  const pageTold = new Map<
+    string,
+    Extract<ILanRemoteAudioSignal['signal'], { kind: 'now-playing' }>
+  >();
+  let librarySecond: number | undefined;
+
+  const pageSaid = ({ peerId, signal }: ILanRemoteAudioSignal) => {
+    if (signal.kind === 'now-playing') {
+      const { started: _started, singlePlayer: _switch, ...described } = signal;
+      pageTold.set(peerId, described);
+    }
+  };
+
+  const heardLibrary = (positionMs: number) => {
+    const second = Math.floor(positionMs / 1_000);
+    if (!isAsleep() || second === librarySecond) {
+      return;
+    }
+    librarySecond = second;
+    peers.forEach((peerId) => {
+      const last = pageTold.get(peerId);
+      if (
+        last?.playing?.library &&
+        last.playing.isPlaying &&
+        !isPaused(peerId)
+      ) {
+        send({
+          peerId,
+          signal: {
+            ...last,
+            playing: { ...last.playing, positionMs: wireMs(positionMs) },
+          },
+        });
+      }
+    });
+  };
+
   const forget = (peerId: string) => {
     peers.delete(peerId);
+    pageTold.delete(peerId);
     playingThere.delete(peerId);
     heardHere.delete(peerId);
     told.delete(peerId);
@@ -198,6 +246,8 @@ const createRemoteAudioStandIn = ({
 
   return {
     heardMedia,
+    pageSaid,
+    heardLibrary,
     heardSignal,
     isPlayingHere: () => wasPlaying,
     reset: () => [...peers].forEach(forget),

@@ -120,6 +120,7 @@ import {
   registerDspHostIpc,
   shutdownDspHost,
   setDspHostRawLibrary,
+  isLibraryPlayingOn,
 } from './ipc/dspHost';
 import { registerProcessIpc } from './ipc/processes';
 import { registerLibraryPlaylistsIpc } from './ipc/libraryPlaylists';
@@ -1032,7 +1033,7 @@ session.systemRackEnabled = (deviceId) => {
     )
   );
 };
-registerSourceAnalysisIpc(getMainWindow, sourceAnalysis);
+registerSourceAnalysisIpc(getMainWindow, sourceAnalysis, isLibraryPlayingOn);
 registerDspHostIpc({
   getMainWindow,
   onVoiceModelChanged: () => sourceAnalysis.refreshVoice(),

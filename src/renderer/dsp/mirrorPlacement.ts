@@ -35,6 +35,8 @@ export interface IMirrorPlacement {
   isHeld: () => boolean;
   /** Prepare it, as `preparePlayback` does, throwing when it throws. */
   prepare: () => Promise<void>;
+  /** Held already, prepared by the page before this one (`takeOver.ts`). */
+  adopt: () => void;
   /** Give it back to the engine, after `stopped` when one is given. */
   letGo: (stopped?: Promise<unknown>) => Promise<void>;
   /** Another player took the sound: let go once the host is paused. */
@@ -69,6 +71,10 @@ export const createMirrorPlacement = (
       if (asked === turn) {
         hold(true);
       }
+    },
+    adopt: () => {
+      turn += 1;
+      hold(true);
     },
     letGo: (stopped) => {
       turn += 1;

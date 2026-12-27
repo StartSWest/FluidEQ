@@ -67,6 +67,7 @@ jest.mock('../../../main/remoteAudioHostSession', () => ({
 
 jest.mock('../../../main/ipc/dspHost', () => ({
   setDspHostRawSharing: (enabled: boolean) => mockRawSharing(enabled),
+  followLibraryAsleep: jest.fn(),
 }));
 
 // eslint-disable-next-line import/first

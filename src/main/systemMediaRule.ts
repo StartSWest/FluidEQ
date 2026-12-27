@@ -64,15 +64,27 @@ export interface IExternalPlayerRule {
 
 export const createExternalPlayerRule = (
   pauseOthers: (exceptApp: string) => Promise<void>,
+  /**
+   * A program started, one player at a time being on: what of ours plays with
+   * no page to stop it gives way too. Never at the first reading, where every
+   * program is new to us and nobody pressed anything.
+   */
+  onStarted: () => void = () => undefined,
 ): IExternalPlayerRule => {
   /** Which programs were playing at the last reading. */
   let known: ReadonlySet<string> = new Set();
   let isSinglePlayer = false;
+  let hasHeard = false;
   return {
     heard: (snapshot) => {
       const playing = snapshot?.playing ?? [];
       const winner = startedOverOthers(known, playing);
+      const hasStarted = hasHeard && playing.some((app) => !known.has(app));
+      hasHeard = true;
       known = new Set(playing);
+      if (hasStarted && isSinglePlayer) {
+        onStarted();
+      }
       if (winner !== undefined && isSinglePlayer) {
         // Nothing to tell anybody when Windows will not pause one: the next
         // reading says what is playing, as it does for every other outcome.

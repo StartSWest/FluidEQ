@@ -168,6 +168,8 @@ jest.mock('../../../main/crashRecovery', () => ({
 }));
 jest.mock('../../../main/ipc/dspHost', () => ({
   shutdownDspHost: () => Promise.resolve(),
+  endPageOfDspHost: () => Promise.resolve(),
+  isLibraryPlayingOn: () => false,
 }));
 jest.mock('../../../main/nativeInference', () => ({
   shutdownNativeInference: () => Promise.resolve(),

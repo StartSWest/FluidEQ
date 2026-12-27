@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * (`nativeMirror.ts`): the state the player hands over on every render, and
  * the three things it can ask of the mirror.
  */
+import type { IPlayingDeck } from '../../common/libraryPlaysOn';
 import { TCrossfadeCurve } from '../../common/dsp/chain';
 import { ICrossfadeShape } from '../../common/dsp/crossfadeShape';
 
@@ -166,6 +167,13 @@ export interface INativeMirrorOptions {
    * (`mirrorPlacement.ts`).
    */
   onPlacement?: (held: boolean) => void;
+  /**
+   * A song the host is playing for the page before this one (`takeOver.ts`):
+   * read at the first track wanted, and taken as it is found when it is that
+   * one. `onTaken` says that it has been looked at, and is no longer to be had.
+   */
+  takeOver?: () => { deck: IPlayingDeck } | undefined;
+  onTaken?: () => void;
   /**
    * The file the host's clock is about: named once the host holds the track
    * the player wants, undefined while a change of track is on its way and

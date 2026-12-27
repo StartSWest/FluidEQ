@@ -53,7 +53,7 @@ import {
 import type { ILibraryTrack } from '../../../common/library/types';
 import type { TTrackRenames } from '../../../common/library/trackRenames';
 import { useDspEngine } from '../../dsp/useDspEngine';
-import { usePlaybackDspSettings } from '../../dsp/store';
+import { useDspNativeState, usePlaybackDspSettings } from '../../dsp/store';
 import { usePlaybackHandoff } from '../../audio/playbackHandoff';
 import { claimPlayback, releasePlayback } from '../../audio/playbackOwner';
 import { useLibrary } from '../LibraryContext';
@@ -91,6 +91,13 @@ import { useSongAcrossRenames } from './useSongAcrossRenames';
 import { useVideoElement } from './useVideoElement';
 import useTrackEnd from './useTrackEnd';
 import usePlayCounter from './usePlayCounter';
+import useLibraryPlaysOn from './useLibraryPlaysOn';
+import {
+  endTakeOver,
+  giveUpTakeOver,
+  readTakeOver,
+  useIsTakingOver,
+} from '../../dsp/takeOver';
 import { useTrackLoader } from './useTrackLoader';
 import { useUnplayableSkip } from './useUnplayableSkip';
 import { readPlaybackMemory } from './playbackMemory';
@@ -160,7 +167,11 @@ export const LibraryPlayerProvider = ({
   dspSettingsRef.current = dspSettings;
 
   const [queue, setQueue] = useState<ILibraryQueue | undefined>(undefined);
-  const [isPlaying, setIsPlaying] = useState(false);
+  // A song taken over as it plays is playing from the first moment
+  // (`dsp/takeOver.ts`): begun as paused, the host would be told to pause it.
+  const [isPlaying, setIsPlaying] = useState(
+    () => readTakeOver()?.deck.isPlaying === true,
+  );
   const [retainWhenHidden, setRetainWhenHidden] = usePlaybackHandoff();
   const [positionMs, setPositionMs] = useState(0);
   const [durationMs, setDurationMs] = useState(0);
@@ -292,11 +303,21 @@ export const LibraryPlayerProvider = ({
   positionNowRef.current = publishedPositionMs;
   const readPositionMs = useCallback(() => positionNowRef.current, []);
   // The Library's Plays column, from the clock the transport publishes.
-  usePlayCounter({
+  const readHearing = usePlayCounter({
     trackId: track?.id,
     positionMs: publishedPositionMs,
     durationMs: publishedDurationMs,
     isPlaying,
+  });
+  useLibraryPlaysOn({
+    track,
+    isOnHost: hostOwnsTransport && !hostEnded,
+    isPlaying,
+    hostClockTrackId,
+    positionMs: publishedPositionMs,
+    durationMs: publishedDurationMs,
+    dspSettings,
+    readHearing,
   });
   // The element claims fallback playback from its own `play` event. A native
   // deck has no DOM event, so its first non-ended telemetry frame is the real
@@ -353,6 +374,28 @@ export const LibraryPlayerProvider = ({
    */
   /** Surprise me at the end of the list, set once it exists below. */
   const carryOnRef = useRef<(endedTrackId: string) => boolean>(() => false);
+  // A song left playing for this page that the queue has not brought back, or
+  // that the Library no longer has: stopped, and nothing waits on it.
+  const isTakingOver = useIsTakingOver();
+  const isSongKnown = queuedTrackId !== undefined && lookup.has(queuedTrackId);
+  useEffect(() => {
+    const left = isTakingOver ? readTakeOver() : undefined;
+    if (
+      left &&
+      isQueueKnown &&
+      (queuedTrackId !== left.trackId || (isSongKnown && !track))
+    ) {
+      giveUpTakeOver();
+    }
+  }, [isTakingOver, isQueueKnown, isSongKnown, queuedTrackId, track]);
+  // Nor on a host that is gone: the song goes on from this page's own element,
+  // as it does whenever the host cannot play it.
+  const isHostGone = useDspNativeState() === 'failed';
+  useEffect(() => {
+    if (isHostGone) {
+      endTakeOver();
+    }
+  }, [isHostGone]);
   const handleEnded = useTrackEnd({
     queueRef,
     setQueue,
