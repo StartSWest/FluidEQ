@@ -146,7 +146,9 @@ describe("a band's menu chooses its ear", () => {
       fluid: { dllVersion: '1.20.0.0' },
     };
     const { onClose } = show([band('a', 'left')]);
-    fireEvent.click(screen.getByRole('button', { name: 'Update engine' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Update audio engine' }),
+    );
     expect(asked).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalled();
     window.removeEventListener(ENGINE_UPDATE_REQUEST_EVENT, asked);
@@ -159,6 +161,8 @@ describe("a band's menu chooses its ear", () => {
     };
     show([band('a', 'left')]);
     expect(screen.getByText(/plays this band on both ears/)).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Update engine' })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Update audio engine' }),
+    ).toBeNull();
   });
 });

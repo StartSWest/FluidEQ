@@ -193,7 +193,7 @@ const help: Record<keyof typeof en, string> = {
   'help.engine.steps':
     '打开操作菜单（≡），点击顶部的引擎卡片。\n选择“FluidEQ 引擎”并按“应用”。Windows 会请求授权，音频会在重启时暂停几秒钟。\n如果某个输出显示“已关闭”，请在它的提示中按“启用”。如果提示说引擎没有运行，请按“重启 Windows 音频”。',
   'help.engine.tip':
-    'Equalizer APO 仍可用于 APO 自定义命令、Peace 和 VST 插件。更新带来新版引擎时，会出现提示并提供“更新引擎”。从托盘退出 FluidEQ 会关闭所有输出上的 EQ。',
+    'Equalizer APO 仍可用于 APO 自定义命令、Peace 和 VST 插件。更新带来新版引擎时，会出现提示并提供“更新音频引擎”。从托盘退出 FluidEQ 会关闭所有输出上的 EQ。',
   'help.engine.keywords':
     '音频引擎, Audio Processing Engine, EqualizerAPO, 驱动, 系统级, 全局, 全局音效, 所有应用, 所有软件, 系统声音, 管理员权限, 网易云音乐, QQ音乐, Spotify, 浏览器',
   'help.engine.fluid': '推荐。声卡音效继续可用，EQ 和 DSP 机架作用于每个应用。',

@@ -197,7 +197,7 @@ const help = {
   'help.engine.steps':
     '≡ 메뉴를 열고 맨 위의 엔진 카드를 누르세요.\nFluidEQ 엔진을 선택하고 적용을 누르세요. Windows가 권한을 묻고, 다시 시작하는 동안 소리가 몇 초 멈춥니다.\n출력이 꺼짐으로 표시되면 알림에서 활성화를 누르세요. 엔진이 실행되고 있지 않다는 알림이 나오면 Windows 오디오 다시 시작을 누르세요.',
   'help.engine.tip':
-    '맞춤형 APO 명령, Peace, VST 플러그인을 쓰려면 Equalizer APO를 계속 사용할 수 있습니다. 업데이트에 새 엔진이 들어 있으면 알림에 엔진 업데이트가 나옵니다. 트레이에서 FluidEQ를 종료하면 모든 출력의 EQ가 꺼집니다.',
+    '맞춤형 APO 명령, Peace, VST 플러그인을 쓰려면 Equalizer APO를 계속 사용할 수 있습니다. 업데이트에 새 엔진이 들어 있으면 알림에 오디오 엔진 업데이트가 나옵니다. 트레이에서 FluidEQ를 종료하면 모든 출력의 EQ가 꺼집니다.',
   'help.engine.keywords':
     '오디오 엔진, apo, 드라이버, 시스템 전체, 모든 앱, 전체 앱, spotify, 브라우저, discord, 디스코드, 활성화, 사용, 켜기, windows 오디오, 권한, 관리자, 엔진 업데이트, 엔진 전환',
   'help.engine.fluid':

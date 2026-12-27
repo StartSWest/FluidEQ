@@ -191,7 +191,7 @@ const help = {
   'help.engine.steps':
     '開啟 ≡ 選單，按下頂端的引擎卡片。\n選擇 FluidEQ 引擎，然後按「套用」。Windows 會要求權限，重新啟動時音訊會暫停幾秒鐘。\n如果輸出顯示「關閉」，請在它的通知上按「啟用」。如果通知說引擎沒有在執行，請按「重新啟動 Windows 音訊」。',
   'help.engine.tip':
-    '若要使用自訂 APO 指令、Peace 和 VST 外掛，仍可選用 Equalizer APO。更新帶來較新的引擎時，通知中會提供「更新引擎」。從系統匣結束 FluidEQ，會關閉所有輸出上的 EQ。',
+    '若要使用自訂 APO 指令、Peace 和 VST 外掛，仍可選用 Equalizer APO。更新帶來較新的引擎時，通知中會提供「更新音訊引擎」。從系統匣結束 FluidEQ，會關閉所有輸出上的 EQ。',
   'help.engine.keywords':
     '音訊引擎、apo、驅動程式、全系統、所有應用程式、每個應用程式、spotify、瀏覽器、discord、啟用、開啟、windows 音訊、權限、系統管理員、更新引擎、切換引擎',
   'help.engine.fluid':

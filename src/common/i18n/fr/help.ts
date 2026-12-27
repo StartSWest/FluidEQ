@@ -210,7 +210,7 @@ const help: Record<keyof typeof en, string> = {
   'help.engine.steps':
     'Ouvrez le menu d’actions (≡) et choisissez la carte du moteur en haut.\nChoisissez Moteur FluidEQ et appuyez sur Appliquer. Windows demande une autorisation, et le son se coupe quelques secondes, le temps que l’audio redémarre.\nSi une sortie affiche DÉSACT., appuyez sur Activer dans son avis. Si un avis indique que le moteur ne tourne pas, appuyez sur Redémarrer l’audio de Windows.',
   'help.engine.tip':
-    'Equalizer APO reste disponible pour les commandes APO personnalisées, Peace et les plugins VST. Quand une mise à jour apporte un moteur plus récent, un avis propose Mettre à jour le moteur. Quitter FluidEQ depuis la zone de notification désactive l’EQ sur toutes les sorties.',
+    'Equalizer APO reste disponible pour les commandes APO personnalisées, Peace et les plugins VST. Quand une mise à jour apporte un moteur plus récent, un avis propose Mettre à jour le moteur audio. Quitter FluidEQ depuis la zone de notification désactive l’EQ sur toutes les sorties.',
   'help.engine.keywords':
     'pilote, égaliseur global, partout, navigateur, administrateur, droits administrateur, permission, traitement audio, driver, FluidEQ Engine, Spotify, Deezer, Discord',
   'help.engine.fluid':

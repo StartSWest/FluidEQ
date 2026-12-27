@@ -203,7 +203,7 @@ const help: Record<keyof typeof en, string> = {
   'help.engine.steps':
     'कार्रवाई मेन्यू (≡) खोलें और ऊपर इंजन कार्ड दबाएँ।\nFluidEQ इंजन चुनें और “लागू करें” दबाएँ। Windows अनुमति माँगता है, और ऑडियो फिर से शुरू होते समय कुछ सेकंड के लिए रुकता है।\nअगर किसी आउटपुट पर “बंद” दिखे, तो उसकी सूचना में “चालू करें” दबाएँ। अगर सूचना कहे कि इंजन नहीं चल रहा, तो “Windows ऑडियो फिर से चालू करें” दबाएँ।',
   'help.engine.tip':
-    'APO के कस्टम कमांड, Peace और VST प्लगइन के लिए Equalizer APO अब भी उपलब्ध है। जब किसी अपडेट के साथ नया इंजन आता है, तो एक सूचना “इंजन अपडेट करें” का विकल्प देती है। ट्रे से FluidEQ बंद करने पर हर आउटपुट पर EQ बंद हो जाता है।',
+    'APO के कस्टम कमांड, Peace और VST प्लगइन के लिए Equalizer APO अब भी उपलब्ध है। जब किसी अपडेट के साथ नया इंजन आता है, तो एक सूचना “ऑडियो इंजन अपडेट करें” का विकल्प देती है। ट्रे से FluidEQ बंद करने पर हर आउटपुट पर EQ बंद हो जाता है।',
   'help.engine.keywords':
     'audio engine, ऑडियो ड्राइवर, driver, system wide, पूरे सिस्टम, सभी ऐप्स, all apps, spotify, स्पॉटिफ़ाई, discord, ब्राउज़र, browser, एक्टिवेट, activate, enable, turn on, permission, एडमिनिस्ट्रेटर, administrator, विंडोज़ ऑडियो, windows audio, update engine, switch engine',
   'help.engine.fluid':

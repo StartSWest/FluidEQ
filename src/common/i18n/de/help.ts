@@ -211,7 +211,7 @@ const help: Record<keyof typeof en, string> = {
   'help.engine.steps':
     'Öffnen Sie das Aktionsmenü (≡) und wählen Sie oben die Engine-Karte.\nWählen Sie FluidEQ-Engine und drücken Sie Übernehmen. Windows fragt um Erlaubnis, und der Ton setzt ein paar Sekunden aus, während Windows-Audio neu startet.\nZeigt ein Ausgang AUS, drücken Sie in seinem Hinweis Aktivieren. Meldet ein Hinweis, dass die Engine nicht läuft, drücken Sie Windows-Audio neu starten.',
   'help.engine.tip':
-    'Equalizer APO bleibt für eigene APO-Befehle, Peace und VST-Plugins verfügbar. Bringt ein Update eine neuere Engine mit, bietet ein Hinweis Engine aktualisieren an. Beenden Sie FluidEQ über den Infobereich, schaltet das den EQ auf jedem Ausgang aus.',
+    'Equalizer APO bleibt für eigene APO-Befehle, Peace und VST-Plugins verfügbar. Bringt ein Update eine neuere Engine mit, bietet ein Hinweis Audio-Engine aktualisieren an. Beenden Sie FluidEQ über den Infobereich, schaltet das den EQ auf jedem Ausgang aus.',
   'help.engine.keywords':
     'audio-engine, engine wechseln, audiotreiber, treiber, systemweit, alle programme, Spotify, Discord, browser, einschalten, administrator, adminrechte, UAC, berechtigung, engine installieren',
   'help.engine.fluid':

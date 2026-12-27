@@ -210,7 +210,7 @@ const help = {
   'help.engine.steps':
     'Open the actions menu (≡) and press the engine card at the top.\nChoose FluidEQ Engine and press Apply. Windows asks for permission, and audio pauses for a few seconds while it restarts.\nIf an output shows OFF, press Enable on its notice. If a notice says the engine is not running, press Restart Windows audio.',
   'help.engine.tip':
-    'Equalizer APO remains available for custom APO commands, Peace and VST plugins. When an update brings a newer engine, a notice offers Update engine. Quitting FluidEQ from the tray turns the EQ off on every output.',
+    'Equalizer APO remains available for custom APO commands, Peace and VST plugins. When an update brings a newer engine, a notice offers Update audio engine. Quitting FluidEQ from the tray turns the EQ off on every output.',
   'help.engine.keywords':
     'audio engine, apo, driver, system-wide, all apps, every app, spotify, browser, discord, enable, activate, turn on, windows audio, permission, administrator, update engine, switch engine',
   'help.engine.fluid':
