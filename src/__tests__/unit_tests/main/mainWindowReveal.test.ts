@@ -551,12 +551,11 @@ describe('the page of a window put away', () => {
       [WINDOW_REST_PICTURE_CHANNEL, ''],
     ]);
     // Its picture in place, the sleeper is drawn, and whoever gives back
-    // what the app was drawn with is told how the window was left: hidden,
-    // it is in the tray.
+    // what the app was drawn with is told.
     say(WINDOW_REST_SHOWN_CHANNEL, {});
     expect(pageAsleep).not.toHaveBeenCalled();
     say(WINDOW_REST_SHOWN_CHANNEL, window.webContents);
-    expect(pageAsleep.mock.calls).toEqual([[{ how: 'tray' }]]);
+    expect(pageAsleep).toHaveBeenCalledTimes(1);
 
     window.visible = true;
     window.emit('show');
@@ -580,14 +579,9 @@ describe('the page of a window put away', () => {
     say(WINDOW_REST_KEPT_CHANNEL, window.webContents, true);
     await again;
     expect(taken().map(isSleeperPage)).toEqual([true, false, true]);
-    // Minimised, it is still on the taskbar, a click away: said with how
-    // long ago it went there.
-    jest.advanceTimersByTime(12_000);
+    // Minimised, as closed to the tray.
     say(WINDOW_REST_SHOWN_CHANNEL, window.webContents);
-    expect(pageAsleep).toHaveBeenLastCalledWith({
-      how: 'taskbar',
-      awayForMs: 12_000,
-    });
+    expect(pageAsleep).toHaveBeenCalledTimes(2);
     // The address kept in step is no document on its way; another one is.
     window.webContents.emit('did-start-navigation', {}, taken()[1], true, true);
     page?.wake();

@@ -22,14 +22,12 @@ afterAll(() => {
   fs.rmSync(mockUserData, { recursive: true, force: true });
 });
 const mockLogError = jest.fn();
-const mockLogInfo = jest.fn();
 jest.mock('electron', () => ({
   app: mockApp,
   crashReporter: { start: (...args: unknown[]) => mockStart(...args) },
 }));
 jest.mock('electron-log', () => ({
   error: (...args: unknown[]) => mockLogError(...args),
-  info: (...args: unknown[]) => mockLogInfo(...args),
   warn: jest.fn(),
   initialize: jest.fn(),
   transports: { file: { level: 'warn', getFile: () => ({ path: '' }) } },
@@ -54,7 +52,6 @@ const DUMPS = 'C:/Users/me/AppData/Roaming/FluidEQ/Crashpad';
 beforeEach(() => {
   mockStart.mockClear();
   mockLogError.mockClear();
-  mockLogInfo.mockClear();
   mockApp.removeAllListeners();
 });
 
@@ -95,27 +92,6 @@ it("names the dump folder beside the window's crash and a helper process's", () 
     2,
     'Child process gone (GPU): crashed',
     { ...crash, type: 'GPU', dumps: DUMPS },
-  );
-});
-
-it('does not write down as a crash a helper process FluidEQ ended itself', () => {
-  // Asked once for each process that goes: the graphics process of a window
-  // that sleeps is ended on purpose (`graphicsRest.ts`).
-  const wasMeant = jest.fn(({ type }: { type: string }) => type === 'GPU');
-  withoutFatalHandlers(() => installCrashLogging(wasMeant));
-  const ending = { reason: 'killed', exitCode: 1 };
-  mockApp.emit('child-process-gone', {}, { ...ending, type: 'GPU' });
-  expect(mockLogError).not.toHaveBeenCalled();
-  expect(mockLogInfo).toHaveBeenCalledWith(
-    'Child process gone (GPU): ended on purpose (killed)',
-  );
-  expect(wasMeant).toHaveBeenCalledTimes(1);
-
-  // Control: any other that goes the same way is a crash, with its dumps.
-  mockApp.emit('child-process-gone', {}, { ...ending, type: 'Utility' });
-  expect(mockLogError).toHaveBeenCalledWith(
-    'Child process gone (Utility): killed',
-    { ...ending, type: 'Utility', dumps: DUMPS },
   );
 });
 

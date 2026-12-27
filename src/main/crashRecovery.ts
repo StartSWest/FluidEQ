@@ -412,15 +412,7 @@ export const guardConsoleStreams = (
  * the window that never opens is exactly the failure worth catching, and by
  * `whenReady` a good deal of the app has already run.
  */
-export const installCrashLogging = (
-  /**
-   * Whether a helper process that went was ended by FluidEQ itself, as the
-   * graphics process of a window that sleeps is (`graphicsRest.ts`). Asked
-   * once for each that goes, and it is that answer's own business to keep
-   * count: any it does not own went by itself.
-   */
-  wasMeant: (details: { type: string }) => boolean = () => false,
-) => {
+export const installCrashLogging = () => {
   keepDeepErrorStacks();
 
   // Moved up from the updater's setup, which does not run until a window is
@@ -454,14 +446,6 @@ export const installCrashLogging = (
   });
 
   app.on('child-process-gone', (_event, details) => {
-    if (wasMeant(details)) {
-      // Said, and not as an error: a report that carried it as a crash
-      // would send whoever reads it after a card that never failed.
-      log.info(
-        `Child process gone (${details.type}): ended on purpose (${details.reason})`,
-      );
-      return;
-    }
     log.error(`Child process gone (${details.type}): ${details.reason}`, {
       ...details,
       dumps: crashDumpFolder(),
