@@ -147,6 +147,19 @@ const settle = async () => {
     await act(async () => undefined);
   }
 };
+/**
+ * Whatever the output was told of the sound. A song taken over is the one it
+ * already has: a word of any other, or of none, starts the engine's graph
+ * cold in the middle of it (Ivan, 2026-12-27: "cuando abro la app después de
+ * estar minimizada se corta el audio de la lib").
+ */
+const toldTheOutput = () =>
+  source.requests.map(({ action, update }) => ({
+    action,
+    trackId: update?.trackId,
+    libraryAudible: update?.libraryAudible,
+  }));
+
 const start = async () => {
   await beginTakeOver();
   render(
@@ -272,11 +285,7 @@ it('is taken over with the host told nothing but what comes next', async () => {
   expect(session?.track?.id).toBe(SONG.id);
   expect(session?.isPlaying).toBe(true);
   // Said under the epoch the output knows, or it starts the song's graph cold.
-  const published = source.requests.filter(
-    ({ action }) => action === 'publish',
-  );
-  expect(published.every(({ update }) => update?.epoch === 777)).toBe(true);
-  expect(source.requests.map(({ action }) => action)).not.toContain('prepare');
+  expect(toldTheOutput()).toEqual([]);
 });
 
 it('is this page’s from then on: a pause reaches the host', async () => {
@@ -362,10 +371,7 @@ it('is brought up to the song main went on to while nobody was there', async () 
   // The last of the list: there is not even one to ready. Not a word of it
   // is heard, and the output is told of no other sound.
   expect(heard).toEqual([]);
-  const published = source.requests.filter(
-    ({ action }) => action === 'publish',
-  );
-  expect(published.every(({ update }) => update?.epoch === 777)).toBe(true);
+  expect(toldTheOutput()).toEqual([]);
 });
 
 it('opens on the song FluidEQ was closed on, waiting for Play', async () => {
@@ -402,6 +408,8 @@ it('is stopped when the queue comes back without it, and nothing waits', async (
   taken();
   expect(heard).toContain('pause');
   expect(getPlaybackOwner()).toBeUndefined();
+  // The output is told that the song is over, and only now.
+  expect(toldTheOutput()[0]).toMatchObject({ trackId: undefined });
 });
 
 it('goes on alone in the middle, not at either end, and is written down as it is left', async () => {

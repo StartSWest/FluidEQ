@@ -19,6 +19,7 @@ import {
 } from '../../../renderer/dsp/takeOver';
 import usePlayerMounts from '../../../renderer/shell/usePlayerMounts';
 import { setFeaturesOff } from '../../../renderer/utils/features';
+import { createSourceAnalysisBridge } from '../../utils/sourceAnalysisBridge';
 
 const PATH = 'C:\\Music\\A song.mp3';
 const pauseDspHost = jest.fn(() => Promise.resolve(true));
@@ -46,6 +47,7 @@ const leaveAndBegin = async (isPlaying: boolean) => {
   );
   window.electron = {
     ipcRenderer: {
+      ...createSourceAnalysisBridge(),
       pauseDspHost,
       readPlayingDeck: () =>
         Promise.resolve({

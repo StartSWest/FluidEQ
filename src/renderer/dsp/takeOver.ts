@@ -14,7 +14,11 @@ import { reportError } from '../utils/logger';
 import { masterLoudnessGainDb, normalizerGainDb } from './inputNormalizer';
 import { updateRackGate } from './rackPlacement';
 import { readDspSource, seedDspSource } from './sourceAnalysis';
-import { readPlaybackDspSettings, setDspNativeDeviceGeneration } from './store';
+import {
+  readPlaybackDspSettings,
+  setDspInputAnalysis,
+  setDspNativeDeviceGeneration,
+} from './store';
 import { readDspTrackLevelGains, setDspTrackLevelGains } from './useDspEngine';
 
 /**
@@ -216,6 +220,8 @@ export const giveUpTakeOver = (): void => {
   window.electron?.ipcRenderer?.pauseDspHost?.()?.catch(() => undefined);
   releasePlayback('library');
   endTakeOver();
+  // Nobody has a song now, which the loader left unsaid until here.
+  setDspInputAnalysis({ status: 'idle', fraction: 0 });
 };
 
 /** Test seam. */
