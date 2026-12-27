@@ -467,6 +467,7 @@ export const createMainWindowFactory = ({
       endPageWork: () =>
         Promise.allSettled([shutdownNativeInference(), shutdownDspHost()]),
       isAway: () => isWindowPutAway(created),
+      isMinimized: () => created.isMinimized(),
       log: (message, error) => {
         if (error === undefined) {
           log.info(message);
@@ -776,6 +777,7 @@ export const createMainWindowFactory = ({
       // only the ones that came from somebody pressing the X.
       if (!isAppQuitting()) {
         event.preventDefault();
+        page.aboutToHide();
         created.hide();
       }
     });

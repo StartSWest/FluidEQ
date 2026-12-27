@@ -46,7 +46,7 @@ const page = ({ isEmpty = false } = {}) => {
     isEmpty: () => isEmpty,
     toJPEG: () => Buffer.from('a picture'),
   };
-  const state = { isAway: true, isDestroyed: false };
+  const state = { isAway: true, isDestroyed: false, isMinimized: true };
   const capture = jest.fn(() => Promise.resolve(image));
   const loadURL = jest.fn((_url: string) => Promise.resolve());
   const send = jest.fn();
@@ -62,6 +62,7 @@ const page = ({ isEmpty = false } = {}) => {
     appUrl: () => APP,
     endPageWork,
     isAway: () => state.isAway,
+    isMinimized: () => state.isMinimized,
     log,
   });
   return { windowPage, state, capture, loadURL, send, endPageWork, log };
@@ -77,6 +78,62 @@ it('loads the page asleep at the app’s own address, after its picture and its 
   ]);
   expect(restUrlOf(APP)).toBe(loadURL.mock.calls[0][0]);
   expect(windowPage.isAsleep()).toBe(true);
+});
+
+describe('a window hidden, which answers no picture asked of it then', () => {
+  it('is let go with the picture asked for before it was hidden', async () => {
+    const { windowPage, state, capture, send } = page();
+    state.isAway = false;
+    state.isMinimized = false;
+    windowPage.aboutToHide();
+    state.isAway = true;
+    // From here on the window would never answer.
+    capture.mockReturnValue(new Promise(() => {}));
+    await windowPage.letGo();
+    expect(windowPage.isAsleep()).toBe(true);
+    expect(capture).toHaveBeenCalledTimes(1);
+    windowPage.restReady();
+    expect(send.mock.calls).toEqual([[WINDOW_REST_PICTURE_CHANNEL, PICTURE]]);
+  });
+
+  it('is let go with none where it was never in sight, or none could be taken', async () => {
+    const tray = page();
+    tray.state.isMinimized = false;
+    tray.capture.mockReturnValue(new Promise(() => {}));
+    await tray.windowPage.letGo();
+    expect(tray.windowPage.isAsleep()).toBe(true);
+    expect(tray.capture).not.toHaveBeenCalled();
+
+    const refused = page();
+    refused.state.isMinimized = false;
+    refused.capture.mockRejectedValue(new Error('UnknownVizError'));
+    refused.windowPage.aboutToHide();
+    await refused.windowPage.letGo();
+    expect(refused.windowPage.isAsleep()).toBe(true);
+  });
+
+  it('is asked for no picture of its sleeping page either', async () => {
+    const { windowPage, state, capture } = page();
+    await windowPage.letGo();
+    capture.mockClear();
+    state.isMinimized = false;
+    windowPage.restShown();
+    expect(capture).not.toHaveBeenCalled();
+    // The control: minimised, it is what has the page draw a frame.
+    state.isMinimized = true;
+    windowPage.restShown();
+    expect(capture).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for a new one each time it is hidden', async () => {
+    const { windowPage, state, capture } = page();
+    state.isMinimized = false;
+    windowPage.aboutToHide();
+    windowPage.seen();
+    windowPage.aboutToHide();
+    await windowPage.letGo();
+    expect(capture).toHaveBeenCalledTimes(2);
+  });
 });
 
 it('gives the sleeping page the picture when it asks, and nothing where none was taken', async () => {

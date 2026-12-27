@@ -65,10 +65,24 @@ export interface IWindowPageDeps {
   endPageWork: () => Promise<unknown>;
   /** Still put away: the window may have come back while the picture was taken. */
   isAway: () => boolean;
+  /** Put away by minimising it, and not by hiding it: see `aboutToHide`. */
+  isMinimized: () => boolean;
   log: (message: string, error?: unknown) => void;
 }
 
 export interface IWindowPage {
+  /**
+   * The window is about to be hidden, in this very turn: its picture is asked
+   * for now.
+   *
+   * ASKED OF A HIDDEN WINDOW, A PICTURE IS NEVER ANSWERED, neither taken nor
+   * refused (Electron 43.9.2, measured 2026-12-27; a minimised one answers in
+   * 22 ms, and one asked for before it is hidden in 17). The page waited on it
+   * for good, so a window closed to the tray was never once let go: every log
+   * of the first copies said what kept the page, and with nothing keeping it
+   * said nothing at all.
+   */
+  aboutToHide: () => void;
   /** Lets the page go, if it is up and the window still away. */
   letGo: () => Promise<void>;
   /**
@@ -123,11 +137,20 @@ export const createWindowPage = ({
   appUrl,
   endPageWork,
   isAway,
+  isMinimized,
   log,
 }: IWindowPageDeps): IWindowPage => {
   let state: TState = 'up';
   /** The window as it was left, a data URL; '' when none could be taken. */
   let picture = '';
+  /** The picture asked for as the window was about to be hidden. */
+  let pictureAsked: Promise<string> | undefined;
+  const takePicture = async (): Promise<string> => {
+    const taken = await contents.capturePage();
+    return taken.isEmpty()
+      ? ''
+      : `data:image/jpeg;base64,${taken.toJPEG(PICTURE_QUALITY).toString('base64')}`;
+  };
   /** What was asked of the app while it slept, oldest first. */
   const asked: [channel: string, args: unknown[]][] = [];
   // ASKED ONLY ONCE IT HAS ARRIVED. An app in place has drawn itself, and has
@@ -170,13 +193,19 @@ export const createWindowPage = ({
       // into a JPEG once more, and softer at every turn of an assistant
       // that asks something every minute.
       if (picture === '') {
-        const taken = await contents.capturePage();
+        // Said before it is waited for: a page that stays on after this has
+        // stopped here, and a report can tell.
+        log('The window is put away with nothing to do: taking its picture.');
+        let taken = '';
+        if (pictureAsked) {
+          taken = await pictureAsked;
+        } else if (isMinimized()) {
+          taken = await takePicture();
+        }
         if (!isStillLeaving()) {
           return;
         }
-        picture = taken.isEmpty()
-          ? ''
-          : `data:image/jpeg;base64,${taken.toJPEG(PICTURE_QUALITY).toString('base64')}`;
+        picture = taken;
       }
       await endPageWork();
       if (!isStillLeaving()) {
@@ -222,12 +251,22 @@ export const createWindowPage = ({
   };
 
   return {
+    aboutToHide: () => {
+      if (state !== 'up' || contents.isDestroyed()) {
+        return;
+      }
+      pictureAsked = takePicture().catch((error: unknown) => {
+        log('No picture of the window as it was hidden', error);
+        return '';
+      });
+    },
     letGo,
     wake,
     seen: () => {
       // Whatever it stood behind is taken away by the page once it paints
       // (`start.tsx`): the picture kept here is of a window that has moved on.
       picture = '';
+      pictureAsked = undefined;
       wake();
     },
     restReady: () => {
@@ -238,7 +277,9 @@ export const createWindowPage = ({
       }
     },
     restShown: () => {
-      if (state !== 'asleep' || contents.isDestroyed()) {
+      // A hidden window answers no such ask (`aboutToHide`), and a page with
+      // one still open counts as looked at for as long as it is.
+      if (state !== 'asleep' || contents.isDestroyed() || !isMinimized()) {
         return;
       }
       // Thrown away: taking it is what draws the frame (see the note above).

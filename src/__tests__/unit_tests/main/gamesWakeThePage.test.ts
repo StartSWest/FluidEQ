@@ -131,6 +131,7 @@ beforeEach(async () => {
     appUrl: () => 'file:///app/index.html',
     endPageWork: async () => undefined,
     isAway: () => isAway,
+    isMinimized: () => true,
     log: () => undefined,
   });
   registerWindowPage(contents, page);

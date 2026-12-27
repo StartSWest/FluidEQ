@@ -66,6 +66,7 @@ const setup = () => {
       appUrl: () => 'file:///app/index.html',
       endPageWork: () => Promise.resolve(),
       isAway: () => true,
+      isMinimized: () => true,
       log: jest.fn(),
     });
     registerWindowPage(contents, page);
