@@ -25,8 +25,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * started as the app was ready, until that helper ended.
  *
  * First thing in a helper's `main`, before it opens a handle of its own or
- * starts a thread. In every one FluidEQ keeps running but the DSP host, whose
- * sources are in the DSP receipts: it goes in the next time those are rendered.
+ * starts a thread. In every one FluidEQ keeps running.
  */
 
 #ifndef NOMINMAX

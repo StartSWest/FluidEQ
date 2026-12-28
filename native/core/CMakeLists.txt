@@ -73,6 +73,8 @@ function(feq_inherited_pipes_test name target)
   set_tests_properties(inherited-pipes-${name} PROPERTIES TIMEOUT 30)
 endfunction()
 feq_inherited_pipes_test(core fluideq-core --key inherited-pipes-test --main @pid)
+# With no command sent to it, the host opens no output.
+feq_inherited_pipes_test(dsp-host fluideq-dsp-host --parent-pid @pid)
 feq_inherited_pipes_test(process-meter fluideq-process-meter)
 feq_inherited_pipes_test(foreground-watch fluideq-foreground-watch)
 feq_inherited_pipes_test(volume-watch fluideq-volume-watch)

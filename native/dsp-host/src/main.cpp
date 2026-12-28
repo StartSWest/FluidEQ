@@ -47,6 +47,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <thread>
 
 #ifdef _WIN32
+#include "../../common/inherited_pipes.h"
+
 #include <fcntl.h>
 #include <io.h>
 #endif
@@ -333,6 +335,11 @@ int run(int argc, char** argv) {
 }  // namespace feq_host
 
 int main(int argc, char** argv) {
+#ifdef _WIN32
+  // Before anything, and whatever it was started for: a pipe of Chromium's kept
+  // here leaves FluidEQ waiting for a graphics process that has ended.
+  feq::close_inherited_pipes();
+#endif
   // Another process altogether, that happens to be the same program.
   if (argc > 1 && std::strcmp(argv[1], "--song-wave") == 0) {
     return feq_host::run_song_wave(feq_host::parent_pid_from(argc, argv));
