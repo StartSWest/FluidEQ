@@ -1,12 +1,12 @@
-# Builds, Jest, Equalizer APO, the installer and the weekly cold build
+# Builds, Jest, Equalizer APO, the installer and what GitHub checks
 
 Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **Jest will not start without a build.** `setupFiles` runs
   `check-build-exists.ts`, which throws unless `dist` holds both bundles. Tests
   pass locally only because a build is always lying around, so any new CI job
-  must run `pnpm build` before `pnpm test` — this is what the first weekly
-  build failed on.
+  must run `pnpm build` before `pnpm test` — GitHub's first build
+  from an empty checkout failed on this.
 
 - **Everything in `vendor/equalizer-apo` ships unless filtered.** The
   `extraResources` entry names its files explicitly for a reason: the APO
@@ -95,21 +95,41 @@ The installer translations live in `assets/nsis/engine-strings.nsh`, pulled in w
 in the machine's ANSI code page and every non-ASCII character arrives mangled.
 A BOM would also fix it and `pnpm typecheck:encoding` rejects one.
 
-## The weekly cold build
+## What GitHub checks, and when
 
-`.github/workflows/weekly-build.yml` builds the whole thing from an empty
-checkout every Monday, and on demand via `gh workflow run weekly-build.yml`.
-It publishes nothing — `--publish never` is in the `package` script itself, and
-there is no upload step or token.
+**The code is checked at each release and never on a schedule** (Ivan,
+2026-12-28). A weekly build from an empty checkout ran from 2026-08-05 until
+that day; they had it removed because the code changes all week and a red mark
+in the middle of the work says nothing. Do not put it, or any other scheduled
+check of the code, back.
 
-It exists because the way this project most likely dies is not a decision to
-stop: it is a year of dependency churn, then a clean checkout that no longer
-builds, at which point no one can pick it up. AQUA stopped with a full roadmap
-and an open invitation to help; what it lacked was anything watching the tree.
+`test.yml` starts in three ways, and an ordinary push to main is none of them:
 
-The cache is off deliberately. A warm cache answers "does this build for
-someone who already built it", which is not the question. If the job fails, fix
-the tree — do not fix the job by making it easier.
+- by hand: `gh workflow run test.yml --ref main`;
+- when a version is marked: a tag that starts with `v`, as `v3.2.0`;
+- on every pull request.
+
+It publishes nothing, and no other workflow answers to a tag. So a release
+starts its checks itself and reads them before anything is published:
+
+1. Push the final code to main. Nothing starts.
+2. `gh workflow run test.yml --ref main`, then
+   `gh run list --workflow test.yml --event workflow_dispatch --limit 1 --json databaseId,headSha,status,conclusion`:
+   `headSha` has to be the release's commit. It takes about an hour and a half
+   (`gh run watch <databaseId> --exit-status`).
+3. Green: the tag, and then the release. The tag starts the same checks once
+   more on the same commit, and nobody waits for those. Red: mend it, push and
+   go back to 2; no tag was spent on it.
+
+Never read the tag's own run as the gate of a release made in the same step:
+the 3.1.0 was published 42 seconds after its tag, and that run ended an hour
+and three quarters later.
+
+What has to be run on this PC before a release, because `test.yml` does not have
+it: `pnpm lint`, `pnpm typecheck:e2e`, the whole of `pnpm test:native-dsp`
+(`test.yml` runs `test:music` and two of the native tests) and the installer.
+
+## The default theme in a build
 
 - **A build has no default theme unless `assets/looks/` holds it.** The looks
   that come with the app (`src/main/plus/bundledLooks.ts`) are git-ignored,

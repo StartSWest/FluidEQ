@@ -178,7 +178,7 @@ split across `src/main/ipc/` (one file per surface: `dspHost`, `filters`,
 | `patches/`           | pnpm patches: `@huggingface/transformers`, `music-metadata`, `node-taglib-sharp`, and electronmon + watchboy (dev restarts)            |
 | `scripts/`           | `build-opra-database.ts` only                                                                                                          |
 | `docs/`              | User guide (generated), design briefs and specs, `superpowers/` plans and specs, `qa/` snapshots                                       |
-| `.github/workflows/` | `test.yml`, `weekly-build.yml`, `update-opra-database.yml`, `discussions-feed.yml`                                                     |
+| `.github/workflows/` | `test.yml`, `help-captures.yml`, `update-opra-database.yml`, `discussions-feed.yml`, `cla.yml`                                         |
 
 ### `.erb/scripts/`
 
@@ -239,11 +239,12 @@ pnpm docs:guide          # regenerates docs/USER-GUIDE.md and user-guide.html
 ```
 
 - `pre-commit` (Husky) runs `lint-staged` only. There is no pre-push hook.
-- `test.yml`: install, `typecheck:styles`, `typecheck:encoding`, `build`,
-  `test:unit --runInBand`, `test:opra`. It does not run `typecheck`, `lint`,
-  the cucumber suite or the native smoke tests.
-- `weekly-build.yml` (Mondays 06:00 UTC, `windows-latest`, caches off): every
-  typecheck, `build`, `test`, `lint`, `package`. Publishes nothing.
+- `test.yml` (by hand, on a `v*` tag and on pull requests; never on a plain
+  push nor on a schedule): install, `typecheck:styles`, `typecheck:encoding`,
+  `typecheck`, `typecheck:scripts`, `build`, `test:unit --runInBand`,
+  `test:music`, two of the native tests, `test:opra`. It does not run `lint`,
+  `typecheck:e2e`, the cucumber suite, the rest of the native tests or
+  `package`. How a release reads it: `docs/rules/build-and-package.md`.
 - Jest needs a build first (`check-build-exists.ts`), so any new CI job runs
   `pnpm build` before `pnpm test`.
 

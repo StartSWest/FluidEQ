@@ -1,6 +1,14 @@
 name: Test
 
-on: [push, pull_request]
+# Never on a plain upload: main gets many a day, and its checks are read once,
+# on the final code of a release. By hand (`gh workflow run test.yml --ref main`)
+# or when a version is marked. Marking one publishes nothing. What other people
+# send is checked on every pull request.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  pull_request:
 
 jobs:
   test:
