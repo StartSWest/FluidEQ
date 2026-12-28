@@ -5,12 +5,15 @@
  * - macOS: notarisation (notarize.js, unchanged).
  * - Windows: the Dynamic Lighting helper's identity package
  *   (lighting-identity.ts), which has to be signed with the same certificate
- *   and has to ship inside the installer.
+ *   and has to ship inside the installer; and the libraries that are not ours
+ *   and go out signed by us, because their maker does not sign them
+ *   (release-files.ts).
  */
 
 import type { AfterPackContext } from 'electron-builder';
 
 import { packageLightingIdentity } from './lighting-identity';
+import { signKnownFiles } from './release-files';
 
 // A CommonJS module that predates this hook; loaded as it always was.
 // eslint-disable-next-line @typescript-eslint/no-var-requires, global-require -- notarize.js is plain CommonJS shared with nothing else
@@ -64,6 +67,12 @@ export default async function afterSign(
     process.env.CSC_LINK ||
     process.env.WIN_CSC_LINK,
   );
+  if (signing) {
+    const signed = await signKnownFiles(context.appOutDir, (file) =>
+      packager.signIf(file),
+    );
+    console.log(`Signed for makers who do not: ${signed.join(', ')}`);
+  }
   await packageLightingIdentity({
     appOutDir: context.appOutDir,
     outDir: context.outDir,
