@@ -44,7 +44,7 @@ const termsNotice = {
   'termsNotice.change.21':
     'Vous pouvez maintenant aimer les looks de l’onglet Plus. Votre J’aime est conservé avec votre compte jusqu’à ce que vous le retiriez ; toute personne connectée voit combien de J’aime a un look, jamais qui les a donnés.',
   'termsNotice.change.23':
-    'Vous pouvez maintenant demander des e-mails sur les nouveautés de Plus : trois au plus après votre semaine gratuite, seulement si vous cochez la case, et chacun a un lien pour ne plus en recevoir. Un même membre Plus rapporte à un créateur au plus 5 crédits sur 30 jours, et la semaine gratuite est d’une par personne. Les conditions nomment maintenant aussi les profils gaming que vous partagez par lien, la réponse que vous pouvez donner à la fin de la semaine gratuite et ce que reçoit l’IA à laquelle vous vous connectez.',
+    'Vous pouvez maintenant demander des e-mails sur les nouveautés de Plus : trois au plus après votre semaine gratuite, seulement si vous cochez la case, et chacun a un lien pour ne plus en recevoir. Un même membre Plus rapporte à un créateur au plus 5 crédits sur 30 jours, et la semaine gratuite est d’une par personne. Les conditions nomment maintenant aussi les profils gaming que vous partagez par lien, la réponse que vous pouvez donner à la fin de la semaine gratuite et ce que reçoit l’IA à laquelle vous vous connectez. La semaine gratuite apporte jusqu’à 40 scènes et 40 looks en tout. Si un renouvellement ne peut pas être payé, Plus continue 7 jours. Et si un pack est remboursé, ou sa contestation perdue, ce que vous avez obtenu avec ses crédits est repris, ainsi que la part de son créateur.',
 } as const;
 
 export default termsNotice;

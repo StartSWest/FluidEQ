@@ -129,7 +129,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.dialFree': '天免费',
   'subscription.trial.title': 'Plus 免费 {days} 天',
   'subscription.trial.lead':
-    '所有场景和 Plus 中的外观，在 FluidEQ 和 FluidWallpapers 中，整整一周。',
+    '最多 40 个 Plus 场景和 40 个 Plus 外观，在 FluidEQ 和 FluidWallpapers 中，整整一周。',
   'subscription.trial.noCard': '无需银行卡',
   'subscription.trial.noCardDetail': '无需填写，不会扣费。',
   'subscription.trial.ends': '到期即结束',
@@ -142,7 +142,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.once': '每人可免费试用一周。开始即表示你同意',
   'subscription.trial.startedTitle': '你的免费一周已开始',
   'subscription.trial.startedBody':
-    '在 {date} 前，所有场景和 Plus 中的外观都归你。不会收取任何费用。',
+    '在 {date} 前，你可以使用最多 40 个 Plus 场景和 40 个 Plus 外观。不会收取任何费用。',
   'subscription.trial.explore': '浏览场景',
   'subscription.trial.daysLeft': '免费试用 · 还剩 {count} 天',
   'subscription.trial.lastDay': '免费试用 · 最后一天',

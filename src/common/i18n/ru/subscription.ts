@@ -139,7 +139,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.dialFree': 'дн. бесплатно',
   'subscription.trial.title': 'Plus бесплатно на {days} дн.',
   'subscription.trial.lead':
-    'Все сцены и стили из Plus, в FluidEQ и в FluidWallpapers, целую неделю.',
+    'До 40 сцен и 40 стилей из Plus, в FluidEQ и в FluidWallpapers, целую неделю.',
   'subscription.trial.noCard': 'Без карты',
   'subscription.trial.noCardDetail':
     'Ничего не нужно вводить, ничего не списывается.',
@@ -155,7 +155,7 @@ const subscription: Partial<Dictionary> = {
     'Одна бесплатная неделя на человека. Начиная её, вы принимаете',
   'subscription.trial.startedTitle': 'Ваша бесплатная неделя началась',
   'subscription.trial.startedBody':
-    'Все сцены и стили из Plus доступны вам до {date}. Ничего не будет списано.',
+    'До 40 сцен и 40 стилей из Plus доступны вам до {date}. Ничего не будет списано.',
   'subscription.trial.explore': 'Смотреть сцены',
   'subscription.trial.daysLeft': 'Бесплатная неделя · осталось дней: {count}',
   'subscription.trial.lastDay': 'Бесплатная неделя · последний день',

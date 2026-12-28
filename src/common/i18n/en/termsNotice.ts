@@ -54,7 +54,7 @@ const termsNotice = {
   'termsNotice.change.21':
     'Looks in the Plus tab can be liked now. Your like is kept with your account until you take it back; everybody signed in sees how many likes a look has, never who gave them.',
   'termsNotice.change.23':
-    'You can now ask for emails about what is new in Plus: up to three after your free week, only if you tick the box, and each has a link that stops them. One Plus member earns a maker at most 5 credits in any 30 days, and the free week is once per person. The terms now also name the Gaming profiles you share as links, the answer you can give when the free week ends, and what the AI you sign in to receives.',
+    'You can now ask for emails about what is new in Plus: up to three after your free week, only if you tick the box, and each has a link that stops them. One Plus member earns a maker at most 5 credits in any 30 days, and the free week is once per person. The terms now also name the Gaming profiles you share as links, the answer you can give when the free week ends, and what the AI you sign in to receives. The free week brings up to 40 scenes and 40 looks in all. If a renewal cannot be paid, Plus goes on for 7 days. And if a pack is refunded, or its dispute is lost, what you got with its credits goes back, and so does its maker’s part.',
 } as const;
 
 export default termsNotice;

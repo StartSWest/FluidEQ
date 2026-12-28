@@ -142,7 +142,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.dialFree': '日間無料',
   'subscription.trial.title': 'Plus を {days} 日間無料で',
   'subscription.trial.lead':
-    'すべてのシーンと Plus のルックを、FluidEQ でも FluidWallpapers でも、まる 1 週間。',
+    'Plus のシーンを 40 個、ルックを 40 個まで、FluidEQ でも FluidWallpapers でも、まる 1 週間。',
   'subscription.trial.noCard': 'カード不要',
   'subscription.trial.noCardDetail': '入力するものはなく、請求もありません。',
   'subscription.trial.ends': 'そのまま終わります',
@@ -158,7 +158,7 @@ const subscription: Partial<Dictionary> = {
     '無料の 1 週間はお一人様 1 回です。始めると、次に同意したことになります:',
   'subscription.trial.startedTitle': '無料の 1 週間が始まりました',
   'subscription.trial.startedBody':
-    '{date} まで、すべてのシーンと Plus のルックが使えます。料金はかかりません。',
+    '{date} まで、Plus のシーンを 40 個、ルックを 40 個まで使えます。料金はかかりません。',
   'subscription.trial.explore': 'シーンを見る',
   'subscription.trial.daysLeft': '無料期間 · 残り {count} 日',
   'subscription.trial.lastDay': '無料期間 · 最終日',

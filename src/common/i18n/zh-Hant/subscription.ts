@@ -129,7 +129,7 @@ const subscription = {
   'subscription.trial.dialFree': '天免費',
   'subscription.trial.title': 'Plus 免費 {days} 天',
   'subscription.trial.lead':
-    '所有場景和 Plus 中的外觀，在 FluidEQ 和 FluidWallpapers 中，整整一週。',
+    '最多 40 個 Plus 場景和 40 個 Plus 外觀，在 FluidEQ 和 FluidWallpapers 中，整整一週。',
   'subscription.trial.noCard': '不需信用卡',
   'subscription.trial.noCardDetail': '不需填寫，不會扣款。',
   'subscription.trial.ends': '到期就結束',
@@ -142,7 +142,7 @@ const subscription = {
   'subscription.trial.once': '每人可免費試用一週。開始即表示你同意',
   'subscription.trial.startedTitle': '你的免費一週已開始',
   'subscription.trial.startedBody':
-    '在 {date} 前，所有場景和 Plus 中的外觀都歸你。不會收取任何費用。',
+    '在 {date} 前，你可以使用最多 40 個 Plus 場景和 40 個 Plus 外觀。不會收取任何費用。',
   'subscription.trial.explore': '瀏覽場景',
   'subscription.trial.daysLeft': '免費試用 · 還剩 {count} 天',
   'subscription.trial.lastDay': '免費試用 · 最後一天',

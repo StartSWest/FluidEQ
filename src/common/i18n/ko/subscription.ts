@@ -137,7 +137,7 @@ const subscription = {
   'subscription.trial.dialFree': '일 무료',
   'subscription.trial.title': 'Plus를 {days}일 무료로',
   'subscription.trial.lead':
-    '모든 장면과 Plus의 룩을 FluidEQ와 FluidWallpapers에서 일주일 내내.',
+    'Plus의 장면 40개와 룩 40개까지, FluidEQ와 FluidWallpapers에서 일주일 내내.',
   'subscription.trial.noCard': '카드 없음',
   'subscription.trial.noCardDetail': '입력할 것도 없고 결제도 없습니다.',
   'subscription.trial.ends': '그냥 끝납니다',
@@ -153,7 +153,7 @@ const subscription = {
     '무료 일주일은 한 사람당 한 번입니다. 시작하면 다음에 동의하게 됩니다:',
   'subscription.trial.startedTitle': '무료 일주일이 시작되었습니다',
   'subscription.trial.startedBody':
-    '{date}까지 모든 장면과 Plus의 룩을 사용할 수 있습니다. 요금은 청구되지 않습니다.',
+    '{date}까지 Plus의 장면 40개와 룩 40개까지 사용할 수 있습니다. 요금은 청구되지 않습니다.',
   'subscription.trial.explore': '장면 둘러보기',
   'subscription.trial.daysLeft': '무료 체험 · {count}일 남음',
   'subscription.trial.lastDay': '무료 체험 · 마지막 날',

@@ -342,6 +342,14 @@
  * without Plus, the Studio's chat with Higgsfield, and the album search in
  * the browser. Tune with AI's line now lists the sound that is on, the
  * presets and the Library's names, which its assistant reads as well.
+ *
+ * It also says, in the same words as FluidWallpapers' 26: the maker's part of a
+ * buy whose payment is given back (premium 0206), the free week's total of 40
+ * scenes and 40 looks (0227), 7 days of Plus after a renewal that cannot be
+ * paid (0228), what the credits of a refunded pack got going back (0229), and
+ * what is kept to limit sign-ups and code emails (0233).
+ * Nobody had been shown 23 when they were added. The hour's exports and
+ * publishes are 100, as the server counts them since premium 0241.
  */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.
@@ -399,7 +407,7 @@ export const PLUS_TASTE_SECONDS = 10;
  * Exports and publishes together, per account per hour, refused attempts
  * included. The server's `member_share_refusal` counts them; keep in step.
  */
-export const PLUS_SHARES_PER_HOUR = 30;
+export const PLUS_SHARES_PER_HOUR = 100;
 
 /** Scenes one account may have published at once, enforced by the server. */
 export const PLUS_MAX_PUBLISHED_SCENES = 200;

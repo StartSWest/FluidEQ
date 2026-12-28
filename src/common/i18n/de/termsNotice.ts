@@ -44,7 +44,7 @@ const termsNotice = {
   'termsNotice.change.21':
     'Looks im Tab „Plus“ können jetzt mit „Gefällt mir“ markiert werden. Ihr „Gefällt mir“ wird bei Ihrem Konto gespeichert, bis Sie es zurücknehmen; alle Angemeldeten sehen, wie viele ein Look hat, nie, von wem.',
   'termsNotice.change.23':
-    'Sie können jetzt E-Mails über Neues in Plus anfordern: höchstens drei nach Ihrer Gratiswoche, nur wenn Sie das Kästchen ankreuzen, und jede enthält einen Link zum Abbestellen. Ein einzelnes Plus-Mitglied bringt einem Ersteller in jeweils 30 Tagen höchstens 5 Credits ein, und die Gratiswoche gibt es einmal pro Person. Die Bedingungen nennen jetzt auch die Gaming-Profile, die Sie als Link teilen, die Antwort, die Sie am Ende der Gratiswoche geben können, und was die KI erhält, bei der Sie sich anmelden.',
+    'Sie können jetzt E-Mails über Neues in Plus anfordern: höchstens drei nach Ihrer Gratiswoche, nur wenn Sie das Kästchen ankreuzen, und jede enthält einen Link zum Abbestellen. Ein einzelnes Plus-Mitglied bringt einem Ersteller in jeweils 30 Tagen höchstens 5 Credits ein, und die Gratiswoche gibt es einmal pro Person. Die Bedingungen nennen jetzt auch die Gaming-Profile, die Sie als Link teilen, die Antwort, die Sie am Ende der Gratiswoche geben können, und was die KI erhält, bei der Sie sich anmelden. Die Gratiswoche bringt insgesamt bis zu 40 Szenen und 40 Looks. Kann eine Verlängerung nicht bezahlt werden, läuft Plus noch 7 Tage weiter. Und wird ein Paket erstattet oder seine Anfechtung verloren, wird zurückgenommen, was Sie mit seinen Credits bekommen haben, und auch der Anteil des Erstellers.',
 } as const;
 
 export default termsNotice;

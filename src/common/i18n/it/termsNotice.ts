@@ -44,7 +44,7 @@ const termsNotice = {
   'termsNotice.change.21':
     'Ora puoi mettere mi piace ai look della scheda Plus. Il tuo mi piace viene conservato con il tuo account finché non lo togli; chi ha effettuato l’accesso vede quanti mi piace ha un look, mai chi li ha messi.',
   'termsNotice.change.23':
-    'Ora puoi chiedere email sulle novità di Plus: al massimo tre dopo la tua settimana gratis, solo se spunti la casella, e ognuna ha un link per non riceverne più. Uno stesso membro Plus fa guadagnare a un creatore al massimo 5 crediti in 30 giorni, e la settimana gratis è una a persona. I termini ora nominano anche i profili gaming che condividi con un link, la risposta che puoi dare quando finisce la settimana gratis e ciò che riceve l’IA a cui accedi.',
+    'Ora puoi chiedere email sulle novità di Plus: al massimo tre dopo la tua settimana gratis, solo se spunti la casella, e ognuna ha un link per non riceverne più. Uno stesso membro Plus fa guadagnare a un creatore al massimo 5 crediti in 30 giorni, e la settimana gratis è una a persona. I termini ora nominano anche i profili gaming che condividi con un link, la risposta che puoi dare quando finisce la settimana gratis e ciò che riceve l’IA a cui accedi. La settimana gratis porta fino a 40 scene e 40 look in tutto. Se un rinnovo non si può pagare, Plus continua per 7 giorni. E se un pacchetto viene rimborsato, o la sua contestazione viene persa, viene ripreso ciò che hai ottenuto con i suoi crediti, e anche la parte di chi l’ha creato.',
 } as const;
 
 export default termsNotice;

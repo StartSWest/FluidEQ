@@ -137,7 +137,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.dialFree': 'दिन मुफ़्त',
   'subscription.trial.title': 'Plus, {days} दिन मुफ़्त',
   'subscription.trial.lead':
-    'हर सीन और Plus के लुक, FluidEQ और FluidWallpapers में, पूरे एक हफ़्ते।',
+    'Plus के 40 तक सीन और 40 तक लुक, FluidEQ और FluidWallpapers में, पूरे एक हफ़्ते।',
   'subscription.trial.noCard': 'कार्ड नहीं',
   'subscription.trial.noCardDetail': 'कुछ भरना नहीं, कोई शुल्क नहीं।',
   'subscription.trial.ends': 'यह बस ख़त्म हो जाता है',
@@ -153,7 +153,7 @@ const subscription: Partial<Dictionary> = {
     'हर व्यक्ति के लिए एक मुफ़्त हफ़्ता। शुरू करके आप इनसे सहमत होते हैं:',
   'subscription.trial.startedTitle': 'आपका मुफ़्त हफ़्ता शुरू हो गया',
   'subscription.trial.startedBody':
-    '{date} तक हर सीन और Plus के लुक आपके हैं। कुछ भी नहीं लिया जाएगा।',
+    '{date} तक Plus के 40 तक सीन और 40 तक लुक आपके हैं। कुछ भी नहीं लिया जाएगा।',
   'subscription.trial.explore': 'दृश्य देखें',
   'subscription.trial.daysLeft': 'मुफ़्त हफ़्ता · {count} दिन बाकी',
   'subscription.trial.lastDay': 'मुफ़्त हफ़्ता · आख़िरी दिन',

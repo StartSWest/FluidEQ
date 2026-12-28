@@ -44,7 +44,7 @@ const termsNotice = {
   'termsNotice.change.21':
     'Ahora se puede dar me gusta a los looks de la pestaña Plus. Tu me gusta se guarda con tu cuenta hasta que lo retires; quien ha iniciado sesión ve cuántos me gusta tiene un look, nunca quién los dio.',
   'termsNotice.change.23':
-    'Ahora puedes pedir correos sobre lo nuevo en Plus: tres como mucho después de tu semana gratis, solo si marcas la casilla, y cada uno lleva un enlace para dejar de recibirlos. Un mismo miembro de Plus hace ganar a un creador 5 créditos como mucho en 30 días, y la semana gratis es una por persona. Los términos nombran ahora también los perfiles gaming que compartes como enlace, la respuesta que puedes dar al acabar la semana gratis y lo que recibe la IA en la que inicias sesión.',
+    'Ahora puedes pedir correos sobre lo nuevo en Plus: tres como mucho después de tu semana gratis, solo si marcas la casilla, y cada uno lleva un enlace para dejar de recibirlos. Un mismo miembro de Plus hace ganar a un creador 5 créditos como mucho en 30 días, y la semana gratis es una por persona. Los términos nombran ahora también los perfiles gaming que compartes como enlace, la respuesta que puedes dar al acabar la semana gratis y lo que recibe la IA en la que inicias sesión. La semana gratis trae hasta 40 escenas y 40 looks en total. Si una renovación no se puede pagar, Plus sigue 7 días más. Y si un paquete se reembolsa, o se pierde su disputa, se retira lo que conseguiste con sus créditos, y también la parte de quien lo hizo.',
 } as const;
 
 export default termsNotice;

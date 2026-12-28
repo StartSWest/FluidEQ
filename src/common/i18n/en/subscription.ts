@@ -145,7 +145,7 @@ const subscription = {
   'subscription.trial.dialFree': 'days free',
   'subscription.trial.title': 'Plus, free for {days} days',
   'subscription.trial.lead':
-    'Every scene and the looks in Plus, in FluidEQ and in FluidWallpapers, for a whole week.',
+    'Up to 40 scenes and 40 looks in Plus, in FluidEQ and in FluidWallpapers, for a whole week.',
   'subscription.trial.noCard': 'No card',
   'subscription.trial.noCardDetail': 'Nothing to enter and nothing is charged.',
   'subscription.trial.ends': 'It simply ends',
@@ -161,7 +161,7 @@ const subscription = {
     'One free week per person. Starting it, you agree to the',
   'subscription.trial.startedTitle': 'Your free week has started',
   'subscription.trial.startedBody':
-    'Every scene and the looks in Plus are yours until {date}. Nothing will be charged.',
+    'Up to 40 scenes and 40 looks in Plus are yours until {date}. Nothing will be charged.',
   'subscription.trial.explore': 'Explore scenes',
   'subscription.trial.daysLeft': 'Free week · {count} days left',
   'subscription.trial.lastDay': 'Free week · last day',

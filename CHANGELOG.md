@@ -91,11 +91,14 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 #### Terms
 
-- **Terms, revision 23.** Three things in it are new. If you ask for them after
+- **Terms, revision 23.** What is new in it: if you ask for them after
   your free week, FluidEQ may send you up to three emails about what is new in
   Plus, each with a link that ends them. The free week is once for a person.
-  And one Plus member earns a maker at most 5 credits in any 30 days; the
-  scenes they add beyond that play all the same.
+  One Plus member earns a maker at most 5 credits in any 30 days; the scenes
+  they add beyond that play all the same. The free week brings up to 40 scenes
+  and 40 looks in all. If a renewal cannot be paid, Plus goes on for 7 days.
+  And if a pack is refunded, or its dispute is lost, what you got with its
+  credits goes back, and so does its maker’s part.
 
 ---
 

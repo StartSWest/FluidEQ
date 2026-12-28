@@ -24,7 +24,7 @@ import zhTerms from 'common/i18n/zh/terms';
 import zhNotice from 'common/i18n/zh/termsNotice';
 import zhHantTerms from 'common/i18n/zh-Hant/terms';
 import zhHantNotice from 'common/i18n/zh-Hant/termsNotice';
-import { PLUS_TERMS_VERSION } from 'common/plusTerms';
+import { PLUS_TERMS_EDITION, PLUS_TERMS_VERSION } from 'common/plusTerms';
 
 /**
  * The terms, and the notice that they changed, in every language FluidEQ
@@ -761,5 +761,53 @@ describe('terms revision 23: the emails about Plus, and two limits', () => {
     expect(
       CODES.filter((code) => !NOTICE[code]['termsNotice.change.23']),
     ).toEqual([]);
+  });
+
+  /**
+   * Premium 0206, 0227, 0228 and 0229, with their numbers in every language:
+   * 40 and 40, 7 days, and the version the packs count from.
+   */
+  it('says the free week’s total, the 7 days and what a refund takes back, in every language', () => {
+    const NUMBERS: Readonly<Record<string, RegExp>> = {
+      'terms.subscription.p2': /(?<!\d)40(?!\d).*(?<!\d)40(?!\d)/,
+      'terms.subscription.p3': /(?<!\d)7(?!\d)/,
+      'terms.credits.p3': new RegExp(`(?<!\\d)${PLUS_TERMS_EDITION}(?!\\d)`),
+    };
+    const silent = CODES.flatMap((code) =>
+      Object.entries(NUMBERS)
+        .filter(([key, numbers]) => !numbers.test(TERMS[code][key]))
+        .map(([key]) => `${code} ${key}`),
+    );
+    expect(silent).toEqual([]);
+    expect(
+      CODES.filter(
+        (code) =>
+          !/40.*40.*(?<!\d)7(?!\d)/.test(NOTICE[code]['termsNotice.change.23']),
+      ),
+    ).toEqual([]);
+    expect(enTerms['terms.subscription.p2']).toMatch(
+      /up to 40 different scenes and 40 different looks, until your first payment/,
+    );
+    expect(enTerms['terms.subscription.p3']).toMatch(
+      /keeps working for 7 days.*first one after a free trial, there are no such days/,
+    );
+    expect(enTerms['terms.credits.p3']).toMatch(
+      /the newest first, each one whole, and every credit it cost returns/,
+    );
+    (['terms.scenes.p4', 'terms.scenes.p4Payouts'] as const).forEach((key) => {
+      expect(enTerms[key]).toMatch(
+        /payment for the credits it was made with is refunded or disputed.*come off the next ones you earn/,
+      );
+    });
+    // What limits sign-ups and code emails is named, and still no address kept.
+    expect(enTerms['terms.protect.p6']).toMatch(
+      /keeps no IP addresses.*a fingerprint nobody can read back.*about two days.*about a day/,
+    );
+    // The old promises are gone: no text keeps what a refund now takes back.
+    expect(enTerms['terms.credits.p3']).not.toMatch(/already have stay yours/);
+    expect(enTerms['terms.store.p6']).not.toMatch(/the looks stay yours/);
+    expect(enTerms['terms.subscription.p3']).not.toMatch(
+      /two weeks while Plus keeps working/,
+    );
   });
 });
