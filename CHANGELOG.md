@@ -67,6 +67,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   output there takes no effects.
 - Windows no longer says that part of FluidEQ was blocked on PCs with Smart
   App Control.
+- Equalizer APO is found on PCs without VBScript, which Microsoft is taking out
+  of Windows.
 - A past chat in a read-only folder, as OneDrive makes them, is deleted like
   any other.
 - Security improvements.

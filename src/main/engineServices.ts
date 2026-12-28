@@ -47,7 +47,6 @@ import { createWindowsMic } from './windowsMic';
 import { registerTrebleDesignIpc } from './ipc/trebleDesign';
 import type { IMainSession } from './mainSession';
 import {
-  forgetApoInstall,
   getConfigPath,
   getFluidEngineDllPath,
   isEngineInstalled,
@@ -240,10 +239,6 @@ export const registerEngineServices = ({
       // send the next flush — the reflush this switch is about to run — into
       // the folder the app has just finished neutralising.
       session.configPath = '';
-      // And Equalizer APO's installation is asked of the registry again: the
-      // session keeps it between switches (`registry.ts`), and a switch is
-      // where somebody who has just installed or moved it comes back to it.
-      forgetApoInstall();
     },
     setSwitching: (isSwitching) => {
       session.engineSwitching = isSwitching;

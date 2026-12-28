@@ -6,6 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { readRegistryText } from '../windowsRegistry';
 
 /**
  * FluidWallpapers' MSIX package families, the Store build's identity: the
@@ -132,14 +133,7 @@ export const createInstalledCheck = ({
 
 const ERROR_SUCCESS = 0;
 const ERROR_INSUFFICIENT_BUFFER = 122;
-const ERROR_FILE_NOT_FOUND = 2;
-const ERROR_MORE_DATA = 234;
-/** `HKEY_CURRENT_USER`, `(HKEY)(ULONG_PTR)(LONG)0x80000001`: sign-extended. */
-const HKEY_CURRENT_USER = -2_147_483_647;
-const RRF_RT_REG_SZ = 0x2;
 const UNINSTALL = 'Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\';
-/** Longer than any folder Windows lets an installer register. */
-const MAX_LOCATION_BYTES = 65_536;
 
 type TGetPackagesByPackageFamily = (
   family: string,
@@ -147,16 +141,6 @@ type TGetPackagesByPackageFamily = (
   names: null,
   bufferLength: number[],
   buffer: null,
-) => number;
-
-type TRegGetValue = (
-  key: number,
-  subKey: string,
-  value: string,
-  flags: number,
-  type: null,
-  data: Buffer | null,
-  bytes: number[],
 ) => number;
 
 /** A native dependency, external to webpack, loaded on Windows on first use. */
@@ -167,63 +151,6 @@ const loadKoffi = () =>
 const system32 = () =>
   join(process.env.SystemRoot ?? 'C:\\Windows', 'System32');
 
-/**
- * One string value under HKCU, through advapi32's `RegGetValueW`; undefined
- * where the key or the value is not there. Throws when Windows cannot say.
- */
-export const bindUserRegistry = (): ((
-  subKey: string,
-  value: string,
-) => string | undefined) => {
-  const koffi = loadKoffi();
-  const advapi32 = koffi.load(join(system32(), 'advapi32.dll'));
-  const regGetValue = advapi32.func(
-    'long __stdcall RegGetValueW(intptr_t key, str16 subKey, str16 value, uint32_t flags, void *type, void *data, _Inout_ uint32_t *bytes)',
-  ) as TRegGetValue;
-  return (subKey, value) => {
-    const size = [0];
-    const first = regGetValue(
-      HKEY_CURRENT_USER,
-      subKey,
-      value,
-      RRF_RT_REG_SZ,
-      null,
-      null,
-      size,
-    );
-    if (first === ERROR_FILE_NOT_FOUND) {
-      return undefined;
-    }
-    const bytes = size[0] ?? 0;
-    if (
-      (first !== ERROR_SUCCESS && first !== ERROR_MORE_DATA) ||
-      bytes <= 0 ||
-      bytes > MAX_LOCATION_BYTES
-    ) {
-      throw new Error(`RegGetValueW answered ${first}`);
-    }
-    const data = Buffer.alloc(bytes);
-    const read = [bytes];
-    const second = regGetValue(
-      HKEY_CURRENT_USER,
-      subKey,
-      value,
-      RRF_RT_REG_SZ,
-      null,
-      data,
-      read,
-    );
-    if (second !== ERROR_SUCCESS) {
-      throw new Error(`RegGetValueW answered ${second}`);
-    }
-    // UTF-16 with its terminating NUL, which no folder holds.
-    return data
-      .subarray(0, read[0] ?? 0)
-      .toString('utf16le')
-      .replace(/\0+$/, '');
-  };
-};
-
 /** kernel32's package read and the registry, through koffi. */
 export const bindInstallCalls = (): IInstallCalls => {
   const koffi = loadKoffi();
@@ -231,7 +158,6 @@ export const bindInstallCalls = (): IInstallCalls => {
   const getPackages = kernel32.func(
     'long __stdcall GetPackagesByPackageFamily(str16 family, _Inout_ uint32_t *count, void *names, _Inout_ uint32_t *bufferLength, void *buffer)',
   ) as TGetPackagesByPackageFamily;
-  const userString = bindUserRegistry();
   return {
     packagesOf: (family) => {
       const count = [0];
@@ -242,7 +168,7 @@ export const bindInstallCalls = (): IInstallCalls => {
       throw new Error(`GetPackagesByPackageFamily answered ${status}`);
     },
     installLocation: (key) =>
-      userString(`${UNINSTALL}${key}`, 'InstallLocation'),
+      readRegistryText('HKCU', `${UNINSTALL}${key}`, 'InstallLocation'),
     exists: existsSync,
   };
 };

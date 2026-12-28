@@ -8,8 +8,8 @@
 # the app reads itself. The others keep theirs in the registry, and each one
 # differently: GOG and Ubisoft in a key of their own, EA and Blizzard only in
 # Windows' own list of installed programs, under a publisher's name. Reading
-# it here costs one process instead of several hundred registry calls through
-# the app's VBScript helper.
+# it here costs one process, and the app's own reader (windowsRegistry.ts)
+# answers for one value it is given and lists nothing.
 #
 # Each row is {name, path, source}. `path` is the game's folder: no list here
 # says which of the executables under it a player would recognise, and the app

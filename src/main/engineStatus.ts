@@ -556,14 +556,14 @@ export const readFluidEngineStatus = (): Promise<IFluidEngineStatus> =>
   });
 
 /**
- * `isEqualizerAPOInstalled` goes through `regedit`, a real process spawn that
- * can reject (a locked hive, a missing `reg.exe`) rather than only ever
- * resolving `false` — same failure shape as any other registry read in this
- * app. Caught here rather than left to reach `readAudioEngineStatus`'s
- * `Promise.all`, because an unguarded rejection there would reject the whole
- * status read and break the "never throws" contract every other probe in
- * this file already honours; logged with context, then folded into the same
- * "not installed" answer a genuine absence would produce.
+ * `isEqualizerAPOInstalled` asks Windows' registry, which can refuse (a locked
+ * hive), so it can reject rather than only ever resolve `false` — same
+ * failure shape as any other registry read in this app. Caught here rather
+ * than left to reach `readAudioEngineStatus`'s `Promise.all`, because an
+ * unguarded rejection there would reject the whole status read and break the
+ * "never throws" contract every other probe in this file already honours;
+ * logged with context, then folded into the same "not installed" answer a
+ * genuine absence would produce.
  */
 const probeApoInstalled = async (): Promise<boolean> => {
   try {
@@ -639,8 +639,8 @@ export const readFluidEngineUpdateReady = async (
  * `'fluid'` reported `apo.installed: false` on a machine that has Equalizer
  * APO installed, and the "switch back to Equalizer APO" path reads exactly
  * that field to decide whether to run APO's installer — so every switch back
- * re-ran the installer and asked for a reboot. One `regedit` round trip on a
- * screen the user has deliberately opened is the cheaper side of that trade.
+ * re-ran the installer and asked for a reboot. One registry read is the
+ * cheaper side of that trade.
  * The ordinary flush path still never asks this question under `'fluid'`.
  */
 export const readAudioEngineStatus = async (

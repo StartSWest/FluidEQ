@@ -121,7 +121,6 @@
     "onnxruntime-web": "1.22.0-dev.20250409-89f8206ba4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "regedit": "^5.1.4",
     "three": "0.186.0",
     "uid": "^2.0.2",
     "ws": "^8.21.3"
@@ -345,11 +344,6 @@
         "from": "assets/icons",
         "to": "native/lighting-assets",
         "filter": ["48x48.png", "64x64.png", "256x256.png"]
-      },
-      {
-        "from": "node_modules/regedit/vbs",
-        "to": "vbs",
-        "filter": ["**/*"]
       },
       "./opra/**",
       "./CHANGELOG.md",
