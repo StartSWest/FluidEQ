@@ -74,6 +74,12 @@ const addOptionsRow = () => {
 beforeEach(() => {
   now = 0;
   frames.clear();
+  // jsdom has no layout: the store asks what is under the pointer before it
+  // puts the frame away, and here nothing is.
+  Object.defineProperty(document, 'elementFromPoint', {
+    configurable: true,
+    value: () => null,
+  });
   jest.spyOn(performance, 'now').mockImplementation(() => now);
   jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
     nextFrame += 1;

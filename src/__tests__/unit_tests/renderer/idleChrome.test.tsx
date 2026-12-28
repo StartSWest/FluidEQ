@@ -17,7 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import type { ReactNode } from 'react';
-import { act, render, renderHook } from '@testing-library/react';
+import { act, fireEvent, render, renderHook } from '@testing-library/react';
 import {
   BOTTOM_WAKE_EDGE_PX,
   CHROME_IDLE_MS,
@@ -58,6 +58,14 @@ const pressKey = (key: string): void => {
   });
 };
 
+/** What the browser says is under the pointer's place; jsdom has no layout. */
+const pointerIsOver = (element: Element | null): void => {
+  Object.defineProperty(document, 'elementFromPoint', {
+    configurable: true,
+    value: () => element,
+  });
+};
+
 /** The window's workspace as full screen marks it, for the store to find. */
 const FullScreen = ({ children }: { children?: ReactNode }) => (
   <div className="app-workspace is-app-full">{children}</div>
@@ -86,6 +94,7 @@ describe('idle chrome', () => {
     jest
       .spyOn(window, 'cancelAnimationFrame')
       .mockImplementation((id) => idleFrames.delete(id));
+    pointerIsOver(null);
     act(() => watchChromeIdle(false));
   });
 
@@ -217,8 +226,9 @@ describe('idle chrome', () => {
   });
 
   /** Ivan, 2026-12-26, of the bar at the graph's foot: "this bar needs to hide
-   *  faster". Every move over the bands began its three seconds again. */
-  it('goes in a pane as soon as the pointer has left the row, however it moves on', () => {
+   *  faster". Every move over the bands began its three seconds again. And
+   *  2026-12-27: "one second after I leave the bar". */
+  it('goes in a pane a second after the pointer has left the row, however it moves on', () => {
     const { result } = renderHook(() => useIsChromeIdle());
     const row = render(
       <div className="view-bar">
@@ -227,6 +237,7 @@ describe('idle chrome', () => {
     );
     const middle = Math.round(window.innerHeight / 2);
 
+    expect(PANE_IDLE_MS).toBe(1000);
     act(() => watchChromeIdle(true));
     movePointer(row.getByRole('button'), middle);
     act(() => advanceIdleTime(PANE_IDLE_MS * 3));
@@ -241,6 +252,140 @@ describe('idle chrome', () => {
     expect(result.current).toBe(false);
     act(() => advanceIdleTime(1));
     expect(result.current).toBe(true);
+  });
+
+  /** Ivan, 2026-12-27: "make sure it does not hide while I am over it ... even
+   *  if I change visualizer". A step replaced the picture under the arrow, and
+   *  the store, which remembered the picture, took the pointer for gone. */
+  it.each([
+    ['in a pane', false, PANE_IDLE_MS],
+    ['in full screen', true, CHROME_IDLE_MS],
+  ])(
+    'stays %s while the pointer rests on the row, whatever replaces what is under it',
+    (_where, isFullScreen, goesAfter) => {
+      const idle = renderHook(() => useIsChromeIdle());
+      const row = (look: string) => {
+        const bar = (
+          <div className="view-bar">
+            <button type="button" aria-label="Next look">
+              <span key={look} data-testid="picture" />
+            </button>
+          </div>
+        );
+        return isFullScreen ? <FullScreen>{bar}</FullScreen> : bar;
+      };
+      const middle = Math.round(window.innerHeight / 2);
+      const shown = render(row('one'));
+
+      act(() => watchChromeIdle(true));
+      const under = shown.getByTestId('picture');
+      movePointer(under, middle);
+      shown.rerender(row('two'));
+      // The control: what the pointer was resting on is gone from the page.
+      expect(under.isConnected).toBe(false);
+      act(() => advanceIdleTime(CHROME_IDLE_MS * 3));
+      expect(idle.result.current).toBe(false);
+
+      // And off the row it goes, no sooner than it should.
+      movePointer(window, middle);
+      act(() => advanceIdleTime(goesAfter - 1));
+      expect(idle.result.current).toBe(false);
+      act(() => advanceIdleTime(1));
+      expect(idle.result.current).toBe(true);
+    },
+  );
+
+  /** A faded row takes no presses, so the move onto it is aimed at the plot
+   *  behind it, and a key brings it back under a pointer that sends nothing. */
+  it.each([
+    ['a move onto it while faded', 'move'],
+    ['a key that brings it under the pointer', 'key'],
+  ])(
+    'stays when the row comes under a resting pointer by %s, and goes a second after it leaves',
+    (_how, how) => {
+      const { result } = renderHook(() => useIsChromeIdle());
+      const row = render(
+        <div className="view-bar">
+          <button type="button">Next look</button>
+        </div>,
+      );
+      const foot = window.innerHeight - 4;
+      const middle = Math.round(window.innerHeight / 2);
+
+      act(() => watchChromeIdle(true));
+      act(() => advanceIdleTime(PANE_IDLE_MS));
+      expect(result.current).toBe(true);
+      movePointer(window, how === 'move' ? foot : middle);
+      if (how === 'key') {
+        pressKey(' ');
+      }
+      expect(result.current).toBe(false);
+      pointerIsOver(row.getByRole('button'));
+      act(() => advanceIdleTime(CHROME_IDLE_MS * 3));
+      expect(result.current).toBe(false);
+
+      // And once it has left, it goes.
+      pointerIsOver(null);
+      movePointer(window, middle);
+      act(() => advanceIdleTime(PANE_IDLE_MS - 1));
+      expect(result.current).toBe(false);
+      act(() => advanceIdleTime(1));
+      expect(result.current).toBe(true);
+    },
+  );
+
+  it('goes when a pointer on the row leaves the window, with no move to say so', () => {
+    const { result } = renderHook(() => useIsChromeIdle());
+    const row = render(
+      <div className="view-bar">
+        <button type="button">Next look</button>
+      </div>,
+    );
+
+    act(() => watchChromeIdle(true));
+    movePointer(row.getByRole('button'), Math.round(window.innerHeight / 2));
+    act(() => advanceIdleTime(PANE_IDLE_MS * 3));
+    expect(result.current).toBe(false);
+
+    // A finger lifting is not a pointer gone: the row is kept.
+    act(() => {
+      document.documentElement.dispatchEvent(
+        Object.assign(new Event('pointerleave'), { pointerType: 'touch' }),
+      );
+    });
+    act(() => advanceIdleTime(PANE_IDLE_MS * 3));
+    expect(result.current).toBe(false);
+
+    // The page would still find the row at the pointer's last place: it has
+    // left the window, so nothing may be asked about that place any more.
+    pointerIsOver(row.getByRole('button'));
+    fireEvent.pointerLeave(document.documentElement);
+    act(() => advanceIdleTime(PANE_IDLE_MS - 1));
+    expect(result.current).toBe(false);
+    act(() => advanceIdleTime(1));
+    expect(result.current).toBe(true);
+  });
+
+  it('holds a side tab whose icon is swapped under a resting pointer', () => {
+    const nearSide = renderHook(() => useIsPointerNearSideChrome());
+    const tab = (open: boolean) => (
+      <button type="button" className="side-bar-toggle" aria-label="Sound">
+        <span key={String(open)} data-testid="icon" />
+      </button>
+    );
+    const shown = render(tab(false));
+
+    act(() => watchChromeIdle(true));
+    act(() => advanceIdleTime(CHROME_IDLE_MS));
+    movePointerAt(
+      shown.getByTestId('icon'),
+      Math.round(window.innerWidth / 2),
+      Math.round(window.innerHeight / 2),
+    );
+    expect(nearSide.result.current).toBe(true);
+    shown.rerender(tab(true));
+    act(() => advanceIdleTime(CHROME_IDLE_MS * 3));
+    expect(nearSide.result.current).toBe(true);
   });
 
   it('stays three seconds in a pane for a key, which steps through the looks', () => {
