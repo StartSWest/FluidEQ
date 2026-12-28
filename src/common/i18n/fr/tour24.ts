@@ -268,7 +268,7 @@ const tour24 = {
     'Chaque nouvelle version arrive d’elle-même, et FluidEQ vous prévient quand elle est prête. Vos réglages restent.',
   'tour.signed.freeTitle': 'Gratuit pour tous',
   'tour.signed.freeBody':
-    'FluidEQ lui-même ne coûte rien, la même application pour tout le monde. Les scènes de la Galerie sont vendues par leurs créateurs.',
+    'FluidEQ lui-même ne coûte rien, la même application pour tout le monde. Les scènes de la Galerie sont vendues séparément.',
   'tour.signed.unit.day.one': 'jour',
   'tour.signed.unit.day.few': 'jours',
   'tour.signed.unit.day.many': 'jours',

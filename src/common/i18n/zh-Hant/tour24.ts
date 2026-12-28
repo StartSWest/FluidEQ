@@ -244,7 +244,7 @@ const tour24 = {
     '每個新版本都會自動送達，準備好後 FluidEQ 會通知你。你的設定會保留。',
   'tour.signed.freeTitle': '人人免費',
   'tour.signed.freeBody':
-    'FluidEQ 本身免費，人人都是同一個應用程式。畫廊裡的場景由它們的製作者販售。',
+    'FluidEQ 本身免費，人人都是同一個應用程式。畫廊裡的場景另行販售。',
   'tour.signed.unit.day.one': '天',
   'tour.signed.unit.day.few': '天',
   'tour.signed.unit.day.many': '天',

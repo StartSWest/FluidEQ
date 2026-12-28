@@ -258,7 +258,7 @@ const tour24 = {
     '새 버전은 저절로 도착하고, 준비되면 FluidEQ가 알려 줍니다. 설정은 그대로 유지됩니다.',
   'tour.signed.freeTitle': '모두에게 무료',
   'tour.signed.freeBody':
-    'FluidEQ 자체는 무료이며 모두에게 같은 앱입니다. 갤러리의 장면은 만든 사람이 판매합니다.',
+    'FluidEQ 자체는 무료이며 모두에게 같은 앱입니다. 갤러리의 장면은 별도로 판매합니다.',
   'tour.signed.unit.day.one': '일',
   'tour.signed.unit.day.few': '일',
   'tour.signed.unit.day.many': '일',

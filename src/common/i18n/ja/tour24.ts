@@ -262,7 +262,7 @@ const tour24 = {
     '新しいバージョンは自動で届き、準備ができると FluidEQ がお知らせします。設定はそのまま残ります。',
   'tour.signed.freeTitle': '誰でも無料',
   'tour.signed.freeBody':
-    'FluidEQ そのものは無料で、誰にとっても同じアプリです。ギャラリーのシーンは、作った人が販売しています。',
+    'FluidEQ そのものは無料で、誰にとっても同じアプリです。ギャラリーのシーンは別売りです。',
   'tour.signed.unit.day.one': '日',
   'tour.signed.unit.day.few': '日',
   'tour.signed.unit.day.many': '日',

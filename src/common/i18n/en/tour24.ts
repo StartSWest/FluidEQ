@@ -265,7 +265,7 @@ const tour24 = {
     'Each new version arrives by itself, and FluidEQ tells you when it is ready. Your settings stay.',
   'tour.signed.freeTitle': 'Free for everyone',
   'tour.signed.freeBody':
-    'FluidEQ itself costs nothing, the same app for everybody. Scenes in the gallery are sold by their makers.',
+    'FluidEQ itself costs nothing, the same app for everybody. Scenes in the gallery are sold separately.',
   'tour.signed.unit.day.one': 'day',
   'tour.signed.unit.day.few': 'days',
   'tour.signed.unit.day.many': 'days',
