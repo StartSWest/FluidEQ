@@ -19,6 +19,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include "../../common/inherited_pipes.h"
 #include "capture_args.h"
 #include "mirror_control.h"
 #include "capture_writer.h"
@@ -296,6 +297,7 @@ struct Loopback {
 }  // namespace
 
 int main(int argc, char** argv) {
+  feq::close_inherited_pipes();
   CaptureArgs args;
   if (!parse_capture_args(argc, argv, &args)) {
     std::fprintf(stderr,

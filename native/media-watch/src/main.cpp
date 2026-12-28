@@ -69,6 +69,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <utility>
 #include <vector>
 
+#include "../../common/inherited_pipes.h"
 #include "media_choice.h"
 #include "media_line.h"
 #include "winrt_present.h"
@@ -768,6 +769,7 @@ int run(const wchar_t* self) {
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
+  feq::close_inherited_pipes();
   // The app names itself; without that every one of its own sessions would
   // come back as somebody else's.
   if (argc != 2 || argv[1][0] == L'\0') {

@@ -57,3 +57,28 @@ add_executable(fluideq-core-host-test
 target_link_libraries(fluideq-core-host-test
   PRIVATE fluideq-core-parts feq_strict)
 add_test(NAME core-host COMMAND fluideq-core-host-test)
+
+# The helpers FluidEQ keeps running let go of the pipes they inherit, or main
+# never hears that Chromium's graphics process died
+# (`common/inherited_pipes.h`). The real programs, one test each; not the
+# lighting host, which takes the lamps of whoever runs the tests, nor the
+# capture, which ends by itself with no output to capture.
+add_executable(fluideq-inherited-pipes-test tests/inherited_pipes_test.cpp)
+target_link_libraries(fluideq-inherited-pipes-test PRIVATE feq_strict)
+add_test(NAME inherited-pipes COMMAND fluideq-inherited-pipes-test)
+set_tests_properties(inherited-pipes PROPERTIES TIMEOUT 30)
+function(feq_inherited_pipes_test name target)
+  add_test(NAME inherited-pipes-${name}
+    COMMAND fluideq-inherited-pipes-test $<TARGET_FILE:${target}> ${ARGN})
+  set_tests_properties(inherited-pipes-${name} PROPERTIES TIMEOUT 30)
+endfunction()
+feq_inherited_pipes_test(core fluideq-core --key inherited-pipes-test --main @pid)
+feq_inherited_pipes_test(process-meter fluideq-process-meter)
+feq_inherited_pipes_test(foreground-watch fluideq-foreground-watch)
+feq_inherited_pipes_test(volume-watch fluideq-volume-watch)
+feq_inherited_pipes_test(output-watch fluideq-output-watch)
+feq_inherited_pipes_test(media-watch fluideq-media-watch FluidEQ.InheritedPipesTest)
+feq_inherited_pipes_test(playback fluideq-remote-audio-playback --parent-pid @pid)
+# These end by themselves where Windows has no sound or media to tell of.
+set_tests_properties(inherited-pipes-volume-watch inherited-pipes-output-watch
+  inherited-pipes-media-watch PROPERTIES SKIP_RETURN_CODE 77)

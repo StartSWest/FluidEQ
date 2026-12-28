@@ -47,6 +47,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <cstdlib>
 #include <string>
 
+#include "../../common/inherited_pipes.h"
+
 namespace {
 
 struct State {
@@ -332,4 +334,7 @@ int run() {
 
 }  // namespace
 
-int main() { return run(); }
+int main() {
+  feq::close_inherited_pipes();
+  return run();
+}

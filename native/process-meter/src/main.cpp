@@ -76,6 +76,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <string>
 #include <vector>
 
+#include "../../common/inherited_pipes.h"
 #include "gpu_counters.h"
 #include "process_tree.h"
 
@@ -211,6 +212,7 @@ void measure(unsigned long pid, unsigned long parent, bool has_parent,
 }  // namespace
 
 int main() {
+  feq::close_inherited_pipes();
   feq_meter::GpuCounters gpu;
   feq_meter::ProcessTree tree;
   std::string request;

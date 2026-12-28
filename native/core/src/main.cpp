@@ -34,6 +34,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <string>
 #include <thread>
 
+#include "../../common/inherited_pipes.h"
 #include "core_host.h"
 #include "session_window.h"
 
@@ -148,6 +149,7 @@ void CALLBACK main_process_ended(PVOID context, BOOLEAN) {
 }  // namespace
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
+  feq::close_inherited_pipes();
   Arguments arguments;
   if (!read_arguments(&arguments)) {
     return kExitUsage;
