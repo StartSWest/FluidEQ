@@ -154,6 +154,7 @@ The header takes you between FluidEQ’s pages and shows the sound as it plays. 
 7. Press the preset’s name over the audio signal to pick another; Last used also lists the sound a song or an album put on.
 8. Zoom, in the ≡ menu’s Look column, sizes everything to 75%, 100%, 125% or 150%, and Ctrl with +, − or 0 steps through the same four. On a screen narrower than 2K FluidEQ already draws its controls smaller, so as much fits at 100%.
 9. In the ≡ menu’s Features column, switch off the parts of FluidEQ you do not use: DSP, Mic, Gaming Lab, Library, Karaoke, Online Media or Share Audio. Off, a part leaves the header and runs nothing, at once and with no restart, and its settings wait for you. Everything, Sound and player, Audio processing only and Headphone EQ only switch several at once; the EQ, the audio engine and Plus are always on.
+10. Put FluidEQ away and the sound goes on: minimised or in the tray, its window gives its memory back while system sound and the Library play. For a video or a Karaoke song it asks on the desktop whether to keep it playing; ≡ menu → Out of sight keeps your answer, or has it ask each time.
 
 > **Good to know:** Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has three columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. Then Look, what the window wears, each part with its picture: the window theme with Brightness and Tint under it (Tint’s two swatches are the window’s colour and a second one for a gradient), the DSP skin, the graph style, the top wave, the meter, the sliders with their size, and the knobs. Press a part to choose another in Plus, or its × to take it off. Under them, Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours) and Zoom. FluidEQ starts wearing Blued Steel, a theme that comes with it: its × gives you the plain window for good, and Reset all settings puts it on again. Last, Features, the parts of FluidEQ that run. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first. From 1 December to 6 January Blued Steel hangs lights on the graph and the pet wears a hat; Seasonal decorations, in the ≡ menu, takes them off.
 
@@ -274,7 +275,7 @@ FluidEQ processes your sound with its own engine or with Equalizer APO. The Flui
 2. Choose FluidEQ Engine and press Apply. Windows asks for permission, and audio pauses for a few seconds while it restarts.
 3. If an output shows OFF, press Enable on its notice. If a notice says the engine is not running, press Restart Windows audio.
 
-> **Good to know:** Equalizer APO remains available for custom APO commands, Peace and VST plugins. When an update brings a newer engine, a notice offers Update engine. Quitting FluidEQ from the tray turns the EQ off on every output.
+> **Good to know:** Equalizer APO remains available for custom APO commands, Peace and VST plugins. When an update brings a newer engine, a notice offers Update audio engine. Quitting FluidEQ from the tray turns the EQ off on every output.
 
 <a id="eq"></a>
 
@@ -555,7 +556,7 @@ Every output keeps its own sound: the EQ, the preset, the Tone, the cuts, the DS
 5. Under the FluidEQ Engine, This output’s own effects lists what the headset’s or sound card’s maker runs on it beside FluidEQ. Switch it off to hear FluidEQ alone and on again to put everything back exactly; Windows asks for permission each way. What plays inside the device or its maker’s app is past any switch in Windows: turn it off in that app. Windows’ spatial sound, when it is on, is named under it, and only Windows’ Sound page turns it off.
 6. A second output’s profile is renamed with the pencil beside it, where it is picked.
 
-> **Good to know:** Under the FluidEQ Engine a second output plays straight from the engine, and the main output never waits for it. Auto EQ starts switched off. On the EQ page, the pin in the EQ mode menu keeps its card at the top of this panel, beside the graph.
+> **Good to know:** Under the FluidEQ Engine a second output plays straight from the engine, and the main output never waits for it. Auto EQ starts switched off. On the EQ page, the pin in the EQ mode menu keeps its card at the top of this panel, beside the graph. A second output plays from the moment FluidEQ starts, with its window open or not.
 
 <a id="songs"></a>
 
