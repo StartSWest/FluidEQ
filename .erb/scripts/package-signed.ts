@@ -75,6 +75,7 @@ import {
   IPackagedEngine,
   packagedEngineProblems,
   readAuthenticode,
+  sha256Hex,
   signEngineBeforePackaging,
   signEngineDll,
 } from './sign-engine';
@@ -290,9 +291,15 @@ export const readPackagedEngine = (resources: string): IPackagedEngine => {
         (entry) =>
           entry.isFile() &&
           /\.dll$/i.test(entry.name) &&
-          !/^FluidEQ-/i.test(entry.name),
+          entry.name.toLowerCase() !== 'fluideq-engine.dll',
       )
-      .map((entry) => signatureOf(path.join(native, entry.name))),
+      .map((entry) => {
+        const file = path.join(native, entry.name);
+        return {
+          ...signatureOf(file),
+          digest: sha256Hex(fs.readFileSync(file)),
+        };
+      }),
     engine: fs.readFileSync(engine),
     engineSignature: readAuthenticode(engine),
     helper: fs.readFileSync(

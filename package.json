@@ -317,7 +317,6 @@
           "FluidEQ-Core.exe",
           "FluidEQ-Outputs.exe",
           "FluidEQ-Media.exe",
-          "FluidEQ-AudioDevices.dll",
           "msvcp140.dll",
           "msvcp140_1.dll",
           "msvcp140_atomic_wait.dll",
@@ -336,6 +335,11 @@
           "vcruntime140.dll",
           "vcruntime140_1.dll"
         ]
+      },
+      {
+        "from": "native/.build/output-list",
+        "to": "output-list",
+        "filter": ["FluidEQ-AudioDevices.dll"]
       },
       {
         "from": "assets/icons",

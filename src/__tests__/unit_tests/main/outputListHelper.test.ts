@@ -16,7 +16,10 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-import { OUTPUT_LIST_HELPER as BUILT_AS } from '../../../../.erb/scripts/release-files';
+import {
+  OUTPUT_LIST_FOLDER as BUILT_INTO,
+  OUTPUT_LIST_HELPER as BUILT_AS,
+} from '../../../../.erb/scripts/release-files';
 
 let mockUserData = '';
 jest.mock('electron', () => ({ app: { getPath: () => mockUserData } }));
@@ -54,9 +57,11 @@ const load = () => import('../../../main/audioDevices');
 
 describe('the output list’s helper', () => {
   it('is the installation’s own where there is one', async () => {
-    const { helperArguments, OUTPUT_LIST_HELPER } = await load();
+    const { helperArguments, OUTPUT_LIST_FOLDER, OUTPUT_LIST_HELPER } =
+      await load();
     expect(OUTPUT_LIST_HELPER).toBe(BUILT_AS);
-    const shipped = path.join(root, 'resources', 'native', OUTPUT_LIST_HELPER);
+    expect(OUTPUT_LIST_FOLDER).toBe(BUILT_INTO);
+    const shipped = path.join(root, 'resources', BUILT_INTO, BUILT_AS);
     fs.mkdirSync(path.dirname(shipped), { recursive: true });
     fs.writeFileSync(shipped, 'signed');
 

@@ -50,6 +50,8 @@ const keptHelpersFolder = () => path.join(app.getPath('userData'), 'helpers');
 
 /** The helper an installed FluidEQ carries (`.erb/scripts/output-list-helper.ts`). */
 export const OUTPUT_LIST_HELPER = 'FluidEQ-AudioDevices.dll';
+/** Never `native`: the engine's setup refuses a library it does not know. */
+export const OUTPUT_LIST_FOLDER = 'output-list';
 
 const helpersKeptIn = async (folder: string): Promise<string[]> =>
   (await fs.promises.readdir(folder)).filter((file) =>
@@ -79,7 +81,7 @@ let shippedHelper: Promise<string | undefined> | undefined;
 const findShippedHelper = async (): Promise<string | undefined> => {
   const shipped = path.join(
     process.resourcesPath ?? '',
-    'native',
+    OUTPUT_LIST_FOLDER,
     OUTPUT_LIST_HELPER,
   );
   if (!fs.existsSync(shipped)) {

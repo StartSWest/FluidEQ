@@ -21,6 +21,7 @@ import { shippedPrograms } from '../../../../.erb/scripts/native-runtime';
 import {
   IReleaseFile,
   KNOWN_FILES,
+  OUTPUT_LIST_FOLDER,
   OUTPUT_LIST_HELPER,
   readReleaseFiles,
   releaseFileProblems,
@@ -227,7 +228,7 @@ describe('on the disk', () => {
 
   // Compiled on the user's PC until 3.1.0, and refused there by Windows.
   it('signs the output list’s helper, and stops without it', async () => {
-    const at = `resources/native/${OUTPUT_LIST_HELPER}`;
+    const at = `resources/${OUTPUT_LIST_FOLDER}/${OUTPUT_LIST_HELPER}`;
     const sign = jest.fn(async (_file: string) => true);
     await expect(signOutputListHelper(app, sign)).rejects.toThrow(
       'not in the app',
@@ -236,7 +237,7 @@ describe('on the disk', () => {
     put(at, 'MZ');
     await signOutputListHelper(app, sign);
     expect(sign.mock.calls).toEqual([
-      [path.join(app, 'resources', 'native', OUTPUT_LIST_HELPER)],
+      [path.join(app, 'resources', OUTPUT_LIST_FOLDER, OUTPUT_LIST_HELPER)],
     ]);
     await expect(signOutputListHelper(app, async () => false)).rejects.toThrow(
       'was not signed',
@@ -245,8 +246,16 @@ describe('on the disk', () => {
     expect(problems([...GOOD, file(at, OURS)])).toEqual([]);
   });
 
-  it('ships that helper, compiled by every build', () => {
-    expect(shippedPrograms(manifest)).toContain(OUTPUT_LIST_HELPER);
+  // Beside the engine's setup program it stops every install of the engine:
+  // that program refuses a library it was not built with.
+  it('ships that helper in a folder of its own, compiled by every build', () => {
+    expect(manifest.build.extraResources).toContainEqual({
+      from: `native/.build/${OUTPUT_LIST_FOLDER}`,
+      to: OUTPUT_LIST_FOLDER,
+      filter: [OUTPUT_LIST_HELPER],
+    });
+    expect(OUTPUT_LIST_FOLDER).not.toBe('native');
+    expect(shippedPrograms(manifest)).not.toContain(OUTPUT_LIST_HELPER);
     expect(manifest.scripts.build).toContain('pnpm build:output-list-helper');
     expect(manifest.scripts.package).toContain('pnpm build ');
   });

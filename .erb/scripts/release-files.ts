@@ -115,10 +115,13 @@ export const KNOWN_FILES: readonly IKnownFile[] = [
 
 /** The output list's helper, as `src/main/audioDevices.ts` looks for it. */
 export const OUTPUT_LIST_HELPER = 'FluidEQ-AudioDevices.dll';
+/** Its folder, apart from the engine's (`output-list-helper.ts` says why). */
+export const OUTPUT_LIST_FOLDER = 'output-list';
 
 /** FluidEQ's own programs, engine and lighting package. */
 const isOurs = (name: string) =>
   name === 'FluidEQ.exe' ||
+  name === `resources/${OUTPUT_LIST_FOLDER}/${OUTPUT_LIST_HELPER}` ||
   /^resources\/native\/FluidEQ-[^/]+\.(?:exe|dll|msix)$/.test(name);
 
 /** A program file as shipped. */
@@ -241,7 +244,12 @@ export const signOutputListHelper = async (
   appFolder: string,
   sign: (file: string) => Promise<boolean>,
 ): Promise<void> => {
-  const file = path.join(appFolder, 'resources', 'native', OUTPUT_LIST_HELPER);
+  const file = path.join(
+    appFolder,
+    'resources',
+    OUTPUT_LIST_FOLDER,
+    OUTPUT_LIST_HELPER,
+  );
   if (!fs.existsSync(file)) {
     throw new Error(`${file} is to be signed and is not in the app.`);
   }

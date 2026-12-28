@@ -18,12 +18,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * A step of its own in `pnpm build` and not a line in build-native-dsp.ts: it
  * makes no sound, and that file is part of what the sound's evidence pins
  * (music-dsp-evidence.ts).
+ *
+ * In a folder of its own, here and in the app, never beside the engine's setup
+ * program: that one copies every library next to it into Program Files, and
+ * installs nothing at all when it meets one it was not built with
+ * (native/system-apo/setup/commands.cpp).
  */
 import { spawnSync } from 'child_process';
 import { existsSync, mkdirSync, rmSync } from 'fs';
 import path from 'path';
 
-import { OUTPUT_LIST_HELPER } from './release-files';
+import { OUTPUT_LIST_FOLDER, OUTPUT_LIST_HELPER } from './release-files';
 import { POWERSHELL_PATH } from '../../src/main/powershell';
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -61,7 +66,7 @@ export const buildOutputListHelper = (folder: string): string => {
 
 if (require.main === module && process.platform === 'win32') {
   const helper = buildOutputListHelper(
-    path.join(ROOT, 'native', '.build', 'bin'),
+    path.join(ROOT, 'native', '.build', OUTPUT_LIST_FOLDER),
   );
   console.log(`output list helper: ${helper}`);
 }
