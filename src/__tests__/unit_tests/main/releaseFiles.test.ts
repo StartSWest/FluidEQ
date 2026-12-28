@@ -38,6 +38,13 @@ const MICROSOFTS: IAuthenticode = {
 const NOBODYS: IAuthenticode = { status: 'NotSigned', subject: '' };
 
 const KOFFI = KNOWN_FILES.find(({ path: at }) => at.endsWith('koffi.node'));
+const ELECTRONS = [
+  'ffmpeg.dll',
+  'dxcompiler.dll',
+  'vk_swiftshader.dll',
+  'vulkan-1.dll',
+];
+const APO = 'resources/equalizer-apo/equalizer-apo-setup.exe';
 const RUNTIME_DXCOMPILER =
   'resources/app.asar.unpacked/node_modules/onnxruntime-node/bin/napi-v6/win32/x64/dxcompiler.dll';
 
@@ -100,7 +107,7 @@ describe('the program files of a release', () => {
   });
 
   it('refuses our name on a file that is somebody else’s', () => {
-    [RUNTIME_DXCOMPILER, 'ffmpeg.dll'].forEach((name) =>
+    [RUNTIME_DXCOMPILER, APO].forEach((name) =>
       expect(problems(withFile(name, { signature: OURS }))).toHaveLength(1),
     );
   });
@@ -111,6 +118,7 @@ describe('the program files of a release', () => {
       'resources/native/FluidEQ-Engine.dll',
       `resources/native/${LIGHTING_IDENTITY_PACKAGE}`,
       'resources/elevate.exe',
+      ...ELECTRONS,
       KOFFI?.path ?? 'koffi is not on the list',
     ].forEach((name) =>
       expect(problems(withFile(name, { signature: NOBODYS }))).toHaveLength(1),
@@ -141,7 +149,7 @@ describe('the list of known files', () => {
     const electrons = KNOWN_FILES.filter(({ reason }) =>
       reason.includes('Electron publishes'),
     );
-    expect(electrons).toHaveLength(4);
+    expect(electrons.map((known) => known.path)).toEqual(ELECTRONS);
     electrons.forEach(({ reason }) =>
       expect(reason).toContain(`electron-v${electronPackage.version}-`),
     );
@@ -195,17 +203,42 @@ describe('on the disk', () => {
     );
   });
 
-  it('signs koffi and nothing else of the list', async () => {
-    KNOWN_FILES.forEach((known) => put(known.path, 'MZ'));
+  /** The list, for files whose whole content is `MZ`. */
+  const known = KNOWN_FILES.map((one) => ({
+    ...one,
+    digest: sha256Hex(Buffer.from('MZ')),
+  }));
+
+  // electron-builder signs elevate.exe itself, and nobody signs Equalizer
+  // APO's installer.
+  it('signs Electron’s four and koffi, and nothing else', async () => {
+    known.forEach((one) => put(one.path, 'MZ'));
+    put(RUNTIME_DXCOMPILER, 'MZ');
+    const sign = jest.fn(async (_file: string) => true);
+    await signKnownFiles(app, sign, known);
+    expect(sign.mock.calls.map(([asked]) => asked)).toEqual(
+      [...ELECTRONS, KOFFI?.path ?? ''].map((name) => path.join(app, name)),
+    );
+  });
+
+  it('signs nothing when one is not what its maker published', async () => {
+    known.forEach((one) => put(one.path, 'MZ'));
+    put(KOFFI?.path ?? '', 'MZ and something else');
     const sign = jest.fn(async () => true);
-    await signKnownFiles(app, sign);
-    expect(sign.mock.calls).toEqual([[path.join(app, KOFFI?.path ?? '')]]);
+    await expect(signKnownFiles(app, sign, known)).rejects.toThrow(
+      'not the file its maker published',
+    );
+    expect(sign).not.toHaveBeenCalled();
   });
 
   it('stops the build when one cannot be signed or is not there', async () => {
     const sign = jest.fn(async () => false);
-    await expect(signKnownFiles(app, sign)).rejects.toThrow('not in the app');
-    KNOWN_FILES.forEach((known) => put(known.path, 'MZ'));
-    await expect(signKnownFiles(app, sign)).rejects.toThrow('was not signed');
+    await expect(signKnownFiles(app, sign, known)).rejects.toThrow(
+      'not in the app',
+    );
+    known.forEach((one) => put(one.path, 'MZ'));
+    await expect(signKnownFiles(app, sign, known)).rejects.toThrow(
+      'was not signed',
+    );
   });
 });

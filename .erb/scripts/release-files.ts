@@ -49,9 +49,13 @@ export interface IKnownFile {
   reason: string;
 }
 
-/** Electron publishes one checksum, for the zip these four come out of. */
+/**
+ * Electron publishes one checksum, for the zip these four come out of.
+ * Signed by us on Ivan's word (2026-12-27): without `ffmpeg.dll` no window
+ * of FluidEQ opens, and Smart App Control refuses it unsigned.
+ */
 const FROM_ELECTRON =
-  'Electron ships it without a signature; the number is of the file inside electron-v44.13.3-win32-x64.zip, whose checksum Electron publishes';
+  'Electron ships it without a signature, and Windows may refuse it like that; the number is of the file inside electron-v44.13.3-win32-x64.zip, whose checksum Electron publishes';
 
 /**
  * The files that are neither ours nor signed by their maker.
@@ -64,25 +68,25 @@ export const KNOWN_FILES: readonly IKnownFile[] = [
   {
     path: 'ffmpeg.dll',
     digest: '14315814a592bbe44eae6d683c8a08a37094ecf8fecd8f33c2eeb757d917a261',
-    signedBy: 'nobody',
+    signedBy: 'us',
     reason: FROM_ELECTRON,
   },
   {
     path: 'dxcompiler.dll',
     digest: '91b58397d182cea42c0f147349cc1709a38ba14899ba06eb4bf07151adf03ae9',
-    signedBy: 'nobody',
+    signedBy: 'us',
     reason: FROM_ELECTRON,
   },
   {
     path: 'vk_swiftshader.dll',
     digest: '04db1b04997d090f1dda352d88b4b9ab8171b906153ae9b0a6b3fe0feca2e32c',
-    signedBy: 'nobody',
+    signedBy: 'us',
     reason: FROM_ELECTRON,
   },
   {
     path: 'vulkan-1.dll',
     digest: '840de2b1bc817a9ae7f306a6936bbf305ca2d74abe6ad9480494a55b5cbce240',
-    signedBy: 'nobody',
+    signedBy: 'us',
     reason: FROM_ELECTRON,
   },
   {
@@ -178,6 +182,11 @@ export const releaseFileProblems = (
     ),
 ];
 
+const contentOf = (file: string): string => {
+  const bytes = fs.readFileSync(file);
+  return peContent(bytes)?.digest ?? sha256Hex(bytes);
+};
+
 const PROGRAM_FILE = /\.(?:exe|dll|node|msix)$/i;
 
 /** Whatever its name says, Windows runs or loads what starts like this. */
@@ -213,18 +222,18 @@ export const readReleaseFiles = (
     (file) => PROGRAM_FILE.test(file) || startsAsProgram(file),
   );
   const signatures = read(files);
-  return files.map((file, at) => {
-    const bytes = fs.readFileSync(file);
-    return {
-      name: path.relative(appFolder, file).split(path.sep).join('/'),
-      signature: signatures[at],
-      digest: peContent(bytes)?.digest ?? sha256Hex(bytes),
-    };
-  });
+  return files.map((file, at) => ({
+    name: path.relative(appFolder, file).split(path.sep).join('/'),
+    signature: signatures[at],
+    digest: contentOf(file),
+  }));
 };
 
 /**
  * Signs the files of the list that are not ours and go out in our name.
+ *
+ * Only once every one of them is, byte for byte, what its maker published:
+ * our signature on a changed file would vouch for whatever changed it.
  *
  * Not the `.exe`: electron-builder signs each of those itself, and adds
  * `elevate.exe` only after the hook this runs from. Not through `signExts`
@@ -236,19 +245,29 @@ export const signKnownFiles = async (
   sign: (file: string) => Promise<boolean>,
   known: readonly IKnownFile[] = KNOWN_FILES,
 ): Promise<string[]> => {
-  const ours = known
-    .filter((entry) => entry.signedBy === 'us' && !/\.exe$/i.test(entry.path))
-    .map((entry) => entry.path);
-  // One at a time: they share one signing account.
-  await ours.reduce(async (before, name) => {
-    await before;
+  const ours = known.filter(
+    (entry) => entry.signedBy === 'us' && !/\.exe$/i.test(entry.path),
+  );
+  ours.forEach(({ path: name, digest }) => {
     const file = path.join(appFolder, name);
     if (!fs.existsSync(file)) {
       throw new Error(`${file} is to be signed and is not in the app.`);
     }
+    const content = contentOf(file);
+    if (content !== digest) {
+      throw new Error(
+        `${file} is not the file its maker published, so it is not signed: ` +
+          `its content is ${content}, and ${digest} was expected.`,
+      );
+    }
+  });
+  // One at a time: they share one signing account.
+  await ours.reduce(async (before, { path: name }) => {
+    await before;
+    const file = path.join(appFolder, name);
     if (!(await sign(file))) {
       throw new Error(`${file} was not signed.`);
     }
   }, Promise.resolve());
-  return ours;
+  return ours.map((entry) => entry.path);
 };
