@@ -69,6 +69,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   App Control.
 - Equalizer APO is found on PCs without VBScript, which Microsoft is taking out
   of Windows.
+- The FluidEQ Engine can be turned on for microphones that never had effects in
+  Windows, as some USB ones. It used to end in "Access denied".
 - A past chat in a read-only folder, as OneDrive makes them, is deleted like
   any other.
 - Security improvements.
