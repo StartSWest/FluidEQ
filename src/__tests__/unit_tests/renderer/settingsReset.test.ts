@@ -174,6 +174,12 @@ const KEPT = [
   'fluideq.karaoke.whisperDownloaded.v4.large-v3-turbo',
   'fluideq.scene.prebuilt',
   'fluideq.sceneTint.skies',
+  // Left by a page that sleeps for the one that wakes: the song playing on,
+  // the game being held, and the picture it comes back behind. Gone with the
+  // window, and where they were rather than a choice.
+  'fluideq.songLeftPlaying',
+  'fluideq.gameHeld',
+  'fluideq.windowRestPicture',
 ];
 
 /** Written out in the source, and never a stored name. */

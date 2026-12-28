@@ -339,6 +339,9 @@ const KEPT_FILES = [
   // The launches that ended in a fatal error (`startFailures.ts`): reset
   // away mid-loop, a FluidEQ that cannot start would never reach the report.
   'start-failures.json',
+  // Where the Library stood as FluidEQ closed with its page asleep: where
+  // they were, as the queue it belongs to (`libraryLeft.ts`).
+  'library-left.json',
   'index.json',
 ];
 
