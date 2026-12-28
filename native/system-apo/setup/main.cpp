@@ -117,6 +117,7 @@ using fluideq_engine::setup::RunningEffect;
 using fluideq_engine::setup::apo_info;
 using fluideq_engine::setup::dll_version;
 using fluideq_engine::setup::effect_json;
+using fluideq_engine::setup::effects_key_exists;
 using fluideq_engine::setup::effects_running;
 using fluideq_engine::setup::equal_ci;
 using fluideq_engine::setup::load_mic_own_off;
@@ -316,6 +317,11 @@ std::wstring endpoint_json(const Endpoint& endpoint,
   out += attached ? L"true" : L"false";
   out += L",\"backupExists\":";
   out += backup_exists(endpoint.guid) ? L"true" : L"false";
+  // Whether Windows has a key for its effects at all: a device whose driver
+  // registers none has no such key, and an attach has to make it
+  // (`effects_key.h`). A bug report about a refused one turns on this.
+  out += L",\"effectsKey\":";
+  out += effects_key_exists(endpoint.guid) ? L"true" : L"false";
   // Which slot it sits in, because that is the one thing the app can
   // change about an output where the engine is attached and never loaded:
   // a driver that creates no endpoint effect still creates a mode effect.

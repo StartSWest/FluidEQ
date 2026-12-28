@@ -68,7 +68,22 @@ bool read_fx_values(const std::wstring& guid, FxValues& out,
                     std::wstring& error);
 
 /**
- * Writes back only what `after` changed.
+ * Whether the endpoint has an `FxProperties` key at all. One whose driver
+ * registers no effects has none, and `effects_key.h` is about what that
+ * takes. A key that is there and cannot be opened counts as there.
+ */
+bool effects_key_exists(const std::wstring& guid);
+
+/**
+ * Takes away the `FxProperties` key an attach made, if nothing is in it any
+ * more. Whatever anybody else has put there since keeps it.
+ */
+bool remove_effects_key_if_empty(const std::wstring& guid,
+                                 std::wstring& error);
+
+/**
+ * Writes back only what `after` changed, in an `FxProperties` made for it
+ * where the endpoint has none (`effects_key.h`).
  *
  * A vendor's own registration in pids 1, 2, 5, 6 and 7, the two older shapes,
  * is never rewritten, whatever the plan says: `value_guard.h` has the few

@@ -72,10 +72,42 @@ std::optional<FxValues> load_backup(const std::wstring& guid) {
   return from_json(*text);
 }
 
+namespace {
+
+/** Not a `.json`: those are the list of every endpoint ever attached. */
+std::wstring made_key_path(const std::wstring& guid) {
+  const std::wstring directory = backup_dir();
+  return !is_valid_endpoint_guid(guid) || directory.empty()
+             ? std::wstring()
+             : directory + L"\\" + guid + L".made-key";
+}
+
+}  // namespace
+
+bool note_effects_key_made(const std::wstring& guid, std::wstring& error) {
+  const std::wstring path = made_key_path(guid);
+  if (path.empty()) {
+    error = L"no backup location for " + guid;
+    return false;
+  }
+  if (!path_exists(path) && !write_utf8(path, std::wstring())) {
+    const unsigned long why = GetLastError();
+    error = L"could not write " + path + L": " + describe_error(why);
+    return false;
+  }
+  return true;
+}
+
+bool effects_key_was_made(const std::wstring& guid) {
+  const std::wstring path = made_key_path(guid);
+  return !path.empty() && path_exists(path);
+}
+
 void remove_backup(const std::wstring& guid) {
-  const std::wstring path = backup_path(guid);
-  if (!path.empty()) {
-    DeleteFileW(path.c_str());
+  for (const std::wstring& path : {backup_path(guid), made_key_path(guid)}) {
+    if (!path.empty()) {
+      DeleteFileW(path.c_str());
+    }
   }
 }
 

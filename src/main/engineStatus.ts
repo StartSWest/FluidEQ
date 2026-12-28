@@ -91,6 +91,7 @@ interface IGuardedStatusEndpoint {
   backupExists?: unknown;
   effects?: unknown;
   emptySlots?: unknown;
+  effectsKey?: unknown;
   slot?: unknown;
   modeMissing?: unknown;
   slotsTried?: unknown;
@@ -202,7 +203,7 @@ const parseStatusEndpoints = (value: unknown): IFluidEngineEndpoint[] =>
   Array.isArray(value)
     ? value.filter(isRawStatusEndpoint).map((endpoint) => {
         const effects = parseEffects(endpoint.effects);
-        const { emptySlots } = endpoint;
+        const { emptySlots, effectsKey } = endpoint;
         const slot = parseSlot(endpoint.slot);
         const slotsTried = parseSlotList(endpoint.slotsTried);
         const slotsHeld = parseSlotList(endpoint.slotsHeld);
@@ -215,6 +216,7 @@ const parseStatusEndpoints = (value: unknown): IFluidEngineEndpoint[] =>
           guid: endpoint.guid,
           attached: endpoint.attached,
           backupExists: endpoint.backupExists === true,
+          ...(typeof effectsKey === 'boolean' ? { effectsKey } : {}),
           ...(slot ? { slot } : {}),
           ...(endpoint.modeMissing === true ? { modeMissing: true } : {}),
           ...(slotsTried ? { slotsTried } : {}),
@@ -263,6 +265,7 @@ interface IRawStatus {
   configDir?: unknown;
   endpoints?: unknown;
   microphones?: unknown;
+  microphonesError?: unknown;
   error?: unknown;
   unsignedAllowed?: unknown;
   runtimeBeside?: unknown;
@@ -332,6 +335,9 @@ export const parseFluidEngineStatus = (stdout: string): IFluidEngineStatus => {
   // Only from a helper that lists them: none at all is not "no mics".
   if (Array.isArray(raw.microphones)) {
     status.microphones = parseStatusMicrophones(raw.microphones);
+  }
+  if (typeof raw.microphonesError === 'string') {
+    status.microphonesError = raw.microphonesError;
   }
   return status;
 };

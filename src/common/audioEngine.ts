@@ -110,6 +110,13 @@ export interface IFluidEngineEndpoint {
   attached: boolean;
   backupExists: boolean;
   /**
+   * Whether Windows has a key for the device's effects at all
+   * (`FxProperties`). A device whose driver registers none has no such key,
+   * and Windows guards it: an attach there was refused with "Access denied"
+   * (issue 114). For the bug report. Absent from an older helper.
+   */
+  effectsKey?: boolean;
+  /**
    * Everything in the output's effect slots, in the order Windows runs
    * them, and how many of the three modern slots hold nothing. Absent from
    * an older helper. A sound card that filled all three is a machine where
@@ -221,6 +228,8 @@ export interface IFluidEngineStatus {
    * helper older than mic support.
    */
   microphones?: IFluidEngineMicrophone[];
+  /** Why the helper could not list them, where it could not. */
+  microphonesError?: string;
 }
 
 /**

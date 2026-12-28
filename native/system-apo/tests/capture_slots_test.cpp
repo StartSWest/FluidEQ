@@ -85,6 +85,25 @@ void listed_mic_starts_at_efx() {
   CHECK(default_capture_slot_for(listed, false) == Slot::Efx);
 }
 
+/**
+ * A mic Windows has no effects key for at all, attached in every slot a mic
+ * has and detached: not one value left. Only an empty key is taken away
+ * again (`effects_key.h`), so one left here is a key left on the mic.
+ */
+void a_bare_mic_goes_back_to_nothing() {
+  std::printf("a bare mic goes back to nothing\n");
+  const FxValues bare;
+  for (const Slot slot : {Slot::Efx, Slot::Mfx, Slot::Sfx, Slot::EfxSingle,
+                          Slot::MfxSingle, Slot::SfxSingle, Slot::Lfx}) {
+    const FxValues first = plan_attach(bare, kOurs, Slot::Efx).after;
+    const FxValues moved = plan_move(first, bare, kOurs, slot).after;
+    // The control: there was something to take away.
+    CHECK(slot_of(moved, kOurs) == slot);
+    CHECK(moved != bare);
+    expect_values(plan_detach(moved, bare, kOurs).after, bare, "detached");
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -94,6 +113,7 @@ int main() {
   vendor_lfx_is_left_alone();
   single_only_mic_takes_the_newest_free_single();
   listed_mic_starts_at_efx();
+  a_bare_mic_goes_back_to_nothing();
   if (g_failures == 0) {
     std::printf("\nall checks passed\n");
     return 0;

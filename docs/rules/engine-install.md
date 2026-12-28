@@ -18,6 +18,24 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   each one actually stopped — never a `Sleep` guessing how long that takes,
   which is the timer this project forbids everywhere else too.
 
+- **An administrator may change the values in a device's key, and neither
+  add a key to it nor delete one.** Under `MMDevices\Audio` Administrators
+  have "set value" and no "create subkey" or "delete". A device whose driver
+  registers no effects has no `FxProperties` at all, so from 2.6 every attach
+  to such a microphone failed with "Access denied (5)" (a HyperX QuadCast S,
+  issue 114) — and never on a PC where every device already has the key, which
+  is why nobody here saw it. `effects_key.cpp` makes the missing key, and only
+  a missing one, with `SeRestorePrivilege` and `REG_OPTION_BACKUP_RESTORE`:
+  no owner and no permission of the device changes, where Equalizer APO takes
+  the device over for good. The attach notes it (`backup\<guid>.made-key`) and
+  the detach deletes the key if nothing is left in it, by the same privilege
+  and `NtDeleteKey`, since `RegDeleteKeyEx` is refused even then. Its test
+  proves all of it only when elevated, and says so when it is not; the Windows
+  Sandbox has the same permissions on the same tree, so a made-up device there
+  shows the whole of it with a signed helper. Every key is opened relative to
+  its device's: `RegCreateKeyEx` given a whole path makes every missing key on
+  it, and with this privilege would make up a device Windows no longer has.
+
 - **Never write pids 5, 6 or 7 — only the composite lists, pids 13, 14, 15.**
   5/6/7 are the single-effect `FxProperties` values, and Windows only reads
   them when the composite lists are absent. Writing one directly replaces

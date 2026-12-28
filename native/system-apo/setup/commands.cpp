@@ -117,6 +117,12 @@ bool attach_as_found(const std::wstring& guid, std::optional<Slot> named,
             guid + L": " + plan.refused;
     return false;
   }
+  // Noted before the key is made, like the backup: a run that dies between
+  // the two leaves a note over a key that is not there, which costs nothing.
+  if (plan.changed && !effects_key_exists(guid) &&
+      !note_effects_key_made(guid, error)) {
+    return false;
+  }
   if (plan.changed && !write_fx_values(guid, before, plan.after, error)) {
     return false;
   }
@@ -156,6 +162,13 @@ bool attach_one(const std::wstring& guid, std::optional<Slot> named,
   return done;
 }
 
+/**
+ * Takes our class id off one endpoint and leaves it as it was found.
+ *
+ * True with an `error` when the engine is off and only the empty key an
+ * attach had made would not go. That key does nothing, so it stops neither a
+ * detach nor an uninstall; the records stay, and the next one tries again.
+ */
 bool detach_one(const std::wstring& guid, bool& attached,
                 std::wstring& error) {
   FxValues current;
@@ -174,7 +187,8 @@ bool detach_one(const std::wstring& guid, bool& attached,
     return false;
   }
   attached = is_attached(plan.after, kEngineClsid);
-  if (!attached) {
+  if (!attached && (!effects_key_was_made(guid) ||
+                    remove_effects_key_if_empty(guid, error))) {
     remove_backup(guid);
   }
   return true;
@@ -468,8 +482,12 @@ void detach_each(const std::vector<std::wstring>& guids,
     // with it. An id has a record in one store at most.
     if (!restore_mic_own_one(guid, result.error) ||
         !restore_output_own_one(guid, result.error) ||
-        !detach_one(guid, one.attached, result.error)) {
+        !detach_one(guid, one.attached, one.error)) {
       result.ok = false;
+      if (result.error.empty()) {
+        result.error = one.error;
+        one.error.clear();
+      }
       result.endpoints.push_back(one);
       return;
     }
@@ -517,7 +535,8 @@ void detach_everywhere(const std::vector<std::wstring>& guids,
         one.error = L"the engine could not be taken off";
       }
     } else if (!own_effects.empty()) {
-      one.error = L"its own effects stay as they are: " + own_effects;
+      one.error = L"its own effects stay as they are: " + own_effects +
+                  (one.error.empty() ? L"" : L"; ") + one.error;
     }
     result.endpoints.push_back(one);
   }

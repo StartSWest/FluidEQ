@@ -326,3 +326,92 @@ describe('describeAudioEngine', () => {
     ).toContain('Outputs: none Windows would list');
   });
 });
+
+/**
+ * Issue 114: "Access denied" putting the engine on a microphone, and a
+ * report with every output in it and not one word about a microphone.
+ */
+describe('the microphones in describeAudioEngine', () => {
+  const quadcast = {
+    guid: '{E60B4850-0000-0000-0000-00000000ABCD}',
+    name: 'Microphone (HyperX QuadCast S)',
+    attached: false,
+    backupExists: true,
+    effects: [],
+    emptySlots: 3,
+    effectsKey: false,
+  };
+  const report = (
+    fluid: Partial<IFluidEngineStatus>,
+    outputs: IEngineHealth['outputs'] = [],
+  ) =>
+    describeAudioEngine({
+      engine: 'fluid',
+      devices: [output],
+      fluid: { ...installed, ...fluid },
+      health: health(outputs),
+    });
+  /** What comes after the outputs, so none of it can be an output's line. */
+  const micsOf = (text: string) => text.slice(text.indexOf('Microphones'));
+
+  it('says a refused one has no effects key, and which device it is', () => {
+    const mics = micsOf(report({ microphones: [quadcast] }));
+    expect(mics).toContain(`- ${quadcast.name} ${quadcast.guid}`);
+    expect(mics).toContain('FluidEQ Engine=no');
+    expect(mics).toContain('has an effects key in Windows=no');
+    // Nobody put the engine here, so that it never ran here is no news.
+    expect(mics).not.toContain('Engine says');
+  });
+
+  it('tells one that has the key, and one nobody was asked about', () => {
+    const { effectsKey, ...older } = quadcast;
+    expect(effectsKey).toBe(false);
+    expect(
+      report({ microphones: [{ ...quadcast, effectsKey: true }] }),
+    ).toContain('has an effects key in Windows=yes');
+    expect(report({ microphones: [older] })).not.toContain('effects key');
+  });
+
+  it('carries what the engine says from inside one it is on', () => {
+    const attached = { ...quadcast, attached: true, effectsKey: true };
+    expect(micsOf(report({ microphones: [attached] }))).toContain(
+      'never loaded on this microphone',
+    );
+    const mics = micsOf(
+      report({ microphones: [attached] }, [
+        {
+          endpoint: quadcast.guid.toLowerCase(),
+          locked: true,
+          processing: false,
+          owner: true,
+          problems: [],
+          reason: 'no config.txt in the configuration directory',
+        },
+      ]),
+    );
+    expect(mics).toContain('Windows is running it=yes');
+    expect(mics).toContain('passing through: no config.txt');
+    expect(mics).not.toContain('never loaded');
+  });
+
+  it('tells none, not listed and not asked apart', () => {
+    expect(report({ microphones: [] })).toContain(
+      'Microphones: none Windows would list',
+    );
+    expect(
+      report({ microphones: [], microphonesError: 'Element not found.' }),
+    ).toContain('Microphones: could not be listed (Element not found.)');
+    expect(report({})).toContain('Microphones: unknown');
+  });
+
+  it('lists them where Windows lists no outputs', () => {
+    const text = describeAudioEngine({
+      engine: 'fluid',
+      devices: [],
+      fluid: { ...installed, microphones: [quadcast] },
+      health: health(),
+    });
+    expect(text).toContain('Outputs: none Windows would list');
+    expect(micsOf(text)).toContain(quadcast.name);
+  });
+});

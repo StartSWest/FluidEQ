@@ -535,6 +535,18 @@ target_link_libraries(fluideq-engine-attach-outcome-test
 add_test(NAME engine-attach-outcome
   COMMAND fluideq-engine-attach-outcome-test)
 
+# The effects key made on a device that never had one, and taken away again
+# (`setup/effects_key.h`), in a key of the test's own that has the
+# permissions Windows gives a device's. What gets past those permissions is
+# only tested in an elevated run, as on GitHub.
+add_executable(fluideq-engine-effects-key-test tests/effects_key_test.cpp
+  setup/effects_key.cpp setup/privilege.cpp)
+target_include_directories(fluideq-engine-effects-key-test PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/setup")
+target_link_libraries(fluideq-engine-effects-key-test
+  PRIVATE feq_strict advapi32 ntdll)
+add_test(NAME engine-effects-key COMMAND fluideq-engine-effects-key-test)
+
 # Decoding the raw bytes of a registry string value, which is its own kind of
 # bug: a `REG_MULTI_SZ` whose last entry has no terminator, or whose byte count
 # is odd, is a heap over-read rather than a wrong effect list. Separate binary
@@ -573,7 +585,8 @@ add_executable(fluideq-engine-setup
   setup/com_registration.cpp setup/endpoints.cpp
   setup/elevate.cpp setup/services.cpp setup/acl.cpp setup/backup.cpp
   setup/slot_memory.cpp setup/digest.cpp setup/own_effects_commands.cpp
-  setup/output_effects_commands.cpp setup/fs.cpp setup/console.cpp setup/apo_lookup.cpp
+  setup/output_effects_commands.cpp setup/effects_key.cpp setup/privilege.cpp
+  setup/fs.cpp setup/console.cpp setup/apo_lookup.cpp
   # The version resource is what the consent prompt shows the user before
   # they decide whether to let this program change their machine.
   setup/setup.rc)
@@ -587,7 +600,8 @@ target_link_libraries(fluideq-engine-setup PRIVATE
   # the device enumerator. version: the installed DLL's version resource, and
   # every effect's the status names.
   # bcrypt: the digest every DLL is checked against before it is installed.
-  advapi32 shell32 ole32 version bcrypt)
+  # ntdll: `NtDeleteKey` (`effects_key.cpp`).
+  advapi32 shell32 ole32 version bcrypt ntdll)
 
 # The digests the helper was built with are the build's own: the engine it
 # shipped beside hashes to what it expects, a DLL it never shipped with has
