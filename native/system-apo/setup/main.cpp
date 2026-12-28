@@ -577,6 +577,9 @@ void note_run(const std::vector<std::wstring>& arguments,
   for (const EndpointResult& one : result.endpoints) {
     line += L"\n    " + one.guid +
             (one.attached ? L" attached" : L" not attached");
+    if (one.no_effects) {
+      line += L": Windows runs no effects on this output";
+    }
     if (!one.error.empty()) {
       line += L": " + one.error;
     }

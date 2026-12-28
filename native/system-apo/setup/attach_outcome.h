@@ -35,6 +35,13 @@ struct EndpointResult {
    * reports its failure as the command's failure.
    */
   std::wstring error;
+  /**
+   * Windows lists this output and keeps no registration for it, so it has no
+   * effects of anybody's and nowhere to put one. Remote Desktop's "Remote
+   * Audio" is the case, and with it every Windows Sandbox. Not a failure:
+   * `error` stays empty and the log says it in words.
+   */
+  bool no_effects = false;
 };
 
 /** The command-level verdict a list of per-endpoint outcomes produces. */
@@ -51,7 +58,10 @@ struct AttachOutcome {
  * endpoint succeeds and the failures ride along per endpoint. A run where
  * every endpoint failed — or an endpoint list of one that failed — is a real
  * failure and says why. An empty list is not a failure: a machine with no
- * render endpoints has nothing to attach to and no problem to report.
+ * render endpoints has nothing to attach to and no problem to report. Nor is
+ * a list of outputs that take no effects (`no_effects`), which is the same
+ * machine seen through Remote Desktop: counted as a failure, it told everybody
+ * installing there that an engine already in place had not been installed.
  */
 AttachOutcome summarise_attach_all(const std::vector<EndpointResult>& endpoints);
 

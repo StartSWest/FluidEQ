@@ -52,6 +52,13 @@ EndpointResult failed(const wchar_t* guid, const wchar_t* why) {
   return one;
 }
 
+EndpointResult takes_no_effects(const wchar_t* guid) {
+  EndpointResult one;
+  one.guid = guid;
+  one.no_effects = true;
+  return one;
+}
+
 void every_endpoint_attached_is_ok() {
   std::printf("every endpoint attached is ok\n");
   const AttachOutcome outcome =
@@ -102,6 +109,23 @@ void no_endpoints_at_all_is_not_a_failure() {
   CHECK(outcome.error.empty());
 }
 
+void an_output_that_takes_no_effects_is_not_a_failure() {
+  std::printf("an output that takes no effects is not a failure\n");
+  // Remote Desktop's audio, the only output in a Windows Sandbox: installing
+  // FluidEQ 3.1 there ended in "setup did not finish (code 3)".
+  const AttachOutcome alone = summarise_attach_all({takes_no_effects(L"{R}")});
+  CHECK(alone.ok);
+  CHECK(alone.error.empty());
+
+  // And it excuses nobody else: the output beside it that did refuse is still
+  // a failure, and the only one named.
+  const AttachOutcome beside = summarise_attach_all(
+      {takes_no_effects(L"{R}"), failed(L"{A}", L"access denied")});
+  CHECK(!beside.ok);
+  CHECK(beside.error.find(L"{A}") != std::wstring::npos);
+  CHECK(beside.error.find(L"{R}") == std::wstring::npos);
+}
+
 }  // namespace
 
 int main() {
@@ -111,6 +135,7 @@ int main() {
   no_endpoint_attached_is_a_failure_that_says_why();
   a_single_failing_endpoint_is_a_failure();
   no_endpoints_at_all_is_not_a_failure();
+  an_output_that_takes_no_effects_is_not_a_failure();
 
   if (g_failures == 0) {
     std::printf("\nall checks passed\n");

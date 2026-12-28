@@ -268,8 +268,14 @@ void attach_all_endpoints(const std::vector<std::wstring>& guids,
   for (const std::wstring& guid : guids) {
     EndpointResult one;
     one.guid = guid;
-    if (!endpoint_key_exists(guid)) {
-      one.error = L"there is no output or microphone with the id " + guid;
+    if (endpoint_is_gone(guid)) {
+      // Listed a moment ago and registered nowhere: Remote Desktop's audio,
+      // which takes no effects. Only a key known to be absent; one that is
+      // there and cannot be opened is still a failure, below.
+      one.no_effects = true;
+    } else if (!endpoint_key_exists(guid)) {
+      one.error = L"the registration of the output " + guid +
+                  L" could not be opened";
     } else if (!attach_one(guid, slot, one.attached, one.error)) {
       if (one.error.empty()) {
         one.error = L"the output could not be attached";
