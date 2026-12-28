@@ -12,16 +12,18 @@
 import {
   createGraphicsRest,
   type IGraphicsRestDeps,
+  pageNameOf,
 } from '../../../main/graphicsRest';
 
 const rig = (overrides: Partial<IGraphicsRestDeps> = {}) => {
   const state = {
     pid: 4242 as number | undefined,
     isSleeping: true,
-    hasOther: false,
+    other: undefined as string | undefined,
   };
   const end = jest.fn((_pid: number) => undefined);
   const log = jest.fn();
+  const onReplaced = jest.fn();
   const graphics = createGraphicsRest({
     platform: 'win32',
     graphicsPid: () => state.pid,
@@ -29,16 +31,17 @@ const rig = (overrides: Partial<IGraphicsRestDeps> = {}) => {
     isSleeping: () => state.isSleeping,
     keepsPrograms: () => true,
     isDrawnByTheCard: () => true,
-    hasOtherWindowInSight: () => state.hasOther,
+    otherWindowInSight: () => state.other,
+    onReplaced,
     log,
     ...overrides,
   });
-  return { graphics, state, end, log };
+  return { graphics, state, end, log, onReplaced };
 };
 
 it('ends the graphics process of a window that sleeps, and says so', () => {
   const { graphics, end, log } = rig();
-  graphics.rest();
+  expect(graphics.rest()).toBe(true);
   expect(end.mock.calls).toEqual([[4242]]);
   expect(log).toHaveBeenCalledWith(
     expect.stringContaining('the graphics process is ended'),
@@ -55,23 +58,97 @@ it('ends it every time the window goes to sleep, the one running then', () => {
   expect(end.mock.calls).toEqual([[4242], [5151], [6262]]);
 });
 
-it('leaves it to a page on its way back', () => {
-  const { graphics, state, end } = rig();
+it('leaves it to a page on its way back, which is nothing to say', () => {
+  const { graphics, state, end, log } = rig();
   state.isSleeping = false;
-  graphics.rest();
+  expect(graphics.rest()).toBe(false);
   expect(end).not.toHaveBeenCalled();
+  expect(log).not.toHaveBeenCalled();
+});
+
+it('tells once another is up in the place of the one it ended, and once', () => {
+  const { graphics, state, onReplaced } = rig();
+  // Electron has news of the graphics from the launch on.
+  graphics.news();
+  graphics.rest();
+  // Still listed as it goes, and then none at all.
+  graphics.news();
+  state.pid = undefined;
+  graphics.news();
+  expect(onReplaced).not.toHaveBeenCalled();
+  state.pid = 5151;
+  graphics.news();
+  graphics.news();
+  expect(onReplaced).toHaveBeenCalledTimes(1);
+});
+
+describe('left alone, it says why', () => {
+  const says = (overrides: Partial<IGraphicsRestDeps>): string[] => {
+    const { graphics, end, log } = rig(overrides);
+    expect(graphics.rest()).toBe(false);
+    expect(end).not.toHaveBeenCalled();
+    return log.mock.calls.map(([message]) => String(message));
+  };
+  const line = (why: string) => [
+    `The window sleeps and its graphics process is left alone: ${why}.`,
+  ];
+
+  it('with an Electron that keeps no drawing programs', () => {
+    expect(says({ keepsPrograms: () => false })).toEqual(
+      line('Chromium keeps no drawing programs on disk'),
+    );
+  });
+
+  it('while Chromium draws in software', () => {
+    expect(says({ isDrawnByTheCard: () => false })).toEqual(
+      line('Chromium is not drawing with the card'),
+    );
+  });
+
+  it('for another window, by its page’s name', () => {
+    expect(says({ otherWindowInSight: () => 'game-toast.html' })).toEqual(
+      line('game-toast.html is in sight, and it is ended as that leaves'),
+    );
+  });
+
+  it('where there is none to end', () => {
+    expect(says({ graphicsPid: () => undefined })).toEqual(
+      line('there is none'),
+    );
+  });
+
+  it('once one has gone by itself', () => {
+    const { graphics, log } = rig();
+    graphics.wentByItself();
+    graphics.rest();
+    expect(log.mock.calls).toEqual([line('one went by itself in this run')]);
+  });
+
+  it('and nothing at every sleep where it was never meant to', () => {
+    expect(says({ platform: 'darwin' })).toEqual([]);
+  });
+});
+
+it('names a window by the app’s own page, and never by an address', () => {
+  expect(
+    pageNameOf('file:///C:/Program%20Files/FluidEQ/assets/tray-menu.html?x=1'),
+  ).toBe('tray-menu.html');
+  expect(pageNameOf('https://accounts.example/o?login=somebody')).toBe(
+    'a window with a web page',
+  );
+  expect(pageNameOf('')).toBe('a window with a web page');
 });
 
 describe('another window of FluidEQ’s in sight', () => {
   it('is waited for: ended as it leaves, and once', () => {
     const { graphics, state, end } = rig();
-    state.hasOther = true;
+    state.other = 'away-card.html';
     graphics.rest();
     expect(end).not.toHaveBeenCalled();
     // One of two leaves: the other would still stand empty.
     graphics.otherWindowLeft();
     expect(end).not.toHaveBeenCalled();
-    state.hasOther = false;
+    state.other = undefined;
     graphics.otherWindowLeft();
     expect(end).toHaveBeenCalledTimes(1);
     // Nothing is owed any more: the tray's menu closing later ends nothing.
@@ -81,10 +158,10 @@ describe('another window of FluidEQ’s in sight', () => {
 
   it('leaves nothing owed once the window has woken', () => {
     const { graphics, state, end } = rig();
-    state.hasOther = true;
+    state.other = 'away-card.html';
     graphics.rest();
     state.isSleeping = false;
-    state.hasOther = false;
+    state.other = undefined;
     graphics.otherWindowLeft();
     expect(end).not.toHaveBeenCalled();
     // Asleep again, and another menu closing: this sleep owes nothing yet.
@@ -126,14 +203,6 @@ it('does nothing where it was never measured', () => {
     graphics.rest();
     expect(end).not.toHaveBeenCalled();
   });
-});
-
-it('ends nothing where Chromium has no graphics process running', () => {
-  const { graphics, state, end, log } = rig();
-  state.pid = undefined;
-  graphics.rest();
-  expect(end).not.toHaveBeenCalled();
-  expect(log).not.toHaveBeenCalled();
 });
 
 it('says that one could not be ended, and tries again at the next sleep', () => {

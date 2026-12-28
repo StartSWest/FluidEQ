@@ -425,6 +425,24 @@ it('has the sleeper drawn once its picture is in place, by showing it to itself'
   expect(holdStill).toHaveBeenCalledTimes(2);
 });
 
+it('has the sleeper drawn again when what drew it was ended under it', async () => {
+  const { windowPage, state, holdStill } = page();
+  // Nothing of it to draw before it stands there drawn.
+  windowPage.redrawSleeper();
+  await windowPage.letGo();
+  windowPage.redrawSleeper();
+  expect(holdStill).not.toHaveBeenCalled();
+  windowPage.restShown();
+  windowPage.redrawSleeper();
+  expect(holdStill.mock.calls).toEqual([[false], [true], [false], [true]]);
+  // An app on its way back draws itself, and a window gone draws nothing.
+  windowPage.wake();
+  windowPage.redrawSleeper();
+  state.isDestroyed = true;
+  windowPage.redrawSleeper();
+  expect(holdStill).toHaveBeenCalledTimes(4);
+});
+
 it('loads the app for a sleeper that was seen or touched before main knew', async () => {
   const { windowPage, state, capture, loads } = page();
   await windowPage.letGo();

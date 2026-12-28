@@ -82,8 +82,9 @@ import { accountComeBackSteps, createComeBackWatch } from './comeBackSignals';
 import { createMainWindowFactory } from './mainWindow';
 import type { IWindowPage } from './windowPage';
 import { createWindowUnload, followMainHolds } from './windowUnload';
-import { createGraphicsRest } from './graphicsRest';
+import { createGraphicsRest, pageNameOf } from './graphicsRest';
 import endProcessAsDone from './endProcess';
+import { createSleepWeights } from './sleepWeights';
 import { registerWindowHoldsIpc } from './ipc/windowHolds';
 import { registerOutOfSightIpc } from './ipc/outOfSight';
 import { megabytesOf } from './awayCard';
@@ -776,8 +777,23 @@ hearTrayMenuWindow(getMainWindow);
 // start: the page says what it holds as it loads, and a door an assistant
 // comes in by holds it before there is a window at all.
 let windowPage: IWindowPage | undefined;
+// What each sleep gave back, said in the log (`sleepWeights.ts`).
+const sleepWeights = createSleepWeights({
+  processes: () => app.getAppMetrics(),
+  pagePid: () => {
+    const window = getMainWindow();
+    return window && !window.isDestroyed()
+      ? window.webContents.getOSProcessId()
+      : undefined;
+  },
+  log: (message) => log.info(message),
+});
 const windowUnload = createWindowUnload({
   unload: () => {
+    // It may be asked again of a page already gone.
+    if (windowPage?.isAsleep() === false) {
+      sleepWeights.leaving();
+    }
     // Its own failures end in the app loaded again (`windowPage.ts`).
     windowPage?.letGo().catch((error: unknown) => {
       log.error('Letting the page of the window go failed', error);
@@ -800,15 +816,27 @@ const graphicsRest = createGraphicsRest({
     fs.existsSync(path.join(app.getPath('userData'), 'GrShaderCache')),
   isDrawnByTheCard: () =>
     app.getGPUFeatureStatus().gpu_compositing === 'enabled',
-  hasOtherWindowInSight: () =>
-    BrowserWindow.getAllWindows().some(
+  otherWindowInSight: () => {
+    const other = BrowserWindow.getAllWindows().find(
       (window) =>
         window !== getMainWindow() &&
         !window.isDestroyed() &&
         window.isVisible(),
-    ),
+    );
+    // Its page's file, which is one of the app's own, and never an address:
+    // a sign-in's says whose it is.
+    return other && pageNameOf(other.webContents.getURL());
+  },
+  onReplaced: () => {
+    // Wanted meanwhile, it is an app on its way back that would be weighed.
+    if (windowPage?.isSleeping()) {
+      windowPage.redrawSleeper();
+      sleepWeights.asleep();
+    }
+  },
   log: (message) => log.info(message),
 });
+app.on('gpu-info-update', graphicsRest.news);
 app.on('browser-window-created', (_event, window) => {
   // One it waited for may be the last in sight.
   window.on('hide', graphicsRest.otherWindowLeft);
@@ -1257,7 +1285,12 @@ const createMainWindow = createMainWindowFactory({
   setWindowPage: (next) => {
     windowPage = next;
   },
-  pageAsleep: graphicsRest.rest,
+  pageAsleep: () => {
+    // Ended, it is weighed once another is up (`onReplaced`).
+    if (!graphicsRest.rest()) {
+      sleepWeights.asleep();
+    }
+  },
 });
 
 /**

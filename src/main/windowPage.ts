@@ -172,6 +172,11 @@ export interface IWindowPage {
    * nothing of the app is in the window.
    */
   isSleeping: () => boolean;
+  /**
+   * What the sleeper had drawn is gone with the process that drew it
+   * (`graphicsRest.ts`), and another is up: it is shown to itself again.
+   */
+  redrawSleeper: () => void;
   /** Something for the app to do: now, or once it is woken and has arrived. */
   toApp: (channel: string, ...args: unknown[]) => void;
 }
@@ -367,6 +372,16 @@ export const createWindowPage = ({
     }
   };
 
+  /**
+   * Shown to itself, and nothing more (see the note above): the second call
+   * puts the rule back before anything can be loaded under the looser one,
+   * and the app keeps holding still when nobody sees it.
+   */
+  const showSleeperToItself = () => {
+    contents.setBackgroundThrottling(false);
+    contents.setBackgroundThrottling(true);
+  };
+
   const wake = () => {
     if (state === 'leaving') {
       // Not gone yet: `letGo` sees this at its next step and stops.
@@ -454,11 +469,7 @@ export const createWindowPage = ({
       if (state !== 'asleep' || contents.isDestroyed()) {
         return;
       }
-      // Shown to itself, and nothing more (see the note above): the second
-      // call puts the rule back before anything can be loaded under the
-      // looser one, and the app keeps holding still when nobody sees it.
-      contents.setBackgroundThrottling(false);
-      contents.setBackgroundThrottling(true);
+      showSleeperToItself();
       isSleeperDrawn = true;
       asleep?.();
     },
@@ -503,6 +514,11 @@ export const createWindowPage = ({
     },
     isAsleep: () => state === 'asleep' || state === 'waking',
     isSleeping: () => state === 'asleep' && isSleeperDrawn,
+    redrawSleeper: () => {
+      if (state === 'asleep' && isSleeperDrawn && !contents.isDestroyed()) {
+        showSleeperToItself();
+      }
+    },
     toApp: (channel, ...args) => {
       if (state === 'asleep' || state === 'waking' || !hasArrived) {
         asked.push([channel, args]);

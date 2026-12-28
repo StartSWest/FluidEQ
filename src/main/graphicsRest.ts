@@ -54,8 +54,28 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * And never again in a run in which the graphics process went by itself: a
  * card that fails is not one to start over and over.
  *
+ * WHAT THE SLEEPER HAD DRAWN GOES WITH IT, so whoever keeps the sleeper is
+ * told once the new process is up (`onReplaced`). In Electron 43 it drew
+ * itself again unasked. From 44.5.0 a page out of sight really holds still
+ * (electron/electron#54341), and a window minimised with its graphics ended
+ * had no picture left to be shown by, on the taskbar or at an impatient
+ * second click (44.13.3, 2026-12-27).
+ *
+ * LEFT ALONE, IT SAYS WHY, in the log, at every sleep. The first copies with
+ * this in them let a dozen pages go and never once ended the process, and
+ * nothing written anywhere told which rule had kept it.
+ *
  * Windows only: it was measured nowhere else.
  */
+
+/**
+ * What the log calls the window showing `url`: the file of one of the app's
+ * own pages, and nothing of any other address, which may say whose it is.
+ */
+export const pageNameOf = (url: string): string => {
+  const own = /^file:.*\/([^/?#]+)(?:[?#].*)?$/.exec(url);
+  return own ? own[1] : 'a window with a web page';
+};
 
 export interface IGraphicsRestDeps {
   platform: NodeJS.Platform;
@@ -72,19 +92,24 @@ export interface IGraphicsRestDeps {
   keepsPrograms: () => boolean;
   /** Whether Chromium draws with the graphics card, and not in software. */
   isDrawnByTheCard: () => boolean;
-  /** Whether any window of FluidEQ's but the main one is in sight. */
-  hasOtherWindowInSight: () => boolean;
+  /** A window of FluidEQ's in sight that is not the main one, by its page's name. */
+  otherWindowInSight: () => string | undefined;
+  /** Another graphics process is up in the place of the one ended here. */
+  onReplaced: () => void;
   log: (message: string) => void;
 }
 
 export interface IGraphicsRest {
   /**
    * The window has gone to sleep, its sleeper drawn: the graphics process is
-   * ended, now or once no other window is in sight.
+   * ended, now or once no other window is in sight. Answers whether it was
+   * now, in which case `onReplaced` follows.
    */
-  rest: () => void;
+  rest: () => boolean;
   /** Another window of FluidEQ's was hidden or closed. */
   otherWindowLeft: () => void;
+  /** Electron has news of the graphics (`gpu-info-update`): a new process may be up. */
+  news: () => void;
   /**
    * The graphics process went, as Electron tells of every one that goes with
    * anything but 0: it went by itself, and this is over for the run.
@@ -99,43 +124,54 @@ export const createGraphicsRest = ({
   isSleeping,
   keepsPrograms,
   isDrawnByTheCard,
-  hasOtherWindowInSight,
+  otherWindowInSight,
+  onReplaced,
   log,
 }: IGraphicsRestDeps): IGraphicsRest => {
   let hasGoneByItself = false;
   /** This sleep's ending waits for another window to leave. */
   let isOwed = false;
+  /** The one ended here, until another is up in its place. */
+  let ended: number | undefined;
 
-  const rest = () => {
+  const leftAlone = (why: string) => {
+    log(`The window sleeps and its graphics process is left alone: ${why}.`);
+    return false;
+  };
+
+  const rest = (): boolean => {
     isOwed = false;
-    if (
-      platform !== 'win32' ||
-      hasGoneByItself ||
-      !isSleeping() ||
-      !keepsPrograms() ||
-      !isDrawnByTheCard()
-    ) {
-      return;
+    if (platform !== 'win32' || !isSleeping()) {
+      return false;
     }
-    if (hasOtherWindowInSight()) {
+    if (hasGoneByItself) {
+      return leftAlone('one went by itself in this run');
+    }
+    if (!keepsPrograms()) {
+      return leftAlone('Chromium keeps no drawing programs on disk');
+    }
+    if (!isDrawnByTheCard()) {
+      return leftAlone('Chromium is not drawing with the card');
+    }
+    const other = otherWindowInSight();
+    if (other !== undefined) {
       isOwed = true;
-      return;
+      return leftAlone(`${other} is in sight, and it is ended as that leaves`);
     }
     const pid = graphicsPid();
     if (pid === undefined) {
-      return;
+      return leftAlone('there is none');
     }
     try {
       end(pid);
     } catch (error) {
-      log(
-        `The graphics process could not be ended while the window sleeps: ${String(error)}`,
-      );
-      return;
+      return leftAlone(`it could not be ended (${String(error)})`);
     }
     log(
       'The window sleeps: the graphics process is ended, and Chromium starts a small one in its place.',
     );
+    ended = pid;
+    return true;
   };
 
   return {
@@ -143,6 +179,13 @@ export const createGraphicsRest = ({
     otherWindowLeft: () => {
       if (isOwed) {
         rest();
+      }
+    },
+    news: () => {
+      const pid = graphicsPid();
+      if (ended !== undefined && pid !== undefined && pid !== ended) {
+        ended = undefined;
+        onReplaced();
       }
     },
     wentByItself: () => {
