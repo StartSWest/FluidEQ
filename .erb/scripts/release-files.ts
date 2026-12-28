@@ -113,6 +113,9 @@ export const KNOWN_FILES: readonly IKnownFile[] = [
   },
 ];
 
+/** The output list's helper, as `src/main/audioDevices.ts` looks for it. */
+export const OUTPUT_LIST_HELPER = 'FluidEQ-AudioDevices.dll';
+
 /** FluidEQ's own programs, engine and lighting package. */
 const isOurs = (name: string) =>
   name === 'FluidEQ.exe' ||
@@ -227,6 +230,24 @@ export const readReleaseFiles = (
     signature: signatures[at],
     digest: contentOf(file),
   }));
+};
+
+/**
+ * Signs the one library of ours that nothing else signs: electron-builder
+ * takes the programs, and the engine is signed before its setup program is
+ * compiled with its digest (sign-engine.ts).
+ */
+export const signOutputListHelper = async (
+  appFolder: string,
+  sign: (file: string) => Promise<boolean>,
+): Promise<void> => {
+  const file = path.join(appFolder, 'resources', 'native', OUTPUT_LIST_HELPER);
+  if (!fs.existsSync(file)) {
+    throw new Error(`${file} is to be signed and is not in the app.`);
+  }
+  if (!(await sign(file))) {
+    throw new Error(`${file} was not signed.`);
+  }
 };
 
 /**

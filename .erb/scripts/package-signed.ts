@@ -290,7 +290,7 @@ export const readPackagedEngine = (resources: string): IPackagedEngine => {
         (entry) =>
           entry.isFile() &&
           /\.dll$/i.test(entry.name) &&
-          entry.name.toLowerCase() !== 'fluideq-engine.dll',
+          !/^FluidEQ-/i.test(entry.name),
       )
       .map((entry) => signatureOf(path.join(native, entry.name))),
     engine: fs.readFileSync(engine),

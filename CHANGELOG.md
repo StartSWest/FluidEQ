@@ -65,6 +65,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   redistributable.
 - Installing over Remote Desktop no longer ends in a warning when the only
   output there takes no effects.
+- Windows no longer says that part of FluidEQ was blocked on PCs with Smart
+  App Control.
 - A past chat in a read-only folder, as OneDrive makes them, is deleted like
   any other.
 - Security improvements.

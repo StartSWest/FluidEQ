@@ -1,4 +1,4 @@
-param([string]$SetDefaultDeviceId = '', [string]$AssemblyPath = '')
+param([string]$SetDefaultDeviceId = '', [string]$AssemblyPath = '', [string]$ShippedAssemblyPath = '', [string]$BuildAssemblyPath = '')
 
 # Answer in UTF-8, as the app reads it. Windows PowerShell writes the console's
 # code page otherwise, and an output Windows names in Chinese reached the
@@ -600,13 +600,33 @@ public static class AquaAudioDevices
 }
 '@
 
+# The build's own run: compile the helper an installed FluidEQ carries, and
+# nothing else (.erb/scripts/output-list-helper.ts).
+if ($BuildAssemblyPath) {
+    Add-Type -TypeDefinition $source -Language CSharp -OutputAssembly $BuildAssemblyPath -OutputType Library -ErrorAction Stop
+    exit 0
+}
+
+# An installed FluidEQ carries that helper, signed. One compiled on the user's
+# PC is signed by nobody, and Smart App Control refuses it with a notice that
+# part of the app was blocked. This file is the installation's: whatever is
+# wrong with it, it is never removed here.
+if ($ShippedAssemblyPath) {
+    try {
+        Add-Type -LiteralPath $ShippedAssemblyPath -ErrorAction Stop
+    }
+    catch {
+        [Console]::Error.WriteLine("The helper FluidEQ came with did not load: $($_.Exception.Message)")
+    }
+}
+
 # Compiling $source starts the C# compiler - csc.exe and its temp files - on
 # every run, and the output list is read every few seconds while the window is
 # open: the compile was most of each read. Main names a file for the compiled
 # helper, stamped with this script's own hash, so each version of the script
 # compiles once. Anything wrong with that file - missing, half written, locked,
 # refused - ends in the in-memory compile every run used to do.
-if ($AssemblyPath) {
+if ($AssemblyPath -and -not ('AquaAudioDevices' -as [type])) {
     # Staging files a run could not move or remove - its compile still held
     # open - are no longer held by the time a later run looks.
     Get-ChildItem -LiteralPath (Split-Path -Parent $AssemblyPath) -Filter "$(Split-Path -Leaf $AssemblyPath).*.tmp" -ErrorAction SilentlyContinue |

@@ -46,9 +46,55 @@ const getAudioDeviceScriptPath = () => {
 };
 
 const HELPER_PREFIX = 'audio-devices-';
+const keptHelpersFolder = () => path.join(app.getPath('userData'), 'helpers');
+
+/** The helper an installed FluidEQ carries (`.erb/scripts/output-list-helper.ts`). */
+export const OUTPUT_LIST_HELPER = 'FluidEQ-AudioDevices.dll';
+
+const helpersKeptIn = async (folder: string): Promise<string[]> =>
+  (await fs.promises.readdir(folder)).filter((file) =>
+    file.startsWith(HELPER_PREFIX),
+  );
 
 /**
- * Where the script keeps its compiled helper between runs.
+ * A helper still loaded by a run in flight cannot be removed yet; the next
+ * launch removes it.
+ */
+const removeHelpers = (folder: string, files: string[]) =>
+  Promise.allSettled(
+    files.map((file) => fs.promises.rm(path.join(folder, file))),
+  );
+
+/** Whether the installation's helper is there, asked of the disk once. */
+let shippedHelper: Promise<string | undefined> | undefined;
+
+/**
+ * The helper compiled and signed with the app, or nothing: a development run
+ * has none.
+ *
+ * Up to 3.1.0 every copy compiled its own (`keepHelperFor`). Nobody signs a
+ * file made on the user's PC, so where Smart App Control is on Windows refused
+ * it at every read and told them that part of FluidEQ had been blocked.
+ */
+const findShippedHelper = async (): Promise<string | undefined> => {
+  const shipped = path.join(
+    process.resourcesPath ?? '',
+    'native',
+    OUTPUT_LIST_HELPER,
+  );
+  if (!fs.existsSync(shipped)) {
+    return undefined;
+  }
+  // What the versions before this one compiled is of no more use.
+  const folder = keptHelpersFolder();
+  if (fs.existsSync(folder)) {
+    await removeHelpers(folder, await helpersKeptIn(folder));
+  }
+  return shipped;
+};
+
+/**
+ * Where a development run keeps the helper it compiles, between runs.
  *
  * The script's C# is compiled by `Add-Type`, which starts the C# compiler —
  * csc.exe and its temp files — each time it runs, and the output list is read
@@ -61,7 +107,8 @@ const HELPER_PREFIX = 'audio-devices-';
  * once and never loads an older helper, and the helpers of older versions are
  * removed. Undefined — the script then compiles in memory, as every run used
  * to — when the folder cannot be made; the script does the same on its own
- * for a helper that is missing, half written or refused.
+ * for a helper, this one or the installation's, that is missing, half written
+ * or refused.
  *
  * The hash is taken again whenever the script's size or modified time moves.
  * `pnpm dev` does not restart main for an edit under `assets`, and a helper
@@ -81,16 +128,12 @@ const keepHelperFor = async (
       .update(script)
       .digest('hex')
       .slice(0, 16);
-    const folder = path.join(app.getPath('userData'), 'helpers');
+    const folder = keptHelpersFolder();
     await fs.promises.mkdir(folder, { recursive: true });
     const name = `${HELPER_PREFIX}${digest}.dll`;
-    const stale = (await fs.promises.readdir(folder)).filter(
-      (file) => file.startsWith(HELPER_PREFIX) && file !== name,
-    );
-    // A helper still loaded by a run in flight cannot be removed yet; the
-    // next launch removes it.
-    await Promise.allSettled(
-      stale.map((file) => fs.promises.rm(path.join(folder, file))),
+    await removeHelpers(
+      folder,
+      (await helpersKeptIn(folder)).filter((file) => file !== name),
     );
     return path.join(folder, name);
   } catch (error) {
@@ -115,7 +158,16 @@ const getHelperAssemblyPath = async (): Promise<string | undefined> => {
   return helperAssembly.assembly;
 };
 
-const helperArguments = async (): Promise<string[]> => {
+/** What the script is told of its helper: the one that ships, or its own. */
+export const helperArguments = async (): Promise<string[]> => {
+  shippedHelper ??= findShippedHelper().catch((error) => {
+    log.warn('Output list: the helper FluidEQ came with was not read', error);
+    return undefined;
+  });
+  const shipped = await shippedHelper;
+  if (shipped !== undefined) {
+    return ['-ShippedAssemblyPath', shipped];
+  }
   const assembly = await getHelperAssemblyPath();
   return assembly === undefined ? [] : ['-AssemblyPath', assembly];
 };
@@ -214,7 +266,7 @@ export const discoverAudioDevices = coalesceRequests(
       ];
     }
 
-    const { stdout } = await execFileAsync(
+    const { stdout, stderr } = await execFileAsync(
       // Absolute, never a bare name: libuv searches the current directory before
       // PATH, and a shortcut-launched Electron app has its install directory as
       // the current directory. See the comment on the constant.
@@ -235,6 +287,10 @@ export const discoverAudioDevices = coalesceRequests(
       // one to time out and start again.
       { windowsHide: true, maxBuffer: 1024 * 1024 },
     );
+    // It answered all the same: a helper that did not load says so here.
+    if (stderr.trim()) {
+      log.warn(`Output list: ${stderr.trim().slice(0, 500)}`);
+    }
     return filterVisibleAudioDevices(parseDeviceJson(stdout));
   },
 );

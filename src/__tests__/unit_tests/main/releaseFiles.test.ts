@@ -16,12 +16,16 @@ import os from 'os';
 import path from 'path';
 
 import electronPackage from 'electron/package.json';
+import manifest from '../../../../package.json';
+import { shippedPrograms } from '../../../../.erb/scripts/native-runtime';
 import {
   IReleaseFile,
   KNOWN_FILES,
+  OUTPUT_LIST_HELPER,
   readReleaseFiles,
   releaseFileProblems,
   signKnownFiles,
+  signOutputListHelper,
 } from '../../../../.erb/scripts/release-files';
 import { IAuthenticode, sha256Hex } from '../../../../.erb/scripts/sign-engine';
 import { LIGHTING_IDENTITY_PACKAGE } from '../../../main/lighting/lightingPath';
@@ -219,6 +223,32 @@ describe('on the disk', () => {
     expect(sign.mock.calls.map(([asked]) => asked)).toEqual(
       [...ELECTRONS, KOFFI?.path ?? ''].map((name) => path.join(app, name)),
     );
+  });
+
+  // Compiled on the user's PC until 3.1.0, and refused there by Windows.
+  it('signs the output list’s helper, and stops without it', async () => {
+    const at = `resources/native/${OUTPUT_LIST_HELPER}`;
+    const sign = jest.fn(async (_file: string) => true);
+    await expect(signOutputListHelper(app, sign)).rejects.toThrow(
+      'not in the app',
+    );
+    expect(sign).not.toHaveBeenCalled();
+    put(at, 'MZ');
+    await signOutputListHelper(app, sign);
+    expect(sign.mock.calls).toEqual([
+      [path.join(app, 'resources', 'native', OUTPUT_LIST_HELPER)],
+    ]);
+    await expect(signOutputListHelper(app, async () => false)).rejects.toThrow(
+      'was not signed',
+    );
+    expect(problems([...GOOD, file(at, NOBODYS)])).toHaveLength(1);
+    expect(problems([...GOOD, file(at, OURS)])).toEqual([]);
+  });
+
+  it('ships that helper, compiled by every build', () => {
+    expect(shippedPrograms(manifest)).toContain(OUTPUT_LIST_HELPER);
+    expect(manifest.scripts.build).toContain('pnpm build:output-list-helper');
+    expect(manifest.scripts.package).toContain('pnpm build ');
   });
 
   it('signs nothing when one is not what its maker published', async () => {
