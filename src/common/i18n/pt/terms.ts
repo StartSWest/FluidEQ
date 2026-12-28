@@ -18,7 +18,7 @@ const terms = {
     'Nada do que você cria sai do seu computador a menos que você o compartilhe, exporte ou publique.',
   'terms.short.music.title': 'Nunca a sua música',
   'terms.short.music.body':
-    'O serviço do FluidEQ nunca recebe seu áudio nem os nomes das suas faixas. Ele recebe seu EQ só como um preset que você decide compartilhar por link.',
+    'O serviço do FluidEQ nunca recebe seu áudio nem os nomes das suas faixas. Ele recebe seu EQ só como um preset ou um perfil gamer que você decide compartilhar por link.',
 
   'terms.subscription.title': 'Plus',
   'terms.subscription.p1':
@@ -97,7 +97,7 @@ const terms = {
   'terms.sent.catalogue.when':
     'Quando o FluidEQ inicia, no máximo uma vez a cada poucas horas, para mostrar que cenas do FluidEQ existem, com ou sem conta',
   'terms.sent.catalogue.who':
-    'Nada é armazenado. O pedido só baixa a lista pública de visuais.',
+    'Nada é armazenado. O pedido só baixa a lista pública de visuais e, para quem não entrou na conta, as imagens e os clipes públicos das cenas.',
   'terms.sent.profile.what':
     'O nome de usuário e o nome visível que você escolhe',
   'terms.sent.profile.when': 'Quando você os escolhe ou muda no painel Conta',
@@ -120,8 +120,14 @@ const terms = {
     'Quando você marca ou desmarca essa caixa: no lembrete das novidades, ao começar a semana grátis ou no painel Conta',
   'terms.sent.plusNews.who':
     'Guardado com a sua conta até ela ser excluída, junto com quais desses emails foram enviados e se você clicou em algo neles. O criador do FluidEQ vê isso. Não se sabe se você abriu algum.',
+  'terms.sent.trialExit.what':
+    'Sua resposta a “O que impediu você de ficar com o Plus?”, se você der uma: um dos motivos dessa lista, com o nome e a versão do FluidEQ',
+  'terms.sent.trialExit.when':
+    'Quando você pressiona um motivo, depois de um teste grátis que terminou sem o Plus',
+  'terms.sent.trialExit.who':
+    'Fica guardada com a sua conta até ela ser excluída. Só o criador do FluidEQ a vê.',
   'terms.sent.announcements.what':
-    'Seu token de sessão, para perguntar se o FluidEQ anunciou novas cenas',
+    'Seu token de sessão, ou nada sobre você se não tiver entrado na conta, para perguntar se o FluidEQ anunciou novas cenas ou outras novidades',
   'terms.sent.announcements.when':
     'Quando o FluidEQ inicia, quando você entra e quando você volta ao computador',
   'terms.sent.announcements.who':
@@ -167,6 +173,12 @@ const terms = {
     'Quando você clica em Denunciar num preset compartilhado ou numa avaliação',
   'terms.sent.presetReport.who':
     'Fica guardado com a sua conta. O criador do FluidEQ vê quantas denúncias um item tem e por quê, nunca quem as enviou. Três denúncias de contas diferentes ocultam o item até o criador analisá-lo.',
+  'terms.sent.gamingLink.what':
+    'Um perfil gamer seu que você compartilha por link: o nome e as configurações dele, ou seja, a curva e o rack que ele toca, e os jogos para os quais você diz que ele é; ou as oito letras e números de um que você abre',
+  'terms.sent.gamingLink.when':
+    'Quando você pressiona Copiar link em um perfil gamer, ou abre um link assim no FluidEQ; nada é adicionado até você dizer que sim',
+  'terms.sent.gamingLink.who':
+    'Qualquer pessoa com o link, em fluideq.com e no FluidEQ: ela vê o perfil e o seu nome de exibição, nunca seu e-mail nem o id da sua conta. Ele fica guardado com a sua conta e é excluído com ela, e o criador do FluidEQ pode retirá-lo, como o link de um preset. Abrir um link não exige conta, e nada é armazenado.',
   'terms.sent.forum.what':
     'No Fórum: seu login do GitHub e, depois, o que você lê, pesquisa, pré-visualiza, publica, edita ou aquilo a que você reage',
   'terms.sent.forum.when':
@@ -178,7 +190,7 @@ const terms = {
   'terms.never.p1':
     'Seu áudio, e tudo sobre o que você ouve: nomes de faixas, artistas, arquivos, pastas e playlists, exceto os nomes do que você pede para o Ajustar com IA ajustar (abaixo).',
   'terms.never.p2':
-    'Suas configurações de EQ, presets e perfis, a menos que você compartilhe um preset por link.',
+    'Suas configurações de EQ, presets e perfis, a menos que você compartilhe um preset ou um perfil gamer por link.',
   'terms.never.p3':
     'Seus dispositivos de áudio, monitores e luzes RGB, os nomes deles, e os outros apps do seu computador.',
   'terms.never.p4':
@@ -275,7 +287,11 @@ const terms = {
   'terms.elsewhere.p10':
     'Filmes em Guia do usuário e Novidades: nada é baixado até você pressionar Reproduzir ou Assistir. Então o vídeo e sua faixa de tempos ou legendas vêm de fluideq.com, o site do FluidEQ. As solicitações não levam cookies nem dados sobre você ou sua conta, e o site não guarda registros delas. O tutorial anterior entra no lugar do passeio se ele não carregar. Se nenhum carregar, Tentar de novo tenta de novo; o guia escrito e as ilustrações continuam disponíveis offline.',
   'terms.elsewhere.p11':
-    'Ajustar com IA: quando você o usa, o assistente de IA em que você mesmo entra — o seu próprio Claude Code, ou outra IA que você conecta com Use a sua própria IA — recebe números sobre a sua música, os níveis por banda e a sonoridade, e os nomes do que você pede para ajustar: uma música, um álbum, um artista, um preset. Nunca o áudio. O que ele faz com isso fica sob os termos dele.',
+    'Ajustar com IA: quando você o usa, o assistente de IA em que você mesmo entra — o seu próprio Claude Code, ou outra IA que você conecta com Use a sua própria IA — recebe o que você escreve para ele, números sobre a sua música, os níveis por banda e a sonoridade, o som que está ativo — a saída, a curva e os filtros — com os seus presets, os nomes da música que está tocando e das que ele procura na sua Biblioteca, e os nomes do que você pede para ajustar: uma música, um álbum, um artista, um preset. Nunca o áudio. O que ele faz com isso fica sob os termos dele.',
+  'terms.elsewhere.p12':
+    'O chat do Estúdio: o que você escreve, as imagens que adiciona e o projeto que está aberto vão para o seu próprio Claude Code, em que você mesmo entra. Se você configurar o Higgsfield ali, o que você pede para criar vai para o Higgsfield, e o FluidEQ baixa o resultado de lá. O que eles fazem com isso fica sob os termos deles, e o FluidEQ nunca vê esses acessos.',
+  'terms.elsewhere.p13':
+    'Busca de álbuns: ao editar as tags de um álbum na Biblioteca, os botões que procuram a capa ou os dados dele abrem o Google ou o MusicBrainz no seu navegador, só com o artista e o nome do álbum, sob os termos desses sites.',
   'terms.elsewhere.p3':
     'Modelos que você usa: o Criador de karaokê baixa do Hugging Face os modelos de fala, de vocais e de melodia dele, e a redução de ruído de voz baixa o modelo dela do GitHub. Seu áudio é processado no seu computador.',
   'terms.elsewhere.p9':

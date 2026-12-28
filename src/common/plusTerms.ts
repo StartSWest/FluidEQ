@@ -335,6 +335,13 @@
  * is once for a person, by their mailbox, where it said once for an account.
  * The server holds neither until both apps say them. 22 is the other app's
  * alone: the two share one sequence.
+ *
+ * Completed before its first release (Ivan, 2026-12-28: the terms are to
+ * match what the app does). Four things it already did were not named: a
+ * Gaming profile shared as a link, the answer to why the free week ended
+ * without Plus, the Studio's chat with Higgsfield, and the album search in
+ * the browser. Tune with AI's line now lists the sound that is on, the
+ * presets and the Library's names, which its assistant reads as well.
  */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.

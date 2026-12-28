@@ -56,7 +56,7 @@ const terms = {
     'Nothing you make leaves your computer unless you share, export or publish it.',
   'terms.short.music.title': 'Never your music',
   'terms.short.music.body':
-    'FluidEQ’s service never receives your audio or your track names. It receives your EQ only as a preset you choose to share as a link.',
+    'FluidEQ’s service never receives your audio or your track names. It receives your EQ only as a preset or a Gaming profile you choose to share as a link.',
 
   'terms.subscription.title': 'Plus',
   'terms.subscription.p1':
@@ -135,7 +135,7 @@ const terms = {
   'terms.sent.catalogue.when':
     'When FluidEQ starts, at most every few hours, to show which of FluidEQ’s scenes exist, with or without an account',
   'terms.sent.catalogue.who':
-    'Nothing is kept. The request only fetches the public list of looks.',
+    'Nothing is kept. The request only fetches the public list of looks and, for somebody not signed in, the scenes’ public pictures and clips.',
   'terms.sent.profile.what': 'The handle and display name you choose',
   'terms.sent.profile.when':
     'When you choose or change them in the Account panel',
@@ -158,8 +158,14 @@ const terms = {
     'When you tick or untick that box: in the reminder of what is new, when you start the free week, or in the Account panel',
   'terms.sent.plusNews.who':
     'Kept with your account until it is deleted, with which of those emails you were sent and whether you pressed something in them. FluidEQ’s maker sees it. Whether you opened one is not known.',
+  'terms.sent.trialExit.what':
+    'Your answer to “What kept you from Plus?”, if you give one: one of the reasons listed there, with FluidEQ’s name and version',
+  'terms.sent.trialExit.when':
+    'When you press a reason, after a free trial that ended without Plus',
+  'terms.sent.trialExit.who':
+    'Kept with your account until it is deleted. Only FluidEQ’s maker sees it.',
   'terms.sent.announcements.what':
-    'Your sign-in token, to ask whether FluidEQ has announced new scenes',
+    'Your sign-in token, or nothing about you if you are not signed in, to ask whether FluidEQ has announced new scenes or other news',
   'terms.sent.announcements.when':
     'When FluidEQ starts, when you sign in and when you come back to the computer',
   'terms.sent.announcements.who':
@@ -205,6 +211,12 @@ const terms = {
     'When you press Report on a shared preset or a review',
   'terms.sent.presetReport.who':
     'Kept with your account. FluidEQ’s maker sees how many reports an item has and why, never who sent them. Three reports from different accounts hide the item until the maker has looked at it.',
+  'terms.sent.gamingLink.what':
+    'A Gaming profile of yours you share as a link: its name, its settings, that is, the curve and the rack it plays, and the games you say it is for; or the eight letters and digits of one you open',
+  'terms.sent.gamingLink.when':
+    'When you press Copy link on a Gaming profile, or open such a link in FluidEQ; nothing is added until you say so',
+  'terms.sent.gamingLink.who':
+    'Anyone with the link, on fluideq.com and in FluidEQ: they see the profile and your display name, never your email or account id. It is kept with your account and deleted with it, and FluidEQ’s maker can take it down, as with a preset’s link. Opening one needs no account, and nothing is kept.',
   'terms.sent.forum.what':
     'In the Forum: your GitHub sign-in, and then what you read, search, preview, post, edit or react to',
   'terms.sent.forum.when':
@@ -216,7 +228,7 @@ const terms = {
   'terms.never.p1':
     'Your audio, and anything about what you play: track names, artists, files, folders and playlists, except the names you ask Tune with AI to tune (below).',
   'terms.never.p2':
-    'Your EQ settings, presets and profiles, unless you share a preset as a link.',
+    'Your EQ settings, presets and profiles, unless you share a preset or a Gaming profile as a link.',
   'terms.never.p3':
     'Your audio devices, monitors and RGB lights, their names, and the other apps on your computer.',
   'terms.never.p4':
@@ -313,7 +325,11 @@ const terms = {
   'terms.elsewhere.p10':
     "Films in User guide and What's new: nothing is fetched until you press Play or Watch. Then the video and its timing or caption track stream from fluideq.com, FluidEQ’s own site. Requests carry no cookie and nothing about you or your account, and the site keeps no record of them. The walkthrough uses the older tutorial if its recording cannot load. If neither loads, Try again asks again; the written guide and the tour’s drawings remain available offline.",
   'terms.elsewhere.p11':
-    'Tune with AI: when you use it, the AI assistant you sign in to yourself — your own Claude Code, or another AI you connect with Use your own AI — receives numbers about your music, its levels per band and its loudness, and the names of what you ask it to tune: a song, an album, an artist, a preset. Never the audio. What it does with them is under its own terms.',
+    'Tune with AI: when you use it, the AI assistant you sign in to yourself — your own Claude Code, or another AI you connect with Use your own AI — receives what you write to it, numbers about your music, its levels per band and its loudness, the sound you have on — its output, its curve and its filters — with your presets, the names of the song playing and of those it looks up in your Library, and the names of what you ask it to tune: a song, an album, an artist, a preset. Never the audio. What it does with them is under its own terms.',
+  'terms.elsewhere.p12':
+    'The Studio’s chat: what you write, the pictures you add and the project you have open go to your own Claude Code, which you sign in to yourself. If you set up Higgsfield there, what you ask it to make goes to Higgsfield, and FluidEQ downloads the result from it. What they do with it is under their own terms, and FluidEQ never sees those sign-ins.',
+  'terms.elsewhere.p13':
+    'Album search: when you edit an album’s tags in the Library, the buttons that look for its cover or its details open Google or MusicBrainz in your browser, with only the artist and the album’s name, under those sites’ own terms.',
   'terms.elsewhere.p3':
     'Models you use: the Karaoke Maker downloads its speech, vocal and melody models from Hugging Face, and the voice denoiser its model from GitHub. Your audio is processed on your computer.',
   'terms.elsewhere.p9':

@@ -718,6 +718,45 @@ describe('terms revision 23: the emails about Plus, and two limits', () => {
     );
   });
 
+  it('names every other thing the app sends, in every language in its own words', () => {
+    const KEYS = [
+      ...['gamingLink', 'trialExit'].flatMap((row) =>
+        ['what', 'when', 'who'].map((part) => `terms.sent.${row}.${part}`),
+      ),
+      'terms.elsewhere.p12',
+      'terms.elsewhere.p13',
+    ];
+    const wrong = CODES.flatMap((code) =>
+      KEYS.filter(
+        (key) =>
+          !TERMS[code][key] ||
+          (code !== 'en' && TERMS[code][key] === TERMS.en[key]),
+      ).map((key) => `${code} ${key}`),
+    );
+    expect(wrong).toEqual([]);
+    // The services are named the same in every language.
+    expect(
+      CODES.filter(
+        (code) =>
+          !/Claude Code.*Higgsfield/.test(TERMS[code]['terms.elsewhere.p12']) ||
+          !/Google.*MusicBrainz/.test(TERMS[code]['terms.elsewhere.p13']),
+      ),
+    ).toEqual([]);
+  });
+
+  it('says that Tune with AI reads the sound that is on, not only the music', () => {
+    expect(enTerms['terms.elsewhere.p11']).toMatch(
+      /its output, its curve and its filters.*presets.*your Library/,
+    );
+  });
+
+  it('makes the exception for a shared Gaming profile where it says the EQ is never received', () => {
+    expect(enTerms['terms.never.p2']).toMatch(/a preset or a Gaming profile/);
+    expect(enTerms['terms.short.music.body']).toMatch(
+      /a preset or a Gaming profile/,
+    );
+  });
+
   it('says what changed, in every language', () => {
     expect(
       CODES.filter((code) => !NOTICE[code]['termsNotice.change.23']),

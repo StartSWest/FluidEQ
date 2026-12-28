@@ -17,7 +17,7 @@ const terms = {
     '你创作的任何内容都不会离开你的电脑，除非你分享、导出或发布它。',
   'terms.short.music.title': '绝不涉及你的音乐',
   'terms.short.music.body':
-    'FluidEQ 的服务从不接收你的音频或曲目名称；你的 EQ 只会以你自己选择用链接分享的预设形式被接收。',
+    'FluidEQ 的服务从不接收你的音频或曲目名称；你的 EQ 只会以你自己选择用链接分享的预设或游戏配置形式被接收。',
 
   'terms.subscription.title': 'Plus',
   'terms.subscription.p1':
@@ -90,7 +90,8 @@ const terms = {
   'terms.sent.catalogue.what': '不含任何关于你的信息',
   'terms.sent.catalogue.when':
     'FluidEQ 启动时（最多每几个小时一次），用于显示 FluidEQ 有哪些场景，无论是否有账户',
-  'terms.sent.catalogue.who': '不会保存任何内容。该请求只获取公开的外观列表。',
+  'terms.sent.catalogue.who':
+    '不会保存任何内容。该请求只获取公开的外观列表；未登录时，还会获取场景的公开图片和短片。',
   'terms.sent.profile.what': '你选择的用户名和显示名称',
   'terms.sent.profile.when': '你在账户面板中选择或更改它们时',
   'terms.sent.profile.who':
@@ -111,8 +112,13 @@ const terms = {
     '当你勾选或取消该选项时：在新内容提醒中、开始免费一周时，或在“账户”面板中',
   'terms.sent.plusNews.who':
     '与你的账户一起保存，直到账户被删除，同时记录给你发过其中哪些邮件，以及你是否点击过其中的内容。FluidEQ 的作者可以看到。你是否打开过邮件则无从得知。',
+  'terms.sent.trialExit.what':
+    '你对“是什么让你没有选择 Plus？”的回答（如果你回答）：其中列出的一个原因，以及 FluidEQ 的名称和版本',
+  'terms.sent.trialExit.when': '免费试用结束且未转为 Plus 后，你按下某个原因时',
+  'terms.sent.trialExit.who':
+    '随你的账户保存，直到账户被删除。只有 FluidEQ 的作者能看到。',
   'terms.sent.announcements.what':
-    '你的登录令牌，用于询问 FluidEQ 是否发布了新场景公告',
+    '你的登录令牌（未登录时不发送任何关于你的信息），用于询问 FluidEQ 是否发布了新场景公告或其他消息',
   'terms.sent.announcements.when':
     'FluidEQ 启动时、你登录时，以及你回到电脑前时',
   'terms.sent.announcements.who':
@@ -153,6 +159,12 @@ const terms = {
   'terms.sent.presetReport.when': '你在分享的预设或评论上点击“举报”时',
   'terms.sent.presetReport.who':
     '随你的账户保存。FluidEQ 的作者能看到某项内容有多少举报以及原因，绝不会看到是谁举报的。来自不同账户的三次举报会把该内容隐藏起来，直到作者查看。',
+  'terms.sent.gamingLink.what':
+    '你用链接分享的自己的游戏配置：它的名称、设置（即它播放的曲线和机架）以及你注明适用的游戏；或你打开的链接中的八个字母和数字',
+  'terms.sent.gamingLink.when':
+    '你在某个游戏配置上按下“复制链接”时，或在 FluidEQ 中打开这样的链接时；在你同意之前不会添加任何内容',
+  'terms.sent.gamingLink.who':
+    '任何拥有链接的人，在 fluideq.com 和 FluidEQ 中：可以看到该配置和你的显示名称，绝不会看到你的邮箱或账户 ID。它随你的账户保存，并随账户一起删除；与预设链接一样，FluidEQ 的作者可以将其下架。打开链接无需账户，也不会保存任何内容。',
   'terms.sent.forum.what':
     '在“论坛”中：你的 GitHub 登录信息，以及之后你阅读、搜索、预览、发布、编辑或做出反应的内容',
   'terms.sent.forum.when':
@@ -163,7 +175,8 @@ const terms = {
   'terms.never.title': 'FluidEQ 的服务从不接收哪些内容',
   'terms.never.p1':
     '你的音频，以及关于你所听内容的一切：曲目名称、艺人、文件、文件夹和播放列表，但你请“用 AI 调音”调音的对象名称除外（见下文）。',
-  'terms.never.p2': '你的 EQ 设置、预设和配置文件，除非你用链接分享某个预设。',
+  'terms.never.p2':
+    '你的 EQ 设置、预设和配置文件，除非你用链接分享某个预设或游戏配置。',
   'terms.never.p3':
     '你的音频设备、显示器和 RGB 灯光及其名称，以及你电脑上的其他应用。',
   'terms.never.p4':
@@ -260,7 +273,11 @@ const terms = {
   'terms.elsewhere.p10':
     '“用户指南”和“更新说明”中的视频：按下播放或观看之前不会加载。之后，视频及其时间或字幕轨会从 FluidEQ 自己的网站 fluideq.com 加载。请求不携带 Cookie，也不携带你或你账户的信息，网站不保存请求记录。导览无法加载时会改用以前的教程。如果两者都无法加载，可按“重试”重试；文字指南和导览插图离线仍可用。',
   'terms.elsewhere.p11':
-    '用 AI 调音：使用时，你自己登录的 AI 助手（你自己的 Claude Code，或你通过“使用你自己的 AI”连接的其他 AI）会收到关于你音乐的数字，即各频段的电平和响度，以及你请它调音的对象名称：一首歌、一张专辑、一位艺人、一个预设。从不发送音频。它如何处理这些信息，受其自身条款约束。',
+    '用 AI 调音：使用时，你自己登录的 AI 助手（你自己的 Claude Code，或你通过“使用你自己的 AI”连接的其他 AI）会收到你写给它的内容、关于你音乐的数字（即各频段的电平和响度）、你正在使用的声音（它的输出、曲线和滤波器）和你的预设、正在播放的歌曲和它在你的媒体库中查找的歌曲的名称，以及你请它调音的对象名称：一首歌、一张专辑、一位艺人、一个预设。从不发送音频。它如何处理这些信息，受其自身条款约束。',
+  'terms.elsewhere.p12':
+    '工作室的聊天：你写的内容、你添加的图片和当前打开的项目会发送给你自己登录的 Claude Code。如果你在那里设置了 Higgsfield，你请它制作的内容会发送给 Higgsfield，FluidEQ 再从那里下载结果。它们如何处理这些信息，受其自身条款约束；FluidEQ 从不会看到这些登录信息。',
+  'terms.elsewhere.p13':
+    '专辑搜索：在媒体库中编辑专辑标签时，查找封面或专辑信息的按钮会在你的浏览器中打开 Google 或 MusicBrainz，只带艺术家和专辑名称，适用这些网站自己的条款。',
   'terms.elsewhere.p3':
     '你使用的模型：“卡拉OK 制作器”从 Hugging Face 下载其语音、人声和旋律模型，语音降噪器从 GitHub 下载其模型。你的音频在你的电脑上处理。',
   'terms.elsewhere.p9':

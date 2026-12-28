@@ -52,7 +52,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   After **Not now** it comes back only when you change one of those parts.
 - **A preset names every filter it runs,** Dialogue, Knob EQ and Dynamics
   included, on its tile and in its notes.
-- The bar at the foot of the graph goes as soon as your pointer leaves it.
+- The bar at the foot of the graph stays while your pointer is on it, and goes
+  a second after you leave it.
 - A theme's own colours are changed in **Edit look**, and no longer take a
   part of the main menu too.
 
@@ -62,6 +63,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   files of its own system.
 - Taking the voice out of a song in Karaoke works on a PC without Microsoft's
   redistributable.
+- Installing over Remote Desktop no longer ends in a warning when the only
+  output there takes no effects.
 - A past chat in a read-only folder, as OneDrive makes them, is deleted like
   any other.
 - Security improvements.
