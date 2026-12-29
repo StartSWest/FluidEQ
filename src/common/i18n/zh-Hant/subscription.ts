@@ -152,7 +152,7 @@ const subscription = {
     '你正在免費試用中。選擇一個方案，{date} 之後繼續使用 Plus。',
   'subscription.trial.reminderTitle': '你的免費一週將於 {date} 結束',
   'subscription.trial.reminderBody':
-    '選擇 Plus 即可保留所有場景和 Plus 中的外觀。否則它會直接結束，不會收取任何費用。',
+    '選擇 Plus 即可使用所有場景和 Plus 中的外觀。否則它會直接結束，不會收取任何費用。',
   'subscription.trial.reminderDismiss': '收起',
   'subscription.trial.endedTitle': '你的免費一週已結束',
   'subscription.trial.endedBody':

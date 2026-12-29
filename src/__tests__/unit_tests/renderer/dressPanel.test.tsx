@@ -208,6 +208,20 @@ describe('the shelves', () => {
   });
 });
 
+describe('the free week on offer', () => {
+  it('says how much it brings where it starts', async () => {
+    await show();
+    expect(panel()).toHaveTextContent('Up to 40 scenes and 40 looks in Plus');
+  });
+
+  it('says nothing of it to an account with no week', async () => {
+    mock.trial = { signedIn: true, offerable: false, days: 7 };
+    await show();
+    expect(panel()).toHaveTextContent('Dress it with Plus');
+    expect(panel()).not.toHaveTextContent('Up to 40 scenes');
+  });
+});
+
 describe('before the Store has answered, or with no way to it', () => {
   it('shows what comes with the app in its place, and waits for the week', async () => {
     Object.assign(mock, { known: false, listing: [], trial: undefined });

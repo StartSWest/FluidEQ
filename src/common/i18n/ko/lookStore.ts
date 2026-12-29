@@ -79,7 +79,7 @@ const lookStore = {
   'lookStore.plus.soonIn.other':
     '지금 얻으면 영원히 내 것이 되고, {count}일 후에는 Plus에도 추가됩니다.',
   'lookStore.page.plusNote':
-    'Plus에 포함되어 있습니다. Plus나 무료 1주일로 바로 사용할 수 있습니다. 크레딧으로 얻으면 영원히 내 것입니다.',
+    'Plus에 포함되어 있습니다. Plus로 바로 사용할 수 있습니다. 크레딧으로 얻으면 영원히 내 것입니다.',
   'lookStore.band.eyebrow': '창 테마 · Plus',
   'lookStore.band.title': '모든 테마를 Plus로',
   'lookStore.band.body':

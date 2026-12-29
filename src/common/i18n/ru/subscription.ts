@@ -166,7 +166,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.reminderTitle':
     'Ваша бесплатная неделя закончится {date}',
   'subscription.trial.reminderBody':
-    'Выберите Plus, чтобы оставить все сцены и стили из Plus. Иначе он просто закончится, и ничего не будет списано.',
+    'Выберите Plus, чтобы получить все сцены и стили из Plus. Иначе он просто закончится, и ничего не будет списано.',
   'subscription.trial.reminderDismiss': 'Скрыть',
   'subscription.trial.endedTitle': 'Ваша бесплатная неделя закончилась',
   'subscription.trial.endedBody':

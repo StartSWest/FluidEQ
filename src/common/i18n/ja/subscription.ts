@@ -168,7 +168,7 @@ const subscription: Partial<Dictionary> = {
     '無料の 1 週間を利用中です。{date} 以降も Plus を続けるにはプランを選んでください。',
   'subscription.trial.reminderTitle': '無料の 1 週間は {date} に終わります',
   'subscription.trial.reminderBody':
-    'すべてのシーンと Plus のルックを続けるには Plus を選んでください。選ばなければそのまま終わり、料金はかかりません。',
+    'すべてのシーンと Plus のルックを使うには Plus を選んでください。選ばなければそのまま終わり、料金はかかりません。',
   'subscription.trial.reminderDismiss': '閉じる',
   'subscription.trial.endedTitle': '無料の 1 週間が終わりました',
   'subscription.trial.endedBody':

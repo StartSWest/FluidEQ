@@ -163,7 +163,7 @@ const subscription: Partial<Dictionary> = {
     'आपका मुफ़्त हफ़्ता चल रहा है। {date} के बाद Plus रखने के लिए एक प्लान चुनें।',
   'subscription.trial.reminderTitle': 'आपका मुफ़्त हफ़्ता {date} को ख़त्म होगा',
   'subscription.trial.reminderBody':
-    'हर सीन और Plus के लुक रखने के लिए Plus चुनें। नहीं तो यह बस ख़त्म हो जाता है, और कुछ भी नहीं लिया जाता।',
+    'हर सीन और Plus के लुक पाने के लिए Plus चुनें। नहीं तो यह बस ख़त्म हो जाता है, और कुछ भी नहीं लिया जाता।',
   'subscription.trial.reminderDismiss': 'छिपाएँ',
   'subscription.trial.endedTitle': 'आपका मुफ़्त हफ़्ता ख़त्म हो गया',
   'subscription.trial.endedBody':

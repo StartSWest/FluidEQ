@@ -7,11 +7,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import '@testing-library/jest-dom';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ITrialState } from '../../../common/plusTrial';
 import type { ISubscriptionState } from '../../../common/subscription';
 import AccountPlusCard from '../../../renderer/account/AccountPlusCard';
 import PlusGalleryHead from '../../../renderer/plus/PlusGalleryHead';
 import SignedOutPlus from '../../../renderer/plus/SignedOutPlus';
 import { resetPlusSubscriptionStore } from '../../../renderer/plus/plusSubscriptionStore';
+import { resetPlusTrialStore } from '../../../renderer/plus/plusTrialStore';
 
 // Every word shows as its key and its values, so a test reads which line
 // stands and with what price.
@@ -50,7 +52,10 @@ const visitor: ISubscriptionState = {
   manageable: false,
 };
 
-const withPlus = (state: ISubscriptionState | undefined) => {
+const withPlus = (
+  state: ISubscriptionState | undefined,
+  trial?: ITrialState,
+) => {
   Object.defineProperty(window, 'electron', {
     configurable: true,
     value: {
@@ -58,6 +63,7 @@ const withPlus = (state: ISubscriptionState | undefined) => {
         getPlusState: () => Promise.resolve(state),
         onPlusChanged: () => () => {},
         onPlusReturned: () => () => {},
+        ...(trial ? { getPlusTrialState: () => Promise.resolve(trial) } : {}),
       },
     },
   });
@@ -68,6 +74,7 @@ const settle = () => act(async () => {});
 const nodeEnv = process.env.NODE_ENV;
 beforeEach(() => {
   resetPlusSubscriptionStore();
+  resetPlusTrialStore();
 });
 afterEach(() => {
   process.env.NODE_ENV = nodeEnv;
@@ -99,6 +106,30 @@ describe('Plus in the account panel', () => {
     ).toHaveAttribute('href', 'https://fluidwallpapers.com/#download');
     // The control: no offer beside a pass.
     expect(screen.queryByText('subscription.banner.title')).toBeNull();
+  });
+
+  it('tells the free week for what it brings, never that every scene is theirs', async () => {
+    const endsAt = '2027-01-03T12:00:00Z';
+    withPlus(
+      { ...onSale, subscribed: true, trial: { endsAt } },
+      {
+        signedIn: true,
+        offerable: false,
+        days: 7,
+        active: { endsAt, daysLeft: 5, reminder: false },
+      },
+    );
+    render(<AccountPlusCard />);
+    await settle();
+    expect(
+      screen.getByText('subscription.trial.daysLeft:5'),
+    ).toBeInTheDocument();
+    // The words that carry the total: up to 40 scenes and 40 looks.
+    expect(
+      screen.getByText(/^subscription\.trial\.startedBody:/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('subscription.account.yours')).toBeNull();
+    expect(screen.queryByText('subscription.pass.member')).toBeNull();
   });
 
   it('offers Plus to an account without it: the gallery’s block, its price and Get Plus', async () => {

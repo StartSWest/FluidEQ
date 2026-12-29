@@ -152,7 +152,7 @@ const subscription: Partial<Dictionary> = {
     '你正在免费试用中。选择一个方案，{date} 之后继续使用 Plus。',
   'subscription.trial.reminderTitle': '你的免费一周将于 {date} 结束',
   'subscription.trial.reminderBody':
-    '选择 Plus 即可保留所有场景和 Plus 中的外观。否则它会直接结束，不会收取任何费用。',
+    '选择 Plus 即可使用所有场景和 Plus 中的外观。否则它会直接结束，不会收取任何费用。',
   'subscription.trial.reminderDismiss': '收起',
   'subscription.trial.endedTitle': '你的免费一周已结束',
   'subscription.trial.endedBody':

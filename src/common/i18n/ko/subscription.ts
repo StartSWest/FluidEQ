@@ -163,7 +163,7 @@ const subscription = {
     '무료 일주일을 쓰는 중입니다. {date} 이후에도 Plus를 쓰려면 요금제를 고르세요.',
   'subscription.trial.reminderTitle': '무료 일주일이 {date}에 끝납니다',
   'subscription.trial.reminderBody':
-    '모든 장면과 Plus의 룩을 계속 쓰려면 Plus를 선택하세요. 아니면 그냥 끝나며 요금은 청구되지 않습니다.',
+    '모든 장면과 Plus의 룩을 쓰려면 Plus를 선택하세요. 아니면 그냥 끝나며 요금은 청구되지 않습니다.',
   'subscription.trial.reminderDismiss': '숨기기',
   'subscription.trial.endedTitle': '무료 일주일이 끝났습니다',
   'subscription.trial.endedBody':

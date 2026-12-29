@@ -85,7 +85,7 @@ const lookStore = {
   'lookStore.plus.soonIn.other':
     'Получите его сейчас, и он ваш навсегда, или он войдёт в Plus через {count} дня.',
   'lookStore.page.plusNote':
-    'Он в Plus: с Plus или его бесплатной неделей вы надеваете его сразу. За кредиты он ваш навсегда.',
+    'Он в Plus: с Plus вы надеваете его сразу. За кредиты он ваш навсегда.',
   'lookStore.band.eyebrow': 'Темы окна · Plus',
   'lookStore.band.title': 'Все темы — с Plus',
   'lookStore.band.body':

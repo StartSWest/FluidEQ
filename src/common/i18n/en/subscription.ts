@@ -171,7 +171,7 @@ const subscription = {
     'You are in your free week. Choose a plan to keep Plus after {date}.',
   'subscription.trial.reminderTitle': 'Your free week ends {date}',
   'subscription.trial.reminderBody':
-    'Choose Plus to keep every scene and the looks in Plus. Otherwise it simply ends, and nothing is charged.',
+    'Choose Plus to have every scene and the looks in Plus. Otherwise it simply ends, and nothing is charged.',
   'subscription.trial.reminderDismiss': 'Put this away',
   'subscription.trial.endedTitle': 'Your free week has ended',
   'subscription.trial.endedBody':

@@ -77,7 +77,7 @@ const lookStore = {
   'lookStore.plus.soonIn.other':
     '现在获取就永远归你，或者 {count} 天后它会加入 Plus。',
   'lookStore.page.plusNote':
-    '它已在 Plus 中：有 Plus 或它的免费一周，你现在就能用。用点数获取则永远归你。',
+    '它已在 Plus 中：有 Plus，你现在就能用。用点数获取则永远归你。',
   'lookStore.band.eyebrow': '窗口主题 · Plus',
   'lookStore.band.title': '所有主题，尽在 Plus',
   'lookStore.band.body':

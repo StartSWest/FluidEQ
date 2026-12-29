@@ -87,7 +87,7 @@ const lookStore = {
   'lookStore.plus.soonIn.other':
     'Holen Sie es jetzt und es gehört Ihnen für immer, oder es kommt in {count} Tagen zu Plus.',
   'lookStore.page.plusNote':
-    'Es ist in Plus: Mit Plus oder seiner kostenlosen Woche tragen Sie es sofort. Mit Credits gehört es Ihnen für immer.',
+    'Es ist in Plus: Mit Plus tragen Sie es sofort. Mit Credits gehört es Ihnen für immer.',
   'lookStore.band.eyebrow': 'Fensterthemen · Plus',
   'lookStore.band.title': 'Alle Themen, mit Plus',
   'lookStore.band.body':

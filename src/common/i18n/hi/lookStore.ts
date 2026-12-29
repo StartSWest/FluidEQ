@@ -81,7 +81,7 @@ const lookStore = {
   'lookStore.plus.soonIn.other':
     'इसे अभी पाएँ और यह हमेशा के लिए आपका है, या यह {count} दिन में Plus में शामिल होगा।',
   'lookStore.page.plusNote':
-    'यह Plus में है: Plus या उसके मुफ़्त हफ़्ते के साथ आप इसे अभी पहन सकते हैं। क्रेडिट से यह हमेशा के लिए आपका है।',
+    'यह Plus में है: Plus के साथ आप इसे अभी पहन सकते हैं। क्रेडिट से यह हमेशा के लिए आपका है।',
   'lookStore.band.eyebrow': 'विंडो थीम · Plus',
   'lookStore.band.title': 'हर थीम, Plus के साथ',
   'lookStore.band.body':

@@ -170,7 +170,7 @@ const subscription: Partial<Dictionary> = {
     'Ihre Gratiswoche läuft. Wählen Sie einen Tarif, um Plus nach dem {date} zu behalten.',
   'subscription.trial.reminderTitle': 'Ihre Gratiswoche endet am {date}',
   'subscription.trial.reminderBody':
-    'Wählen Sie Plus, um alle Szenen und die Looks in Plus zu behalten. Sonst endet es einfach, und es wird nichts berechnet.',
+    'Wählen Sie Plus, um alle Szenen und die Looks in Plus zu bekommen. Sonst endet es einfach, und es wird nichts berechnet.',
   'subscription.trial.reminderDismiss': 'Ausblenden',
   'subscription.trial.endedTitle': 'Ihre Gratiswoche ist vorbei',
   'subscription.trial.endedBody':

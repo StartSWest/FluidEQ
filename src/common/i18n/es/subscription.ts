@@ -167,7 +167,7 @@ const subscription: Partial<Dictionary> = {
     'Estás en tu semana gratis. Elige un plan para seguir con Plus después del {date}.',
   'subscription.trial.reminderTitle': 'Tu semana gratis termina el {date}',
   'subscription.trial.reminderBody':
-    'Elige Plus para seguir con todas las escenas y los looks de Plus. Si no, simplemente termina, y no se cobra nada.',
+    'Elige Plus para tener todas las escenas y los looks de Plus. Si no, simplemente termina, y no se cobra nada.',
   'subscription.trial.reminderDismiss': 'Ocultar esto',
   'subscription.trial.endedTitle': 'Tu semana gratis ha terminado',
   'subscription.trial.endedBody':

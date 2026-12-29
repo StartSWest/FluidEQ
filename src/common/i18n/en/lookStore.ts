@@ -87,7 +87,7 @@ const lookStore = {
   'lookStore.plus.soonIn.other':
     'Get it now to keep it for good, or it joins Plus in {count} days.',
   'lookStore.page.plusNote':
-    'It is in Plus: with Plus, or its free week, you wear it now. With credits it is yours for good.',
+    'It is in Plus: with Plus you wear it now. With credits it is yours for good.',
   'lookStore.band.eyebrow': 'Window themes · Plus',
   'lookStore.band.title': 'Every theme, with Plus',
   'lookStore.band.body':

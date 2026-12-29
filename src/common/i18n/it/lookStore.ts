@@ -86,7 +86,7 @@ const lookStore = {
   'lookStore.plus.soonIn.other':
     'Prendilo ora ed è tuo per sempre, oppure entra in Plus tra {count} giorni.',
   'lookStore.page.plusNote':
-    'È in Plus: con Plus, o con la sua settimana gratuita, lo indossi subito. Con i crediti è tuo per sempre.',
+    'È in Plus: con Plus lo indossi subito. Con i crediti è tuo per sempre.',
   'lookStore.band.eyebrow': 'Temi della finestra · Plus',
   'lookStore.band.title': 'Tutti i temi, con Plus',
   'lookStore.band.body':

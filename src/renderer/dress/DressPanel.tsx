@@ -46,6 +46,8 @@ const SAID: Partial<
   >
 > = {
   offline: { title: 'dress.offline.title', lead: 'dress.offline.body' },
+  // Where the week starts, so what it brings, and up to how many, is said.
+  free: { title: 'dress.pitch.title', lead: 'subscription.trial.lead' },
   over: { title: 'dress.over.title', lead: 'dress.over.body' },
   kept: { title: 'dress.kept.title', lead: 'dress.kept.body' },
   left: { title: 'dress.left.title', lead: 'dress.left.body' },

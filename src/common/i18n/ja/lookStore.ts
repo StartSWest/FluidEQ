@@ -80,7 +80,7 @@ const lookStore = {
   'lookStore.plus.soonIn.other':
     '今手に入れればずっとあなたのもの。あと {count} 日で Plus にも追加されます。',
   'lookStore.page.plusNote':
-    'Plus に含まれています。Plus か無料の 1 週間ならすぐに使えます。クレジットで手に入れればずっとあなたのものです。',
+    'Plus に含まれています。Plus ならすぐに使えます。クレジットで手に入れればずっとあなたのものです。',
   'lookStore.band.eyebrow': 'ウィンドウテーマ · Plus',
   'lookStore.band.title': 'すべてのテーマを Plus で',
   'lookStore.band.body':

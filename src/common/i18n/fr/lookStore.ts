@@ -89,7 +89,7 @@ const lookStore = {
   'lookStore.plus.soonIn.other':
     'Obtenez-le maintenant pour le garder pour toujours, ou il rejoint Plus dans {count} jours.',
   'lookStore.page.plusNote':
-    'Il est dans Plus : avec Plus, ou sa semaine gratuite, vous le portez tout de suite. Avec des crédits, il est à vous pour toujours.',
+    'Il est dans Plus : avec Plus, vous le portez tout de suite. Avec des crédits, il est à vous pour toujours.',
   'lookStore.band.eyebrow': 'Thèmes de fenêtre · Plus',
   'lookStore.band.title': 'Tous les thèmes, avec Plus',
   'lookStore.band.body':
