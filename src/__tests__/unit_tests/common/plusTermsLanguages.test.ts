@@ -596,10 +596,10 @@ describe('terms revision 20: the looks you wear', () => {
       /never keeps what you play, what you search for or how long you use FluidEQ/,
     );
     expect(enTerms['terms.protect.p4']).not.toMatch(/tracking/);
-    // Where a language numbered the counts, it numbers four now.
-    expect(TERMS.ru['terms.protect.p4']).toMatch(/Подсчётов только четыре/);
-    expect(TERMS.zh['terms.protect.p4']).toMatch(/统计只有四项/);
-    expect(TERMS['zh-Hant']['terms.protect.p4']).toMatch(/統計只有四項/);
+    // Where a language numbered the counts, it numbers five now: the accounts seen each day too.
+    expect(TERMS.ru['terms.protect.p4']).toMatch(/Подсчётов только пять/);
+    expect(TERMS.zh['terms.protect.p4']).toMatch(/统计只有五项/);
+    expect(TERMS['zh-Hant']['terms.protect.p4']).toMatch(/統計只有五項/);
   });
 
   // The lines the counts and the places a sale starts from would have made
@@ -809,5 +809,33 @@ describe('terms revision 23: the emails about Plus, and two limits', () => {
     expect(enTerms['terms.subscription.p3']).not.toMatch(
       /two weeks while Plus keeps working/,
     );
+  });
+
+  // The record of the money and the free trial's fingerprint outlive the
+  // account, and the text said "All of it is deleted with your account"
+  // (2026-12-29).
+  it('says in every language what stays after an account is deleted', () => {
+    expect(enTerms['terms.keep.p7']).toMatch(
+      /When your account is deleted, a record of its payments stays.*without your email or your name/,
+    );
+    expect(enTerms['terms.keep.p7']).not.toMatch(/All of it is deleted/);
+    expect(enTerms['terms.keep.p3']).toMatch(
+      /a fingerprint made from your email address.*Both stay after your account is deleted/,
+    );
+    expect(enTerms['terms.keep.p8']).not.toMatch(
+      /are deleted with your account/,
+    );
+    // 30 days is the least a seen notice is kept, never the most, and a
+    // refund's record holds the account's number beside the payment.
+    expect(enTerms['terms.keep.p9']).toMatch(
+      /for at least 30 days after.*the amount and the account’s number, without its email or name/,
+    );
+    expect(enTerms['terms.protect.p4']).toMatch(
+      /how many accounts were seen each day.*totals that name nobody/,
+    );
+    Object.values(TERMS).forEach((words) => {
+      // Stripe's ids for each payment, and the record that stays with them.
+      expect(words['terms.keep.p7'].split('Stripe').length).toBeGreaterThan(2);
+    });
   });
 });
