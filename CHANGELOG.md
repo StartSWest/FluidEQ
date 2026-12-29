@@ -90,6 +90,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   somebody who has not signed in too.
 - **A scene rests with the window.** Put away, it gives its part of the
   graphics card back, and goes on when you open the window.
+- **New looks show by themselves.** With FluidEQ open, a look that has just
+  come out appears in Plus without a restart, and only what changed is
+  downloaded.
 
 #### Studio
 
