@@ -310,7 +310,8 @@ describe('2.5’s opening page', () => {
     expect(app).not.toMatch(STALE);
     expect(app).not.toMatch(NOTHING_TO_BUY);
     expect(app).toContain('FluidEQ itself costs nothing');
-    expect(app).toContain('sold by their makers');
+    expect(app).toContain('sold separately');
+    expect(app).not.toMatch(SOLD_BY_MAKERS);
   });
 });
 

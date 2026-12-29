@@ -1586,7 +1586,7 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   tells you when one is ready, and **Restart now** finishes it. Your
   settings stay.
 - **Free for everyone.** FluidEQ itself costs nothing, the same app for
-  everybody. Scenes in the Visualizers gallery are sold by their makers.
+  everybody. Scenes in the Visualizers gallery are sold separately.
 
 #### Sound and the app
 

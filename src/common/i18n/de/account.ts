@@ -30,8 +30,7 @@ const account = {
   'account.suspended.asked':
     'Erstattung beantragt: {amount}. Sie erhalten sie am {date}, wenn das Konto gelöscht wird.',
   'account.suspended.ask': 'Erstattung beantragen',
-  'account.suspended.maker':
-    'Ihre Szenen sind nicht mehr in der Galerie, und was noch auf Auszahlung wartete, wurde storniert.',
+  'account.suspended.maker': 'Ihre Szenen sind nicht mehr in der Galerie.',
   'account.suspended.paid': 'In diesen Tagen bezahlt',
   'account.suspended.bodyAsked':
     'Ihr Konto ist wegen eines Verstoßes gegen die Regeln gesperrt. Sie können es nicht mehr nutzen und nichts mehr kaufen.',

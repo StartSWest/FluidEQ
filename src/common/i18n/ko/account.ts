@@ -30,8 +30,7 @@ const account = {
   'account.suspended.asked':
     '환불 요청됨: {amount}. 계정이 삭제되는 {date}에 환불됩니다.',
   'account.suspended.ask': '환불 요청',
-  'account.suspended.maker':
-    '내 장면은 더 이상 갤러리에 없으며, 지급 대기 중이던 금액은 취소되었습니다.',
+  'account.suspended.maker': '내 장면은 더 이상 갤러리에 없습니다.',
   'account.suspended.paid': '이 기간에 결제한 금액',
   'account.suspended.bodyAsked':
     '규칙을 위반하여 계정이 정지되었습니다. 더 이상 계정을 사용하거나 구매할 수 없습니다.',

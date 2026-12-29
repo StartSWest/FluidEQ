@@ -30,7 +30,7 @@ const account = {
   'account.suspended.asked':
     '已申請退款：{amount}。將在 {date} 帳戶刪除時退還給你。',
   'account.suspended.ask': '申請退款',
-  'account.suspended.maker': '你的場景已不在藝廊中，待支付給你的款項已取消。',
+  'account.suspended.maker': '你的場景已不在藝廊中。',
   'account.suspended.paid': '這段時間的付款',
   'account.suspended.bodyAsked':
     '你的帳戶因違反規則已被暫停。你不能再使用它或購買任何東西。',

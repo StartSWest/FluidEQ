@@ -29,8 +29,7 @@ const account = {
   'account.suspended.asked':
     'Reembolso pedido: {amount}. Ele chegará em {date}, quando a conta for apagada.',
   'account.suspended.ask': 'Pedir reembolso',
-  'account.suspended.maker':
-    'Suas cenas não estão mais na galeria, e o que você tinha a receber foi cancelado.',
+  'account.suspended.maker': 'Suas cenas não estão mais na galeria.',
   'account.suspended.paid': 'Você pagou nesses dias',
   'account.suspended.bodyAsked':
     'Sua conta está suspensa por violar as regras. Você não pode mais usá-la nem comprar.',
