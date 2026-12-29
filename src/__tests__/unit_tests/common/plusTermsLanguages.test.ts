@@ -838,4 +838,32 @@ describe('terms revision 23: the emails about Plus, and two limits', () => {
       expect(words['terms.keep.p7'].split('Stripe').length).toBeGreaterThan(2);
     });
   });
+
+  it('tells an account that agreed to an earlier revision so, in every language', () => {
+    expect(NOTICE.en['termsNotice.change.23']).toMatch(
+      /what stays after an account is deleted: a record of its payments, without email or name, and a fingerprint of the email/,
+    );
+    // The last thing each notice says, in its own word for the fingerprint.
+    const FINGERPRINT: Readonly<Record<string, RegExp>> = {
+      en: /fingerprint/,
+      de: /Fingerabdruck/,
+      es: /huella/,
+      fr: /empreinte/,
+      hi: /फ़िंगरप्रिंट/,
+      it: /impronta/,
+      ja: /フィンガープリント/,
+      ko: /지문/,
+      pt: /impressão digital/,
+      ru: /отпечаток/,
+      zh: /指纹/,
+      'zh-Hant': /指紋/,
+    };
+    expect(
+      CODES.filter(
+        (code) =>
+          !FINGERPRINT[code].test(NOTICE[code]['termsNotice.change.23']) ||
+          !FINGERPRINT[code].test(TERMS[code]['terms.keep.p3']),
+      ),
+    ).toEqual([]);
+  });
 });
