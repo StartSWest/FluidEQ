@@ -335,8 +335,10 @@ describe('the Plus terms', () => {
     expect(CLOSED.sentRows.find((row) => row.id === 'payouts')).toBeUndefined();
     const values = termsValues();
     // A Plus renewal that "cannot be paid" (revision 15) is a payment by the
-    // member, not to a creator.
-    const paysCreators = /payout|(?<!cannot )be paid|getting paid|money/i;
+    // member, not to a creator, and so is the money a deleted account's record
+    // of payments accounts for (revision 23).
+    const paysCreators =
+      /payout|(?<!cannot )be paid|getting paid|(?<!payments stays, to account for the )money/i;
     const mentions = closed.filter((key) =>
       paysCreators.test(translate('en', key, values)),
     );
@@ -356,10 +358,13 @@ describe('the Plus terms', () => {
       opened.filter((key) => paysCreators.test(translate('en', key, values)))
         .length,
     ).toBeGreaterThan(0);
-    // And the exception is only the renewal's: a creator who can be paid
-    // still counts.
+    // And the exceptions are only the member's own payments: a creator who
+    // can be paid still counts, and so does the money of a sale.
     expect(paysCreators.test('can be paid for them through Stripe')).toBe(true);
     expect(paysCreators.test('If a renewal cannot be paid')).toBe(false);
+    expect(paysCreators.test('each sale stays, to account for the money')).toBe(
+      true,
+    );
     const twins = opened.filter((key) => key.endsWith('Payouts'));
     // The sixth is a suspension's (premium 0105): its held creator money.
     expect(twins).toHaveLength(6);
