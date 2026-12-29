@@ -437,11 +437,11 @@ const terms = {
   'terms.store.p7':
     'Everything FluidEQ already had before the Plus tab — its sliders, knobs and power keys, its rack and its window colours — stays free.',
   'terms.sent.lookStore.what':
-    'Your sign-in token, to list the looks on sale and which are yours, to fetch a look’s pictures when you see it, and to download the looks that are yours',
+    'Your sign-in token, and which looks this computer already knows, to list the looks on sale and which are yours, to fetch a look’s pictures when you see it, and to download the looks that are yours',
   'terms.sent.lookStore.when':
-    'When you open the Plus tab, when the app starts, and after you get a look',
+    'When you open the Plus tab, when the app starts, after you get a look, and, while FluidEQ’s window is open and you are signed in, when the service says that a look or a scene is new',
   'terms.sent.lookStore.who':
-    'Only you and the maker. Which looks you look at is kept only in the Plus tab’s daily totals, which say nothing about who, beside the day’s count of pictures and files. Every look is signed, and your computer checks the signature before drawing it.',
+    'Only you and the maker. Which looks you look at is kept only in the Plus tab’s daily totals, which say nothing about who, beside the day’s count of pictures and files. Every look is signed, and your computer checks the signature before drawing it. The service says that something is new over a connection to Cloudflare, kept open while the window is, on which FluidEQ sends nothing about you.',
   'terms.sent.lookGet.what': 'Which look you get, and how many credits it cost',
   'terms.sent.lookGet.when': 'When you confirm getting it',
   'terms.sent.lookGet.who': 'Kept with your account, so the look stays yours',

@@ -399,11 +399,11 @@ const terms = {
   'terms.store.p7':
     'Alles, was FluidEQ vor dem Tab „Plus“ schon hatte — seine Schieber, Regler und Einschalttasten, sein Rack und seine Fensterfarben —, bleibt kostenlos.',
   'terms.sent.lookStore.what':
-    'Ihr Anmelde-Token, um die angebotenen Looks und Ihre eigenen aufzulisten, um die Bilder eines Looks zu laden, wenn Sie ihn ansehen, und um die Looks herunterzuladen, die Ihnen gehören',
+    'Ihr Anmelde-Token und welche Looks dieser Computer schon kennt, um die angebotenen Looks und Ihre eigenen aufzulisten, um die Bilder eines Looks zu laden, wenn Sie ihn ansehen, und um die Looks herunterzuladen, die Ihnen gehören',
   'terms.sent.lookStore.when':
-    'Wenn Sie den Tab „Plus“ öffnen, wenn die App startet und nachdem Sie einen Look geholt haben',
+    'Wenn Sie den Tab „Plus“ öffnen, wenn die App startet, nachdem Sie einen Look geholt haben und, solange das Fenster von FluidEQ offen ist und Sie angemeldet sind, wenn der Dienst meldet, dass ein Look oder eine Szene neu ist',
   'terms.sent.lookStore.who':
-    'Nur Sie und der Macher. Welche Looks Sie ansehen, wird nur in den Tagessummen des Tabs „Plus“ gespeichert, die nichts darüber sagen, wer es war, neben der Tageszahl an Bildern und Dateien. Jeder Look ist signiert, und Ihr Computer prüft die Signatur, bevor er ihn zeichnet.',
+    'Nur Sie und der Macher. Welche Looks Sie ansehen, wird nur in den Tagessummen des Tabs „Plus“ gespeichert, die nichts darüber sagen, wer es war, neben der Tageszahl an Bildern und Dateien. Jeder Look ist signiert, und Ihr Computer prüft die Signatur, bevor er ihn zeichnet. Dass es etwas Neues gibt, meldet der Dienst über eine Verbindung zu Cloudflare, die offen bleibt, solange das Fenster es ist, und über die FluidEQ nichts über Sie sendet.',
   'terms.sent.lookGet.what':
     'Welchen Look Sie holen und wie viele Credits er gekostet hat',
   'terms.sent.lookGet.when': 'Wenn Sie das Holen bestätigen',

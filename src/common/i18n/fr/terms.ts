@@ -402,11 +402,11 @@ const terms = {
   'terms.store.p7':
     'Tout ce que FluidEQ avait déjà avant l’onglet Plus — ses curseurs, ses boutons et ses touches d’alimentation, son rack et les couleurs de sa fenêtre — reste gratuit.',
   'terms.sent.lookStore.what':
-    'Votre jeton de connexion, pour lister les looks en vente et ceux qui sont à vous, pour récupérer les images d’un look quand vous le regardez, et pour télécharger les looks qui sont à vous',
+    'Votre jeton de connexion, et les looks que cet ordinateur connaît déjà, pour lister les looks en vente et ceux qui sont à vous, pour récupérer les images d’un look quand vous le regardez, et pour télécharger les looks qui sont à vous',
   'terms.sent.lookStore.when':
-    'Quand vous ouvrez l’onglet Plus, quand l’app démarre et après avoir obtenu un look',
+    'Quand vous ouvrez l’onglet Plus, quand l’app démarre, après avoir obtenu un look et, tant que la fenêtre de FluidEQ est ouverte et que vous êtes connecté, quand le service signale qu’un look ou une scène est nouveau',
   'terms.sent.lookStore.who':
-    'Seulement vous et le créateur. Les looks que vous regardez ne sont conservés que dans les totaux quotidiens de l’onglet Plus, qui ne disent rien de qui, à côté du compte du jour d’images et de fichiers. Chaque look est signé, et votre ordinateur vérifie la signature avant de le dessiner.',
+    'Seulement vous et le créateur. Les looks que vous regardez ne sont conservés que dans les totaux quotidiens de l’onglet Plus, qui ne disent rien de qui, à côté du compte du jour d’images et de fichiers. Chaque look est signé, et votre ordinateur vérifie la signature avant de le dessiner. Le service signale les nouveautés par une connexion à Cloudflare, ouverte tant que la fenêtre l’est, sur laquelle FluidEQ n’envoie rien sur vous.',
   'terms.sent.lookGet.what':
     'Le look que vous obtenez, et combien de crédits il a coûté',
   'terms.sent.lookGet.when': 'Quand vous confirmez l’obtenir',

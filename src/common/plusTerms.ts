@@ -348,6 +348,8 @@
  * scenes and 40 looks (0227), 7 days of Plus after a renewal that cannot be
  * paid (0228), what the credits of a refunded pack got going back (0229), and
  * what is kept to limit sign-ups and code emails (0233).
+ * And that the server says over a line kept open when a look or a scene is new
+ * (`src/main/plus/listingLine.ts`).
  * Nobody had been shown 23 when they were added. The hour's exports and
  * publishes are 100, as the server counts them since premium 0241.
  */

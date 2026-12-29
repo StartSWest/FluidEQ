@@ -11,8 +11,8 @@ import type { ILookListingAsked } from './keptLooks';
  * every launch, at every return to an open Store, twice for every buy and
  * again for each file that came, nearly always to hear the same. The copy kept
  * here answers instead, and these are read at those same events from when it
- * was asked: nothing counts down. A buy, Plus starting or ending, another account and another version
- * of FluidEQ ask whatever its age.
+ * was asked: nothing counts down. A buy, Plus starting or ending, another
+ * account and another version of FluidEQ ask whatever its age.
  *
  * WHILE THE SERVER TELLS WHAT CHANGES (`serverListings.ts`) it has no age. With
  * nobody telling, a server that answers with what is new alone is asked sooner

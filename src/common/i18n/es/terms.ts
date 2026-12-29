@@ -398,11 +398,11 @@ const terms = {
   'terms.store.p7':
     'Todo lo que FluidEQ ya tenía antes de la pestaña Plus —sus deslizadores, perillas y botones de encendido, su rack y los colores de su ventana— sigue siendo gratis.',
   'terms.sent.lookStore.what':
-    'Tu token de sesión, para listar los looks a la venta y cuáles son tuyos, para traer las imágenes de un look cuando lo ves, y para descargar los looks que son tuyos',
+    'Tu token de sesión, y qué looks conoce ya este ordenador, para listar los looks a la venta y cuáles son tuyos, para traer las imágenes de un look cuando lo ves, y para descargar los looks que son tuyos',
   'terms.sent.lookStore.when':
-    'Cuando abres la pestaña Plus, cuando se inicia la app y después de conseguir un look',
+    'Cuando abres la pestaña Plus, cuando se inicia la app, después de conseguir un look y, mientras la ventana de FluidEQ está abierta y tienes la sesión iniciada, cuando el servicio avisa de que hay un look o una escena nuevos',
   'terms.sent.lookStore.who':
-    'Solo tú y el creador. Qué looks miras se guarda solo en los totales diarios de la pestaña Plus, que no dicen nada de quién, junto a la cuenta del día de imágenes y archivos. Cada look va firmado, y tu ordenador comprueba la firma antes de dibujarlo.',
+    'Solo tú y el creador. Qué looks miras se guarda solo en los totales diarios de la pestaña Plus, que no dicen nada de quién, junto a la cuenta del día de imágenes y archivos. Cada look va firmado, y tu ordenador comprueba la firma antes de dibujarlo. El servicio avisa de que hay algo nuevo por una conexión con Cloudflare, abierta mientras lo está la ventana, por la que FluidEQ no envía nada sobre ti.',
   'terms.sent.lookGet.what': 'Qué look consigues y cuántos créditos costó',
   'terms.sent.lookGet.when': 'Cuando confirmas que lo quieres',
   'terms.sent.lookGet.who':

@@ -398,11 +398,11 @@ const terms = {
   'terms.store.p7':
     'Tutto ciò che FluidEQ aveva già prima della scheda Plus — i suoi cursori, le manopole e i tasti di accensione, il suo rack e i colori della finestra — resta gratuito.',
   'terms.sent.lookStore.what':
-    'Il tuo token di accesso, per elencare i look in vendita e quali sono tuoi, per scaricare le immagini di un look quando lo guardi, e per scaricare i look che sono tuoi',
+    'Il tuo token di accesso, e quali look questo computer conosce già, per elencare i look in vendita e quali sono tuoi, per scaricare le immagini di un look quando lo guardi, e per scaricare i look che sono tuoi',
   'terms.sent.lookStore.when':
-    'Quando apri la scheda Plus, quando l’app si avvia e dopo che hai ottenuto un look',
+    'Quando apri la scheda Plus, quando l’app si avvia, dopo che hai ottenuto un look e, finché la finestra di FluidEQ è aperta e hai effettuato l’accesso, quando il servizio segnala che c’è un look o una scena nuovi',
   'terms.sent.lookStore.who':
-    'Solo tu e il creatore. Quali look guardi viene conservato solo nei totali giornalieri della scheda Plus, che non dicono nulla su chi, accanto al conteggio del giorno di immagini e file. Ogni look è firmato, e il tuo computer controlla la firma prima di disegnarlo.',
+    'Solo tu e il creatore. Quali look guardi viene conservato solo nei totali giornalieri della scheda Plus, che non dicono nulla su chi, accanto al conteggio del giorno di immagini e file. Ogni look è firmato, e il tuo computer controlla la firma prima di disegnarlo. Il servizio segnala le novità su una connessione a Cloudflare, aperta finché lo è la finestra, sulla quale FluidEQ non invia nulla su di te.',
   'terms.sent.lookGet.what': 'Quale look ottieni e quanti crediti è costato',
   'terms.sent.lookGet.when': 'Quando confermi di ottenerlo',
   'terms.sent.lookGet.who':

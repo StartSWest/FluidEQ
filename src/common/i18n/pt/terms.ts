@@ -399,11 +399,11 @@ const terms = {
   'terms.store.p7':
     'Tudo o que o FluidEQ já tinha antes da aba Plus — seus controles deslizantes, botões e teclas de ligar, seu rack e as cores da janela — continua grátis.',
   'terms.sent.lookStore.what':
-    'Seu token de sessão, para listar os looks à venda e quais são seus, para buscar as imagens de um look quando você o vê, e para baixar os looks que são seus',
+    'Seu token de sessão, e quais looks este computador já conhece, para listar os looks à venda e quais são seus, para buscar as imagens de um look quando você o vê, e para baixar os looks que são seus',
   'terms.sent.lookStore.when':
-    'Quando você abre a aba Plus, quando o app inicia e depois que você obtém um look',
+    'Quando você abre a aba Plus, quando o app inicia, depois que você obtém um look e, enquanto a janela do FluidEQ está aberta e você está conectado, quando o serviço avisa que há um look ou uma cena nova',
   'terms.sent.lookStore.who':
-    'Só você e o criador. Quais looks você vê fica guardado apenas nos totais diários da aba Plus, que não dizem nada sobre quem, ao lado da contagem do dia de imagens e arquivos. Todo look é assinado, e seu computador confere a assinatura antes de desenhá-lo.',
+    'Só você e o criador. Quais looks você vê fica guardado apenas nos totais diários da aba Plus, que não dizem nada sobre quem, ao lado da contagem do dia de imagens e arquivos. Todo look é assinado, e seu computador confere a assinatura antes de desenhá-lo. O serviço avisa que há algo novo por uma conexão com a Cloudflare, aberta enquanto a janela estiver, pela qual o FluidEQ não envia nada sobre você.',
   'terms.sent.lookGet.what':
     'Qual look você obtém e quantos créditos ele custou',
   'terms.sent.lookGet.when': 'Quando você confirma que quer obtê-lo',
