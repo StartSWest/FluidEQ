@@ -54,6 +54,25 @@ describe('a page that asks its pane’s height is never measured without one', (
     expect(page['grid-area'].replace(/\s/g, '')).toBe('1/2/2/3');
   });
 
+  // One left at `auto` is enough to bring it back, so each is held by itself.
+  it.each([
+    [
+      'the workspace’s, with no graph under it',
+      '.center-workspace:not(:has(> .graph-wrapper)) > .middle-content:has(',
+    ],
+    ['the page’s', '.middle-content > .workspace-tab-panel--dsp:has('],
+    ['its scroller', '.workspace-tab-panel__scroll:has(> .dsp-studio)'],
+    ['the rack’s own', '.workspace-tab-panel__scroll > .dsp-studio'],
+  ])('starts every column over the rack from 0: %s', (_name, part) => {
+    const column = placed(
+      rack,
+      (one) =>
+        one.startsWith(part) ||
+        (one.startsWith('.middle-content >') && one.endsWith(part)),
+    );
+    expect(column.flex).toBe('1 1 0');
+  });
+
   it.each([
     ['the Mic’s body', '--mic .mic-page__body'],
     ['the Gaming Lab’s body', '.gaming-lab__body,'],

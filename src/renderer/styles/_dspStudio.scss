@@ -98,6 +98,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// NOR DO THE COLUMNS OVER IT. Each of the four boxes from the workspace down
+// to the rack started from `auto`, which is measured from what it holds, and
+// it holds a page out of the flow: once more the page stood too low for an
+// instant. Nothing asked them on every frame, but a figure's words changing
+// did, and the Normalizer's note came in, went out and came in again as the
+// page opened. All four start from 0; one left at `auto` brings it back. With
+// the graph under the page the first has a height of its own (`App.scss`).
+$rack: '.workspace-tab-panel--dsp > .workspace-tab-panel__scroll > .dsp-studio';
+.center-workspace:not(:has(> .graph-wrapper)) > .middle-content:has(> #{$rack}),
+.middle-content
+  > .workspace-tab-panel--dsp:has(> .workspace-tab-panel__scroll > .dsp-studio),
+.middle-content
+  > .workspace-tab-panel--dsp
+  > .workspace-tab-panel__scroll:has(> .dsp-studio),
+.middle-content > #{$rack} {
+  flex: 1 1 0;
+}
+
 // *** The rail's rows: the Library's shelves ********************************
 
 .dsp-studio .dsp-rail {
