@@ -91,6 +91,13 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **A scene rests with the window.** Put away, it gives its part of the
   graphics card back, and goes on when you open the window.
 
+#### Studio
+
+- **The Studio's chat keeps all of itself.** A chat you also open in
+  FluidWallpapers no longer loses what that app keeps in it, and a chat that
+  another program is holding for a moment is no longer replaced by an empty
+  one.
+
 #### Terms
 
 - **Terms, revision 23.** What is new in it: if you ask for them after
