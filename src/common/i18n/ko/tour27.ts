@@ -19,7 +19,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · AI로 조율하기',
   'tour.v27.tune.title': '원하는 소리를 말하고, 그에 맞춘 프로필을 들어 보세요',
   'tour.v27.tune.lead':
-    '곡, 앨범, 아티스트를 말하거나 원하는 소리를 말하세요. 어시스턴트가 커브와 필터를 맞춥니다. 무료이며 내 Claude Code로, 또는 Codex나 Copilot처럼 이미 쓰는 AI에서 작동합니다.',
+    '곡, 앨범, 아티스트를 말하거나 원하는 소리를 말하세요. 어시스턴트가 커브와 필터를 맞춥니다. 내 유료 Claude 요금제로, 또는 Codex나 Copilot처럼 이미 쓰는 AI에서 작동합니다. FluidEQ는 비용을 받지 않습니다.',
   'tour.v27.tune.point1':
     'DSP 페이지에서 ‘AI로 조율하기’를 누르면 페이지 옆에 채팅이 열립니다.',
   'tour.v27.tune.point2':

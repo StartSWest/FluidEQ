@@ -20,7 +20,7 @@ const soundChat = {
   'soundChat.placeholder': '변경을 요청하거나 다른 기준을 말해 보세요',
   'soundChat.missingTitle': 'AI와 채팅하며 소리를 조율하세요',
   'soundChat.fine':
-    '어시스턴트에게는 음악에 대한 숫자만 전달됩니다. 대역별 레벨과 라우드니스이며, 오디오는 전달되지 않습니다.',
+    '어시스턴트에게는 내가 쓴 내용, 이름(곡, 아티스트, 앨범, 장르, 재생목록, 폴더, 프리셋, 장치), 숫자(레벨, 라우드니스, 사운드 설정)가 전달됩니다. 오디오는 전달되지 않습니다.',
   'soundChat.draft.playing': '초안 재생 중',
   'soundChat.draft.before': '이전 소리를 듣는 중',
   'soundChat.draft.note':
@@ -146,7 +146,7 @@ const soundChat = {
     '일시 정지: 다른 곡이 재생 중입니다. “{title}”을(를) 다시 재생하면 듣기를 이어갑니다',
   'soundChat.own.title': '내 AI 사용',
   'soundChat.own.body':
-    'FluidEQ의 사운드 도구를 내 AI 어시스턴트에게 엽니다. 이 채팅처럼 소리를 읽고, 곡을 측정하고, 초안을 걸고, 프리셋을 저장합니다. 이 컴퓨터에서만, 내 키로만 접근하며, 음악에 대한 수치만 전달되고 오디오는 전달되지 않습니다.',
+    'FluidEQ의 사운드 도구를 내 AI 어시스턴트에게 엽니다. 이 채팅처럼 소리를 읽고, 곡을 측정하고, 초안을 걸고, 프리셋을 저장합니다. 이 컴퓨터에서만, 내 키로만 접근하며, 음악과 사운드에 대한 이름과 수치가 전달되고 오디오는 전달되지 않습니다.',
   'soundChat.own.bodyOn':
     'FluidEQ가 이 컴퓨터의 AI 어시스턴트에 스스로 추가되었습니다:',
   'soundChat.own.connected': '{name} 연결됨',

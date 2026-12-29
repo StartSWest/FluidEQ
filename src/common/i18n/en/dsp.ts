@@ -359,9 +359,9 @@ const dsp = {
   'dsp.eqPreset.export': 'Export',
   'dsp.chainSave.title': 'Save DSP chain',
   'dsp.chainSave.hint':
-    'Save every filter and its enabled state as one preset.',
+    'Save the filters, on or off, and the Curve as one preset. The Normalizer, Master and Crossfade are not saved.',
   'dsp.chainShare.hint':
-    'Saves the complete filter chain as a file others can open.',
+    'Saves the filters and the Curve as a file others can open, without the Normalizer, Master or Crossfade.',
   'dsp.chainImport.title': 'Import a DSP chain',
   'dsp.chainImport.hint':
     'Paste a FluidEQ DSP chain preset, or choose its JSON file.',

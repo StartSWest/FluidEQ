@@ -354,9 +354,9 @@ const dsp = {
   'dsp.eqPreset.export': 'Exportieren',
   'dsp.chainSave.title': 'DSP-Kette speichern',
   'dsp.chainSave.hint':
-    'Speichert alle Filter und ihren Aktivierungsstatus als ein Preset.',
+    'Speichert die Filter, ein oder aus, und die Kurve als ein Preset. Normalisierung, Master und Überblendung werden nicht gespeichert.',
   'dsp.chainShare.hint':
-    'Speichert die vollständige Filterkette als Datei zum Weitergeben.',
+    'Speichert Filter und Kurve als Datei zum Weitergeben, ohne Normalisierung, Master und Überblendung.',
   'dsp.chainImport.title': 'DSP-Kette importieren',
   'dsp.chainImport.hint':
     'Fügen Sie ein FluidEQ-DSP-Kettenpreset ein oder wählen Sie seine JSON-Datei.',

@@ -19,7 +19,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · 用人工智慧調音',
   'tour.v27.tune.title': '說出想要的聲音，聽一個為它做的設定檔',
   'tour.v27.tune.lead':
-    '說出一首歌、一張專輯、一位演出者，或想要怎樣的聲音。助理會為它設好曲線和濾波器，免費，用你自己的 Claude Code，或你已經在用的 AI，例如 Codex 或 Copilot。',
+    '說出一首歌、一張專輯、一位演出者，或想要怎樣的聲音。助理會為它設好曲線和濾波器，用你自己的付費 Claude 方案，或你已經在用的 AI，例如 Codex 或 Copilot。FluidEQ 不收費。',
   'tour.v27.tune.point1':
     '在 DSP 頁面上按「用人工智慧調音」，聊天會在頁面旁邊開啟。',
   'tour.v27.tune.point2':

@@ -646,7 +646,7 @@ The DSP rack is a chain of studio stages. Under the FluidEQ Engine it processes 
 2. Press a stage in the rail to open it, and switch it on with its own switch; switched off, it is out of the chain and adds no delay, and switching crosses over without a jump. Its preset picker sets that stage alone, and Save beside it keeps just that stage. Its row says how much delay it adds, if any.
 3. The Normalizer stands apart from the chains: picking a chain never changes it.
 4. Compare with a stage off at a similar volume. Isolate, where a stage has it, plays only what that stage changes. Ctrl-click a dial to put it back.
-5. Save keeps the whole rack as a chain of your own; Export and Import carry it to another computer, and Reset puts the chain back as it was.
+5. Save keeps the rack and the Curve as a chain of your own, without the Normalizer, Master or Crossfade; Export and Import carry it to another computer, and Reset puts the chain back as it was.
 6. All channels runs the rack on every channel of a surround output; the switch beside it turns the whole rack on or off, and the preset’s Curve with it.
 7. Dynamics, De-esser, Denoise, the Knob EQ, the Room and Crossfade have chapters of their own. The Game filter is on the Gaming Lab; while a game’s own sound is on, this page rests so nothing here can overwrite it.
 8. The Curve, first of the filters, is the preset’s tone: drag its dots, Add band, Start from another curve, or set its Strength. A dot on the rail marks each stage changed since the chain was picked. The Normalizer, Crossfade and Master stay as you set them, even while a song or an album lends its own rack.
@@ -681,7 +681,7 @@ Smart EQ measures a song or an album of yours and makes a whole preset for it, t
 
 ## Tune with AI
 
-Tune with AI builds a sound profile from a reference you name, in a chat beside the DSP page or the Library. It is free, and runs on your own Claude Code, signed in on this computer, as the Studio’s chat does. Only numbers about your music reach the assistant, never the audio.
+Tune with AI builds a sound profile from a reference you name, in a chat beside the DSP page or the Library. It runs on your own paid Claude plan, through Claude Code signed in on this computer, as the Studio’s chat does; FluidEQ charges nothing for it. The assistant gets what you write, names (songs, artists, albums, genres, playlists, folders, presets, devices) and numbers about your music and your sound, never the audio.
 
 ![Tune with AI](help/tune-chat.png)
 
@@ -710,7 +710,7 @@ Tune with AI builds a sound profile from a reference you name, in a chat beside 
 
 ## Use your own AI
 
-Let an AI assistant you already use – Codex, Claude Code, VS Code’s Copilot and others – tune your sound with the same tools as Tune with AI. It works on this computer only, behind your key, and the assistant gets numbers about your music, never the audio.
+Let an AI assistant you already use – Codex, Claude Code, VS Code’s Copilot and others – tune your sound with the same tools as Tune with AI. It works on this computer only, behind your key, and the assistant gets names (songs, artists, albums, genres, playlists, folders, presets, devices) and numbers about your music and your sound, never the audio.
 
 ![Use your own AI](help/own-ai.png)
 
@@ -1069,7 +1069,7 @@ An account is optional: everything that was free runs on this computer without o
 2. Choose Scenes. Open a scene, watch it, and press Get to keep it for good with a credit, or take Plus for every scene.
 3. For Plus, press Get Plus at the head of the Gallery and choose monthly or yearly; it is paid on Stripe, in your browser. Manage Plus, in your account, changes or cancels it, and Renew Plus takes a cancelled one up again.
 4. For more credits, open your account from that card and choose a pack. It is paid once on Stripe, in your browser.
-5. Never had Plus? Try Plus free, on the same page, gives you a whole week of it with no card. It simply ends. Without Plus, Dress your FluidEQ at the top of the sound panel shows the themes, graphs, scenes and knobs large, and your free week starts with the one you pick.
+5. Never had Plus? Try Plus free, on the same page, gives you a whole week of it with no card, with up to 40 scenes and 40 looks. It simply ends. Without Plus, Dress your FluidEQ at the top of the sound panel shows the themes, graphs, scenes and knobs large, and your free week starts with the one you pick.
 6. Window themes, DSP skins, graph styles, knobs, sliders, top waves and meters are looks for FluidEQ itself, each kind on a shelf of its own; Featured opens on a parade of the newest. Wear one you have from its card, its page or Yours; Buy keeps one for good with credits, and one still on its way, under Coming soon, can be bought before its day and arrives on it. A look never changes the sound.
 7. A window theme dresses the whole window, its keys, switches, sliders, menus and dialogs included, and puts on the graph style, knobs, sliders, top wave and meter it brings. The ≡ menu’s Look column lists what you wear: press a part to choose another, or its × to take it off. The filters of the DSP page, the Mic page and the Gaming Lab become devices of the theme, worked as always, and the Compact player wears it too.
 8. The theme show changes your window by itself. Press Show on the cards of the themes you like, then Play in the title bar, in the ≡ menu’s Look column or in the compact player’s menu. Its panel sets how often it changes and in what order; press a theme in its list to go straight to it. A theme you put on yourself always wins, and Put mine back returns the window you had before. If that leaves the title bar full, Share a picture of FluidEQ is in the ≡ menu.

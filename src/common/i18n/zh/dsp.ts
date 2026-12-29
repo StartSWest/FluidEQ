@@ -336,8 +336,10 @@ const dsp = {
   'dsp.eqPreset.import': '导入',
   'dsp.eqPreset.export': '导出',
   'dsp.chainSave.title': '保存 DSP 链',
-  'dsp.chainSave.hint': '将所有滤镜及其启用状态保存为一个预设。',
-  'dsp.chainShare.hint': '将完整滤镜链保存为可分享的文件。',
+  'dsp.chainSave.hint':
+    '将各滤镜（开或关）和曲线保存为一个预设。标准化、母带和交叉淡化不会保存。',
+  'dsp.chainShare.hint':
+    '将滤镜和曲线保存为可分享的文件，不含标准化、母带和交叉淡化。',
   'dsp.chainImport.title': '导入 DSP 链',
   'dsp.chainImport.hint': '粘贴 FluidEQ DSP 链预设，或选择其 JSON 文件。',
   'dsp.chainImport.placeholder': '"format": "fluideq-dsp-chain", ...',

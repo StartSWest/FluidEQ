@@ -20,7 +20,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · AFINAR CON IA',
   'tour.v27.tune.title': 'Nombra un sonido y escucha un perfil hecho para él',
   'tour.v27.tune.lead':
-    'Nombra una canción, un álbum o un artista, o di cómo debe sonar. El asistente ajusta la curva y los filtros, gratis, con tu propio Claude Code o desde la IA que ya usas, como Codex o Copilot.',
+    'Nombra una canción, un álbum o un artista, o di cómo debe sonar. El asistente ajusta la curva y los filtros, con tu propio plan de pago de Claude o desde la IA que ya usas, como Codex o Copilot. FluidEQ no cobra nada.',
   'tour.v27.tune.point1':
     'En la página DSP, pulsa Afinar con IA. Su chat se abre junto a la página.',
   'tour.v27.tune.point2':

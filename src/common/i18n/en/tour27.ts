@@ -24,7 +24,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · TUNE WITH AI',
   'tour.v27.tune.title': 'Name a sound, and hear a profile made for it',
   'tour.v27.tune.lead':
-    'Name a song, an album, an artist, or say how it should sound. The assistant sets the curve and the filters for it, free, on your own Claude Code, or from the AI you already use, such as Codex or Copilot.',
+    'Name a song, an album, an artist, or say how it should sound. The assistant sets the curve and the filters for it, on your own paid Claude plan or from the AI you already use, such as Codex or Copilot. FluidEQ charges nothing.',
   'tour.v27.tune.point1':
     'On the DSP page, press Tune with AI. Its chat opens beside the page.',
   'tour.v27.tune.point2':

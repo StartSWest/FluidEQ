@@ -21,7 +21,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · REGOLA CON L’IA',
   'tour.v27.tune.title': 'Nomina un suono e ascolta un profilo fatto per lui',
   'tour.v27.tune.lead':
-    'Nomina un brano, un album o un artista, o di’ come deve suonare. L’assistente regola la curva e i filtri, gratis, con il tuo Claude Code o dall’IA che usi già, come Codex o Copilot.',
+    'Nomina un brano, un album o un artista, o di’ come deve suonare. L’assistente regola la curva e i filtri, con il tuo piano Claude a pagamento o dall’IA che usi già, come Codex o Copilot. FluidEQ non addebita nulla.',
   'tour.v27.tune.point1':
     'Nella pagina DSP, premi Regola con l’IA. La chat si apre accanto alla pagina.',
   'tour.v27.tune.point2':

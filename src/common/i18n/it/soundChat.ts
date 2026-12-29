@@ -20,7 +20,7 @@ const soundChat = {
   'soundChat.placeholder': 'Chiedi una modifica o nomina un altro riferimento',
   'soundChat.missingTitle': 'Regola il tuo suono chattando con la tua IA',
   'soundChat.fine':
-    'All’assistente arrivano solo numeri sulla tua musica: livelli per banda e loudness. Mai l’audio.',
+    'All’assistente arrivano ciò che scrivi, nomi (brani, artisti, album, generi, playlist, cartelle, preset, dispositivi) e numeri (livelli, loudness, le tue impostazioni del suono). Mai l’audio.',
   'soundChat.draft.playing': 'Bozza in riproduzione',
   'soundChat.draft.before': 'Stai ascoltando il tuo suono di prima',
   'soundChat.draft.note':
@@ -148,7 +148,7 @@ const soundChat = {
     'In pausa: suona un altro brano. Fai ripartire «{title}» e l’ascolto continua',
   'soundChat.own.title': 'Usa la tua IA',
   'soundChat.own.body':
-    'Apre gli strumenti audio di FluidEQ a un tuo assistente IA: legge il tuo suono, misura i tuoi brani, mette bozze e conserva preset, come questa chat. Solo su questo computer e con la tua chiave; numeri sulla tua musica, mai l’audio.',
+    'Apre gli strumenti audio di FluidEQ a un tuo assistente IA: legge il tuo suono, misura i tuoi brani, mette bozze e conserva preset, come questa chat. Solo su questo computer e con la tua chiave; nomi e numeri sulla tua musica e sul tuo suono, mai l’audio.',
   'soundChat.own.bodyOn':
     'FluidEQ si è aggiunto da solo agli assistenti IA di questo computer:',
   'soundChat.own.connected': '{name} è collegato',

@@ -349,9 +349,10 @@ const dsp = {
   'dsp.eqPreset.import': 'Importar',
   'dsp.eqPreset.export': 'Exportar',
   'dsp.chainSave.title': 'Salvar cadeia DSP',
-  'dsp.chainSave.hint': 'Salva todos os filtros e o seu estado num só preset.',
+  'dsp.chainSave.hint':
+    'Salva os filtros, ligados ou não, e a Curva num só preset. O Normalizador, o Master e a Transição cruzada não são salvos.',
   'dsp.chainShare.hint':
-    'Salva a cadeia completa num arquivo que pode ser compartilhado.',
+    'Salva os filtros e a Curva num arquivo que pode ser compartilhado, sem o Normalizador, o Master nem a Transição cruzada.',
   'dsp.chainImport.title': 'Importar uma cadeia DSP',
   'dsp.chainImport.hint':
     'Cole um preset de cadeia DSP FluidEQ ou escolha o arquivo JSON.',
