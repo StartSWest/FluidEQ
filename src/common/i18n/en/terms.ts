@@ -226,7 +226,7 @@ const terms = {
 
   'terms.never.title': 'What FluidEQ’s service never receives',
   'terms.never.p1':
-    'Your audio, and anything about what you play: track names, artists, files, folders and playlists, except the names you ask Tune with AI to tune (below).',
+    'Your audio, and anything about what you play: track names, artists, files, folders and playlists, except what Tune with AI receives when you use it (below).',
   'terms.never.p2':
     'Your EQ settings, presets and profiles, unless you share a preset or a Gaming profile as a link.',
   'terms.never.p3':
@@ -325,7 +325,7 @@ const terms = {
   'terms.elsewhere.p10':
     "Films in User guide and What's new: nothing is fetched until you press Play or Watch. Then the video and its timing or caption track stream from fluideq.com, FluidEQ’s own site. Requests carry no cookie and nothing about you or your account, and the site keeps no record of them. The walkthrough uses the older tutorial if its recording cannot load. If neither loads, Try again asks again; the written guide and the tour’s drawings remain available offline.",
   'terms.elsewhere.p11':
-    'Tune with AI: when you use it, the AI assistant you sign in to yourself — your own Claude Code, or another AI you connect with Use your own AI — receives what you write to it, numbers about your music, its levels per band and its loudness, the sound you have on — its output, its curve and its filters — with your presets, the names of the song playing and of those it looks up in your Library, and the names of what you ask it to tune: a song, an album, an artist, a preset. Never the audio. What it does with them is under its own terms.',
+    'Tune with AI: when you use it, the AI assistant you sign in to yourself — your own Claude Code, or another AI you connect with Use your own AI — receives what you write to it and any picture you add, numbers about your music, its levels per band and its loudness, the sound you have on — its output, its curve and its filters, with the names of the output device and of your headphones — with your presets and their names, the title, artist, album, genre and year of the song playing and of those it looks up or measures in your Library, and the names of what you ask it to tune: a song, an album, an artist, a genre, a playlist, a folder, a preset. For a song that is not in your Library, it can also receive where it plays from: the name of the file, of the program or of the computer it comes from, or the address of the page. Never the audio. What it does with them is under its own terms.',
   'terms.elsewhere.p12':
     'The Studio’s chat: what you write, the pictures you add and the project you have open go to your own Claude Code, which you sign in to yourself. If you set up Higgsfield there, what you ask it to make goes to Higgsfield, and FluidEQ downloads the result from it. What they do with it is under their own terms, and FluidEQ never sees those sign-ins.',
   'terms.elsewhere.p13':

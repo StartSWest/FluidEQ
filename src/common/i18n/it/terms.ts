@@ -187,7 +187,7 @@ const terms = {
 
   'terms.never.title': 'Cosa non riceve mai il servizio di FluidEQ',
   'terms.never.p1':
-    'Il tuo audio, e tutto ciò che riguarda cosa ascolti: titoli, artisti, file, cartelle e playlist, tranne i nomi di ciò che chiedi di regolare a Regola con l’IA (sotto).',
+    'Il tuo audio, e tutto ciò che riguarda cosa ascolti: titoli, artisti, file, cartelle e playlist, tranne ciò che riceve Regola con l’IA quando la usi (sotto).',
   'terms.never.p2':
     'Le tue impostazioni EQ, i preset e i profili, a meno che tu non condivida un preset o un profilo gaming con un link.',
   'terms.never.p3':
@@ -286,7 +286,7 @@ const terms = {
   'terms.elsewhere.p10':
     'Filmati in Guida utente e Novità: non viene scaricato nulla finché non premi Riproduci o Guarda. Poi video e traccia dei tempi o dei sottotitoli arrivano da fluideq.com, il sito di FluidEQ. Le richieste non contengono cookie né informazioni su di te o sul tuo account e il sito non ne conserva traccia. Se il tour non si carica, viene usato il tutorial precedente. Se non si carica nessuno dei due, Riprova riprova; la guida scritta e le illustrazioni restano disponibili offline.',
   'terms.elsewhere.p11':
-    'Regola con l’IA: quando la usi, l’assistente IA a cui accedi tu stesso — il tuo Claude Code, o un’altra IA che colleghi con Usa la tua IA — riceve ciò che gli scrivi, numeri sulla tua musica, i suoi livelli per banda e il suo volume percepito, il suono che hai attivo — la sua uscita, la sua curva e i suoi filtri — con i tuoi preset, i nomi del brano in riproduzione e di quelli che cerca nella tua Libreria, e i nomi di ciò che gli chiedi di regolare: un brano, un album, un artista, un preset. Mai l’audio. Ciò che ne fa è regolato dai suoi termini.',
+    'Regola con l’IA: quando la usi, l’assistente IA a cui accedi tu stesso — il tuo Claude Code, o un’altra IA che colleghi con Usa la tua IA — riceve ciò che gli scrivi e l’immagine che aggiungi, numeri sulla tua musica, i suoi livelli per banda e il suo volume percepito, il suono che hai attivo — la sua uscita, la sua curva e i suoi filtri, con i nomi del dispositivo di uscita e delle tue cuffie — con i tuoi preset e i loro nomi, il titolo, l’artista, l’album, il genere e l’anno del brano in riproduzione e di quelli che cerca o misura nella tua Libreria, e i nomi di ciò che gli chiedi di regolare: un brano, un album, un artista, un genere, una playlist, una cartella, un preset. Di un brano che non è nella tua Libreria può ricevere anche da dove viene riprodotto: il nome del file, del programma o del computer da cui arriva, oppure l’indirizzo della pagina. Mai l’audio. Ciò che ne fa è regolato dai suoi termini.',
   'terms.elsewhere.p12':
     'La chat dello Studio: ciò che scrivi, le immagini che aggiungi e il progetto aperto vanno al tuo Claude Code, a cui accedi tu stesso. Se lì configuri Higgsfield, ciò che gli chiedi di creare va a Higgsfield, e FluidEQ ne scarica il risultato. Ciò che ne fanno è regolato dai loro termini, e FluidEQ non vede mai quegli accessi.',
   'terms.elsewhere.p13':

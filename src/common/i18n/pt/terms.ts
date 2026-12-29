@@ -188,7 +188,7 @@ const terms = {
 
   'terms.never.title': 'O que o serviço do FluidEQ nunca recebe',
   'terms.never.p1':
-    'Seu áudio, e tudo sobre o que você ouve: nomes de faixas, artistas, arquivos, pastas e playlists, exceto os nomes do que você pede para o Ajustar com IA ajustar (abaixo).',
+    'Seu áudio, e tudo sobre o que você ouve: nomes de faixas, artistas, arquivos, pastas e playlists, exceto o que o Ajustar com IA recebe quando você o usa (abaixo).',
   'terms.never.p2':
     'Suas configurações de EQ, presets e perfis, a menos que você compartilhe um preset ou um perfil gamer por link.',
   'terms.never.p3':
@@ -287,7 +287,7 @@ const terms = {
   'terms.elsewhere.p10':
     'Filmes em Guia do usuário e Novidades: nada é baixado até você pressionar Reproduzir ou Assistir. Então o vídeo e sua faixa de tempos ou legendas vêm de fluideq.com, o site do FluidEQ. As solicitações não levam cookies nem dados sobre você ou sua conta, e o site não guarda registros delas. O tutorial anterior entra no lugar do passeio se ele não carregar. Se nenhum carregar, Tentar de novo tenta de novo; o guia escrito e as ilustrações continuam disponíveis offline.',
   'terms.elsewhere.p11':
-    'Ajustar com IA: quando você o usa, o assistente de IA em que você mesmo entra — o seu próprio Claude Code, ou outra IA que você conecta com Use a sua própria IA — recebe o que você escreve para ele, números sobre a sua música, os níveis por banda e a sonoridade, o som que está ativo — a saída, a curva e os filtros — com os seus presets, os nomes da música que está tocando e das que ele procura na sua Biblioteca, e os nomes do que você pede para ajustar: uma música, um álbum, um artista, um preset. Nunca o áudio. O que ele faz com isso fica sob os termos dele.',
+    'Ajustar com IA: quando você o usa, o assistente de IA em que você mesmo entra — o seu próprio Claude Code, ou outra IA que você conecta com Use a sua própria IA — recebe o que você escreve para ele e a imagem que você adicionar, números sobre a sua música, os níveis por banda e a sonoridade, o som que está ativo — a saída, a curva e os filtros, com os nomes do dispositivo de saída e dos seus fones — com os seus presets e os nomes deles, o título, o artista, o álbum, o gênero e o ano da música que está tocando e das que ele procura ou mede na sua Biblioteca, e os nomes do que você pede para ajustar: uma música, um álbum, um artista, um gênero, uma playlist, uma pasta, um preset. De uma música que não está na sua Biblioteca, ele também pode receber de onde ela toca: o nome do arquivo, do programa ou do computador de onde ela vem, ou o endereço da página. Nunca o áudio. O que ele faz com isso fica sob os termos dele.',
   'terms.elsewhere.p12':
     'O chat do Estúdio: o que você escreve, as imagens que adiciona e o projeto que está aberto vão para o seu próprio Claude Code, em que você mesmo entra. Se você configurar o Higgsfield ali, o que você pede para criar vai para o Higgsfield, e o FluidEQ baixa o resultado de lá. O que eles fazem com isso fica sob os termos deles, e o FluidEQ nunca vê esses acessos.',
   'terms.elsewhere.p13':

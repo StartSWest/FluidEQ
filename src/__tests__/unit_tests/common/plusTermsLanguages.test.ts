@@ -513,7 +513,7 @@ describe('terms revision 19: what Tune with AI sends', () => {
 
   it('makes the exception where it says what never leaves', () => {
     expect(enTerms['terms.never.p1']).toMatch(
-      /except the names you ask Tune with AI to tune/,
+      /except what Tune with AI receives when you use it/,
     );
     // The control: the line still says the audio and the names never leave.
     expect(enTerms['terms.never.p1']).toMatch(
@@ -748,6 +748,22 @@ describe('terms revision 23: the emails about Plus, and two limits', () => {
     expect(enTerms['terms.elsewhere.p11']).toMatch(
       /its output, its curve and its filters.*presets.*your Library/,
     );
+  });
+
+  // Read in the code 2026-12-29: `read_sound` names the output device and the
+  // headphones, `find_tracks` each song's genre and year, a `@songs` pin a
+  // folder or a playlist, a pin of a song from outside the Library its file,
+  // program, page or computer (`playingPinOf`), and the box takes a picture.
+  it('names all that Tune with AI sends', () => {
+    [
+      /any picture you add/,
+      /the names of the output device and of your headphones/,
+      /title, artist, album, genre and year/,
+      /a genre, a playlist, a folder, a preset/,
+      /not in your Library.*the file, of the program or of the computer it comes from, or the address of the page/,
+    ].forEach((said) => {
+      expect(enTerms['terms.elsewhere.p11']).toMatch(said);
+    });
   });
 
   it('makes the exception for a shared Gaming profile where it says the EQ is never received', () => {

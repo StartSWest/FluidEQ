@@ -187,7 +187,7 @@ const terms = {
 
   'terms.never.title': 'Qué nunca recibe el servicio de FluidEQ',
   'terms.never.p1':
-    'Tu audio, y cualquier cosa sobre lo que escuchas: nombres de canciones, artistas, archivos, carpetas y listas, salvo los nombres de lo que le pides afinar a Afinar con IA (abajo).',
+    'Tu audio, y cualquier cosa sobre lo que escuchas: nombres de canciones, artistas, archivos, carpetas y listas, salvo lo que recibe Afinar con IA cuando lo usas (abajo).',
   'terms.never.p2':
     'Tus ajustes de ecualizador, tus presets y tus perfiles, salvo que compartas un preset o un perfil gaming como enlace.',
   'terms.never.p3':
@@ -286,7 +286,7 @@ const terms = {
   'terms.elsewhere.p10':
     'Vídeos de Guía de usuario y Novedades: no se descarga nada hasta que pulses Reproducir o Ver. Entonces el vídeo y su pista de tiempos o subtítulos llegan de fluideq.com, la web de FluidEQ. Las peticiones no llevan cookies ni información tuya o de tu cuenta, y la web no las registra. Si no carga el recorrido, se usa el tutorial anterior. Si ninguno carga, Reintentar vuelve a intentarlo; la guía escrita y las ilustraciones siguen disponibles sin conexión.',
   'terms.elsewhere.p11':
-    'Afinar con IA: cuando lo usas, el asistente de IA en el que inicias sesión tú mismo —tu propio Claude Code, u otra IA que conectes con Usa tu propia IA— recibe lo que le escribes, números sobre tu música, sus niveles por banda y su sonoridad, el sonido que tienes puesto —su salida, su curva y sus filtros— con tus presets, los nombres de la canción que suena y de las que busca en tu Biblioteca, y los nombres de lo que le pides afinar: una canción, un álbum, un artista, un preset. Nunca el audio. Lo que haga con ellos queda bajo sus propios términos.',
+    'Afinar con IA: cuando lo usas, el asistente de IA en el que inicias sesión tú mismo —tu propio Claude Code, u otra IA que conectes con Usa tu propia IA— recibe lo que le escribes y la imagen que añadas, números sobre tu música, sus niveles por banda y su sonoridad, el sonido que tienes puesto —su salida, su curva y sus filtros, con los nombres del dispositivo de salida y de tus auriculares— con tus presets y sus nombres, el título, el artista, el álbum, el género y el año de la canción que suena y de las que busca o mide en tu Biblioteca, y los nombres de lo que le pides afinar: una canción, un álbum, un artista, un género, una lista, una carpeta, un preset. De una canción que no está en tu Biblioteca puede recibir también desde dónde suena: el nombre del archivo, del programa o del ordenador del que viene, o la dirección de la página. Nunca el audio. Lo que haga con ellos queda bajo sus propios términos.',
   'terms.elsewhere.p12':
     'El chat del Estudio: lo que escribes, las imágenes que añades y el proyecto que tienes abierto van a tu propio Claude Code, en el que inicias sesión tú mismo. Si configuras Higgsfield ahí, lo que le pides crear va a Higgsfield, y FluidEQ descarga de allí el resultado. Lo que hagan con ello queda bajo sus propios términos, y FluidEQ nunca ve esos inicios de sesión.',
   'terms.elsewhere.p13':
