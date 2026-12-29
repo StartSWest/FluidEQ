@@ -71,6 +71,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   of Windows.
 - The FluidEQ Engine can be turned on for microphones that never had effects in
   Windows, as some USB ones. It used to end in "Access denied".
+- Dynamics shows again while music plays, in the window with no theme and in
+  Blued Steel; the notes under Normalizer, Denoise, Master and Crossfade no
+  longer blink.
 - A past chat in a read-only folder, as OneDrive makes them, is deleted like
   any other.
 - Security improvements.
@@ -110,7 +113,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   they add beyond that play all the same. The free week brings up to 40 scenes
   and 40 looks in all. If a renewal cannot be paid, Plus goes on for 7 days.
   And if a pack is refunded, or its dispute is lost, what you got with its
-  credits goes back, and so does its maker’s part.
+  credits goes back, and so does its maker’s part. It also says what stays
+  after an account is deleted: a record of its payments, without email or name,
+  and a fingerprint of the email so that the free week is once per person.
 
 ---
 
