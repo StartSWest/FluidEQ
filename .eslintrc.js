@@ -61,22 +61,15 @@ module.exports = {
   parserOptions: {
     ecmaVersion: 2020,
     sourceType: 'module',
-    // Both, because the end-to-end suite is deliberately outside the app's
-    // tsconfig — it drives a real browser and pulls in webdriver types the app
-    // has no business seeing. Listing only the app's config means eslint
-    // cannot parse those files at all and refuses the commit.
-    project: ['./tsconfig.json', './tsconfig.e2e.json'],
-    tsconfigRootDir: __dirname,
-    createDefaultProgram: true,
+    // No `project`: none of the rules that are on reads types, and naming the
+    // tsconfigs makes the parser build and keep the whole typed program for
+    // nothing. The tree outgrew Node's 4 GB heap that way, and the weekly cold
+    // build of 2026-12-28 died in its lint. tsc is what checks the types.
   },
   env: {
     'jest/globals': true,
   },
   overrides: [
-    {
-      files: ['*.js'],
-      parserOptions: { project: null },
-    },
     {
       files: ['*.ts', '*.tsx'],
       rules: {
