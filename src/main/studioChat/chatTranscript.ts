@@ -27,6 +27,19 @@ import {
   readChatHistoryMark,
   type IChatHistoryMark,
 } from '../studioShare/sharedChats';
+import {
+  CHAT_KEYS,
+  CONTEXT_KEYS,
+  HISTORY_KEYS,
+  keeping,
+  LIMIT_KEYS,
+  MADE_KEYS,
+  ME_KEYS,
+  PICKS_KEYS,
+  REPLY_KEYS,
+  STEP_KEYS,
+  TOKENS_KEYS,
+} from './chatOtherKeys';
 import { readChatContext } from './chatUsage';
 import { settledMade } from './higgsfieldJobs';
 import { PICTURE_HASH } from './picturesOnce';
@@ -38,6 +51,7 @@ import { PICTURE_HASH } from './picturesOnce';
  *
  * Read as untrusted: a file that does not parse, or entries that are not
  * what the chat draws, start the chat afresh rather than break the Studio.
+ * Keys FluidEQ does not know are kept as they are (`chatOtherKeys.ts`).
  */
 
 export interface IChatTranscript {
@@ -149,7 +163,7 @@ const stopOfSaved = (raw: Record<string, unknown>) => {
   const limit = readStudioChatLimitHit(raw.limit);
   return {
     failure: raw.failure,
-    ...(limit ? { limit } : {}),
+    ...(limit ? { limit: keeping(raw.limit, limit, LIMIT_KEYS) } : {}),
     ...(typeof raw.said === 'string' && raw.said
       ? { said: raw.said.slice(0, STUDIO_CHAT_SAID_MAX) }
       : {}),
@@ -162,7 +176,13 @@ const tokensOf = (raw: unknown) =>
   typeof raw.after === 'number' &&
   Number.isFinite(raw.before) &&
   Number.isFinite(raw.after)
-    ? { tokens: { before: raw.before, after: raw.after } }
+    ? {
+        tokens: keeping(
+          raw,
+          { before: raw.before, after: raw.after },
+          TOKENS_KEYS,
+        ),
+      }
     : {};
 
 const MADE_STATES = new Set(['working', 'fetching', 'done', 'failed']);
@@ -193,7 +213,7 @@ const madeOf = (raw: unknown) => {
       ? { said: raw.said.slice(0, MAX_MADE_SAID) }
       : {}),
   };
-  return { made: settledMade(made) };
+  return { made: keeping(raw, settledMade(made), MADE_KEYS) };
 };
 
 /**
@@ -219,7 +239,7 @@ const readStep = (raw: unknown): IStudioChatStep | undefined => {
   ) {
     return undefined;
   }
-  return {
+  const step: IStudioChatStep = {
     id: raw.id,
     kind,
     state: raw.state as IStudioChatStep['state'],
@@ -236,6 +256,7 @@ const readStep = (raw: unknown): IStudioChatStep | undefined => {
       ? { pictureHash: raw.pictureHash }
       : {}),
   };
+  return keeping(raw, step, STEP_KEYS);
 };
 
 export const readEntry = (raw: unknown): TStudioChatEntry | undefined => {
@@ -247,12 +268,13 @@ export const readEntry = (raw: unknown): TStudioChatEntry | undefined => {
     return undefined;
   }
   if (raw.kind === 'me') {
-    return {
+    const mine: Extract<TStudioChatEntry, { kind: 'me' }> = {
       kind: 'me',
       id: raw.id,
       text: raw.text,
       ...pictureOf(raw.picture),
     };
+    return keeping(raw, mine, ME_KEYS);
   }
   if (raw.kind !== 'claude' || !REPLY_STATES.has(String(raw.state))) {
     return undefined;
@@ -266,7 +288,7 @@ export const readEntry = (raw: unknown): TStudioChatEntry | undefined => {
     raw.state === 'working'
       ? 'stopped'
       : (raw.state as 'done' | 'stopped' | 'failed');
-  return {
+  const reply: Extract<TStudioChatEntry, { kind: 'claude' }> = {
     kind: 'claude',
     id: raw.id,
     text: raw.text,
@@ -280,6 +302,7 @@ export const readEntry = (raw: unknown): TStudioChatEntry | undefined => {
       ? { version: raw.version }
       : {}),
   };
+  return keeping(raw, reply, REPLY_KEYS);
 };
 
 /**
@@ -308,16 +331,21 @@ export const createTranscripts = (
       const context = readChatContext(raw.context);
       const picks = readStudioChatPicks(raw.picks);
       const history = readChatHistoryMark(raw.history);
-      return {
-        ...(history ? { history } : {}),
-        ...(context ? { context } : {}),
-        ...(picks ? { picks } : {}),
+      const chat: IChatTranscript = {
+        ...(history
+          ? { history: keeping(raw.history, history, HISTORY_KEYS) }
+          : {}),
+        ...(context
+          ? { context: keeping(raw.context, context, CONTEXT_KEYS) }
+          : {}),
+        ...(picks ? { picks: keeping(raw.picks, picks, PICKS_KEYS) } : {}),
         ...(typeof raw.sessionId === 'string' &&
         /^[A-Za-z0-9-]{8,64}$/.test(raw.sessionId)
           ? { sessionId: raw.sessionId }
           : {}),
         entries: raw.entries.flatMap((entry) => readEntry(entry) ?? []),
       };
+      return keeping(raw, chat, CHAT_KEYS);
     } catch {
       return { entries: [] };
     }
