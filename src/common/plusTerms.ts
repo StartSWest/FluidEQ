@@ -370,7 +370,7 @@ export const PLUS_TERMS_EDITION = 13;
 export const PLUS_TERMS_FIRST_PUBLIC_REVISION = 7;
 
 /** The day this version took effect, as a calendar date. */
-export const PLUS_TERMS_EFFECTIVE = '2026-12-29';
+export const PLUS_TERMS_EFFECTIVE = '2026-12-30';
 
 /**
  * Days Plus keeps working without the server confirming the subscription: a
