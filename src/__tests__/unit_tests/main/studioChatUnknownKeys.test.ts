@@ -6,8 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
  * A chat's file is FluidWallpapers' to write too (`studioShare/sharedChats.ts`),
- * with keys FluidEQ does not know, and every write of FluidEQ's keeps them.
- * Read into only the keys it knows, a chat lost the rest at the next save.
+ * with keys and steps FluidEQ does not know, and every write of FluidEQ's keeps
+ * them. Read into only what it knows, a chat lost the rest at the next save.
  * The keys here are made up, one at each depth a saved object is read at. Run
  * on real folders, through the modules main runs.
  */
@@ -16,18 +16,20 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import type { TStudioChatEntry } from '../../../common/studioChat';
-import createChatShown from '../../../main/studioChat/chatShown';
-import { createTranscripts } from '../../../main/studioChat/chatTranscript';
-import { createPastChats } from '../../../main/studioChat/pastChats';
-import createTranscriptCache from '../../../main/studioChat/transcriptCache';
 import { bringChatInto } from '../../../main/studioShare/sharedChats';
+import {
+  launchChatModules,
+  saidByMember as said,
+  type TChatHandlers,
+} from '../../utils/studioChatModules';
 
-type THandler = (event: unknown, arg?: unknown) => unknown;
-const mockHandlers = new Map<string, THandler>();
+const mockHandlers: TChatHandlers = new Map();
 jest.mock('electron', () => ({
   ipcMain: {
-    handle: (channel: string, listener: THandler) =>
-      mockHandlers.set(channel, listener),
+    handle: (
+      channel: string,
+      listener: (event: unknown, arg?: unknown) => unknown,
+    ) => mockHandlers.set(channel, listener),
     removeHandler: (channel: string) => mockHandlers.delete(channel),
   },
 }));
@@ -72,6 +74,26 @@ const theirChat = () => ({
   ],
 });
 
+const step = (id: string, kind: string, state = 'done') => ({
+  id,
+  kind,
+  state,
+});
+
+/** A chat whose one reply has `steps`, as another app left it. */
+const chatWithSteps = (steps: unknown[]) => ({
+  entries: [
+    said('me-1', 'make it rain'),
+    {
+      kind: 'claude',
+      id: 'reply-1',
+      text: 'Raining.',
+      state: 'done',
+      steps,
+    },
+  ],
+});
+
 let outer: string;
 let root: string;
 
@@ -85,59 +107,17 @@ const write = (file: string, contents: unknown) => {
 const onDisk = (file: string = chatFile()) =>
   JSON.parse(fs.readFileSync(file, 'utf8')) as {
     sessionId?: string;
-    entries: Record<string, unknown>[];
+    entries: (Record<string, unknown> & { steps?: { id: string }[] })[];
   };
-
-const said = (id: string, text: string) => ({ kind: 'me' as const, id, text });
 
 /** The chat's modules on `root`, as main makes them at launch. */
-const launch = () => {
-  mockHandlers.clear();
-  const transcripts = createTranscripts(root);
-  const { transcriptOf, save, saveWith, unload } =
-    createTranscriptCache(transcripts);
-  let reply: TReply | undefined;
-  const target = { key: PROJECT, folder: path.join(outer, 'scene') };
-  const { chatOf, setPicks } = createChatShown({
-    transcriptOf,
-    save,
-    saveWith,
-    replyOf: () => reply,
-    isBusy: () => false,
-    standingAsk: () => undefined,
-    queuedOf: () => [],
-  });
-  createPastChats({
+const launch = () =>
+  launchChatModules({
     root,
-    transcripts,
-    agentProject: () => ({ ok: true, id: PROJECT, folder: target.folder }),
-    fromWindow: () => true,
-    isBusy: () => false,
-    letGo: unload,
-    activeChat: () => chatOf(target),
+    folder: path.join(outer, 'scene'),
+    projectId: PROJECT,
+    handlers: mockHandlers,
   });
-  const ask = (channel: string, arg?: unknown) => {
-    const handler = mockHandlers.get(channel);
-    if (!handler) {
-      throw new Error(`${channel} is not handled`);
-    }
-    return handler({}, arg);
-  };
-  return {
-    /** Something said in the open chat, and saved as a turn's end saves it. */
-    say: (id: string, text: string) => {
-      transcriptOf(PROJECT).entries.push(said(id, text));
-      save(PROJECT);
-    },
-    pick: (model: string, effort: string) =>
-      setPicks(target, { projectId: PROJECT, model, effort }),
-    writing: (next: TReply) => {
-      reply = next;
-    },
-    newChat: () => ask('studio-chat-new'),
-    openPast: (id: string) => ask('studio-chat-open-past', id),
-  };
-};
 
 beforeEach(() => {
   outer = fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-chat-keys-'));
@@ -256,5 +236,68 @@ describe("the keys of a chat's file FluidEQ does not know", () => {
       ...kept,
       entries: [said('me-0', 'from before'), ...theirChat().entries],
     });
+  });
+});
+
+describe('the steps of a reply FluidEQ cannot read', () => {
+  it('are written back where they were, and never shown', () => {
+    // A kind it has no name for, and a state it has none for.
+    const steps = [
+      { ...step('theirs-1', 'their-kind'), otherName: 'a' },
+      step('ours-1', 'read'),
+      step('theirs-2', 'their-kind'),
+      step('theirs-3', 'read', 'their-state'),
+      step('ours-2', 'write'),
+      step('theirs-4', 'their-kind'),
+    ];
+    write(chatFile(), chatWithSteps(steps));
+    const main = launch();
+
+    main.say('me-2', 'and now snow');
+    main.say('me-3', 'and wind');
+    // Read again from what was written, and written again: no step twice.
+    launch().say('me-4', 'and hail');
+
+    expect(onDisk().entries[1]?.steps).toEqual(steps);
+    // What the window draws is what FluidEQ can read, and only that.
+    expect(main.shown().entries[1]).toMatchObject({
+      steps: [{ id: 'ours-1' }, { id: 'ours-2' }],
+    });
+  });
+
+  it('are all kept when FluidEQ changes the steps it can read', () => {
+    write(
+      chatFile(),
+      chatWithSteps([
+        step('theirs-1', 'their-kind'),
+        step('ours-1', 'read'),
+        step('theirs-2', 'their-kind'),
+        step('ours-2', 'write'),
+        step('theirs-3', 'their-kind'),
+      ]),
+    );
+    const { cache } = launch();
+    const { entries } = cache.transcriptOf(PROJECT);
+    const reply = entries[1] as TReply;
+
+    // As a picture that finishes later changes a reply: copied, and its
+    // steps changed. One gone that others stood after, one added.
+    entries[1] = {
+      ...reply,
+      steps: [
+        ...reply.steps.filter(({ id }) => id === 'ours-2'),
+        { id: 'added', kind: 'picture', state: 'done' },
+      ],
+    };
+    cache.save(PROJECT);
+
+    expect(onDisk().entries[1]?.steps?.map(({ id }) => id)).toEqual([
+      'theirs-1',
+      'ours-2',
+      'theirs-3',
+      'added',
+      // What it stood after is gone: at the end.
+      'theirs-2',
+    ]);
   });
 });

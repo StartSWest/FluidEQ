@@ -174,7 +174,9 @@ export const createStudioChat = ({
       ? sharedChatDir(shared, folder)
       : path.join(root, chatFolderNameOf(projectId));
   };
-  const transcripts = createTranscripts(chatDirOf);
+  const transcripts = createTranscripts(chatDirOf, logger);
+  const chatWindow = createChatWindow(getMainWindow);
+  const { pageOf, fromWindow, handle } = chatWindow;
   /** The chats whose lock FluidEQ holds now. */
   const holding = new Set<string>();
   /** The other app answering in a project's chat now, if one is. */
@@ -185,7 +187,7 @@ export const createStudioChat = ({
       return undefined;
     }
   };
-  const { transcriptOf, save, saveWith, unload, changedOnDisk } =
+  const { transcriptOf, save, saveWith, unload, changedOnDisk, readable } =
     createTranscriptCache(
       transcripts,
       logger,
@@ -200,9 +202,9 @@ export const createStudioChat = ({
           }
         }
       },
+      // The window was shown it as empty: it loads it again.
+      (projectId) => pageOf()?.send('studio-chat-shared', { projectId }),
     );
-  const chatWindow = createChatWindow(getMainWindow);
-  const { pageOf, fromWindow, handle } = chatWindow;
   // What Claude Code offers, asked at the first picker and again whenever
   // Claude Code changes; every picker in the window hears a change.
   const claudeModels = createClaudeModels({
@@ -339,9 +341,22 @@ export const createStudioChat = ({
     }
   };
 
+  /** The chat let go of, for FluidWallpapers to write. */
+  const letGoOfChat = (projectId: string) => {
+    if (!holding.delete(projectId)) {
+      return;
+    }
+    try {
+      releaseChatLock(chatDirOf(projectId), APP);
+    } catch (error) {
+      logger?.warn(`The Studio's chat was not let go of: ${String(error)}`);
+    }
+  };
+
   /**
    * The chat taken for FluidEQ before a reply begins: false while another
-   * app answers in it, and nothing may be written to it.
+   * app answers in it, or its file cannot be read, and nothing may be written
+   * to it.
    */
   const claimChat = (projectId: string, folder: string): boolean => {
     const dir = chatDirOf(projectId);
@@ -356,26 +371,19 @@ export const createStudioChat = ({
       return false;
     }
     catchUp(projectId);
+    // After the catch-up, which reads again what the other app wrote.
+    if (!readable(projectId)) {
+      letGoOfChat(projectId);
+      return false;
+    }
     return true;
   };
 
-  /** The chat let go of, for FluidWallpapers to write. */
-  const letGoOfChat = (projectId: string) => {
-    if (!holding.delete(projectId)) {
-      return;
-    }
-    try {
-      releaseChatLock(chatDirOf(projectId), APP);
-    } catch (error) {
-      logger?.warn(`The Studio's chat was not let go of: ${String(error)}`);
-    }
-  };
-
   /**
-   * The projects with a message the member sent while the other app was
-   * answering in their chat, waiting to go the moment it ends.
+   * The projects with a message the member sent while their chat could not be
+   * taken, waiting to go the moment it can.
    */
-  const heldForOther = new Set<string>();
+  const heldForLater = new Set<string>();
 
   const usage = createChatUsage({
     contextOf: (projectId) => transcriptOf(projectId).context,
@@ -640,11 +648,12 @@ export const createStudioChat = ({
     if (!latest) {
       return;
     }
-    // FluidWallpapers is answering in this chat: the messages wait, shown in
-    // the queue, and go once its reply ends (`watchChat`).
+    // FluidWallpapers is answering in this chat, or its file cannot be read:
+    // the messages wait, shown in the queue, and go once it can be taken
+    // (`sendHeld`).
     if (!claimChat(projectId, folder)) {
       messages.forEach((message) => turns.queueMessage(projectId, message));
-      heldForOther.add(projectId);
+      heldForLater.add(projectId);
       return;
     }
     turns.show(projectId, messages);
@@ -937,24 +946,25 @@ export const createStudioChat = ({
   let noticed = false;
 
   /**
-   * What the member wrote while FluidWallpapers answered in a chat, sent once
-   * it has. Asked as that app lets the chat go, and as the chat is opened: it
+   * What the member wrote while a chat could not be taken, sent once it can.
+   * Asked as FluidWallpapers lets the chat go, and as the chat is opened: it
    * may have let it go while another was on screen, with nobody watching.
    */
   const sendHeld = (projectId: string, folder: string) => {
     if (
-      !heldForOther.has(projectId) ||
+      !heldForLater.has(projectId) ||
       isBusy(projectId) ||
-      elsewhere(projectId)
+      elsewhere(projectId) ||
+      !readable(projectId)
     ) {
       return;
     }
-    heldForOther.delete(projectId);
+    heldForLater.delete(projectId);
     const waiting = queue.takeWaiting(projectId);
     if (waiting.length > 0) {
       dispatch(projectId, folder, waiting).catch((error: unknown) => {
         logger?.warn(
-          `A message that waited for FluidWallpapers was not sent: ${String(error)}`,
+          `A message that waited for its chat was not sent: ${String(error)}`,
         );
       });
     }
@@ -1031,7 +1041,7 @@ export const createStudioChat = ({
     pictures.asks.forget(projectId);
     pictures.close(projectId).catch(() => undefined);
     queue.clear(projectId);
-    heldForOther.delete(projectId);
+    heldForLater.delete(projectId);
     letGoOfChat(projectId);
   };
 
@@ -1042,9 +1052,11 @@ export const createStudioChat = ({
     agentProject: frontProject,
     fromWindow,
     // A chat FluidWallpapers is answering in is not put aside for another,
-    // nor replaced.
+    // nor replaced; nor one whose file cannot be read, with what waits for it.
     isBusy: (projectId) =>
-      isBusy(projectId) || elsewhere(projectId) !== undefined,
+      isBusy(projectId) ||
+      elsewhere(projectId) !== undefined ||
+      !readable(projectId),
     letGo,
     activeChat,
     ...(logger ? { logger } : {}),

@@ -154,6 +154,8 @@ export const createPastChats = ({
   const putAside = (projectId: string) => {
     const transcript = transcripts.read(projectId);
     if (transcript.entries.length === 0) {
+      // A file that holds no chat stays: another may be moved over it next.
+      transcripts.keepDamaged(projectId);
       return;
     }
     const id = randomUUID();
@@ -177,6 +179,19 @@ export const createPastChats = ({
   };
 
   /**
+   * The open chat's conversation; undefined too while its file cannot be
+   * read, and the list of earlier chats is shown all the same.
+   */
+  const openSession = (projectId: string) => {
+    try {
+      return transcripts.read(projectId).sessionId;
+    } catch (error) {
+      logger?.warn(`The Studio's chat cannot be read now: ${String(error)}`);
+      return undefined;
+    }
+  };
+
+  /**
    * Every conversation FluidEQ has for the project, by Claude Code's id -
    * and the old animators' (`oldAnimatorChats.ts`): they ran in its folder
    * too, so Claude Code keeps them beside the scene's, and they were never
@@ -185,7 +200,7 @@ export const createPastChats = ({
   const knownSessions = (projectId: string) =>
     new Set(
       [
-        transcripts.read(projectId).sessionId,
+        openSession(projectId),
         ...kept(projectId).map((chat) => chat.sessionId),
         ...readRetiredSessions(root),
       ].filter((id): id is string => id !== undefined),

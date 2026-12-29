@@ -17,10 +17,10 @@ import type { IChatTranscript } from './chatTranscript';
 
 /**
  * FluidWallpapers writes a chat's file too (`studioShare/sharedChats.ts`),
- * with keys FluidEQ does not know. Every object read back from it keeps them,
- * so the next write here has them still: read into the known keys alone, a
- * chat saved by FluidEQ lost the rest, and what the member had chosen there
- * went back to its default.
+ * with keys and steps FluidEQ does not know. Every object read back from it
+ * keeps the keys, and every reply its steps, so the next write here has them
+ * still: read into what it knows alone, a chat saved by FluidEQ lost the rest,
+ * and what the member had chosen there went back to its default.
  */
 
 /**
@@ -131,3 +131,73 @@ export const keeping = <T extends object>(
         ...read,
       }
     : read;
+
+/**
+ * A step FluidEQ cannot read, as it was saved, and the id of the step read
+ * before it, which it is written back after.
+ */
+interface IUnreadStep {
+  after: string | undefined;
+  saved: unknown;
+}
+
+/**
+ * The reply's unread steps ride under a symbol: a copy of the reply takes them
+ * along, and neither the file's JSON nor the window's clone does, so FluidEQ
+ * draws what it can read and writes back all there was.
+ */
+const UNREAD_STEPS: unique symbol = Symbol('unread steps');
+
+interface IHoldingUnread {
+  [UNREAD_STEPS]?: IUnreadStep[];
+}
+
+/** A reply's saved steps: those `readStep` reads, and the rest held apart. */
+export const readSteps = (
+  saved: unknown,
+  readStep: (step: unknown) => IStudioChatStep | undefined,
+) => {
+  const steps: IStudioChatStep[] = [];
+  const unread: IUnreadStep[] = [];
+  (Array.isArray(saved) ? saved : []).forEach((one) => {
+    const step = readStep(one);
+    if (step) {
+      steps.push(step);
+    } else {
+      unread.push({ after: steps[steps.length - 1]?.id, saved: one });
+    }
+  });
+  return { steps, unread };
+};
+
+export const withUnreadSteps = (
+  reply: TEntry<'claude'>,
+  unread: IUnreadStep[],
+): TEntry<'claude'> & IHoldingUnread =>
+  unread.length > 0 ? { ...reply, [UNREAD_STEPS]: unread } : reply;
+
+/**
+ * An entry as it is written: its unread steps back among the others, each
+ * after the step it followed, or at the end where that one is gone.
+ */
+export const writtenEntry = (
+  entry: TStudioChatEntry & IHoldingUnread,
+): unknown => {
+  const unread = entry[UNREAD_STEPS];
+  if (entry.kind !== 'claude' || !unread) {
+    return entry;
+  }
+  const following = (id: string | undefined) =>
+    unread.filter(({ after }) => after === id).map(({ saved }) => saved);
+  const ids = new Set(entry.steps.map(({ id }) => id));
+  return {
+    ...entry,
+    steps: [
+      ...following(undefined),
+      ...entry.steps.flatMap((step) => [step, ...following(step.id)]),
+      ...unread
+        .filter(({ after }) => after !== undefined && !ids.has(after))
+        .map(({ saved }) => saved),
+    ],
+  };
+};
