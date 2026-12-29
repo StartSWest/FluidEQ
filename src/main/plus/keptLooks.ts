@@ -38,11 +38,22 @@ export interface IKeptLook {
   text?: string;
 }
 
+/** When the server last gave a listing, and to whom: what makes it old (`lookStore.ts`). */
+export interface ILookListingAsked {
+  at: number;
+  /** Whether the account had Plus, which lists looks nobody else is shown. */
+  asMember: boolean;
+  /** The FluidEQ that read it, and left out what it did not know. */
+  by: string;
+}
+
 /** What is kept on the computer: one account's listing, and which files are here. */
 export interface ILookStoreRecord {
   userId: string;
   listing: ILookListing[];
   files: Record<string, IKeptLook>;
+  /** Absent for a listing to be asked for again, whatever its age. */
+  asked?: ILookListingAsked;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -53,6 +64,11 @@ export const isLookStoreRecord = (value: unknown): value is ILookStoreRecord =>
   typeof value.userId === 'string' &&
   Array.isArray(value.listing) &&
   isRecord(value.files) &&
+  (value.asked === undefined ||
+    (isRecord(value.asked) &&
+      typeof value.asked.at === 'number' &&
+      typeof value.asked.asMember === 'boolean' &&
+      typeof value.asked.by === 'string')) &&
   Object.values(value.files).every(
     (file) =>
       isRecord(file) &&
@@ -74,8 +90,11 @@ const MAX_READ = 2;
 const atVersion = (pack: ILookPack, version: number): ILookPack =>
   pack.version === version ? pack : { ...pack, version };
 
-/** A record but for the likes, which move with every heart anybody presses. */
-const saysOf = (record: ILookStoreRecord): string =>
+/**
+ * A record but for when it was asked and the likes, which move with every
+ * heart anybody presses.
+ */
+const saysOf = ({ asked: _asked, ...record }: ILookStoreRecord): string =>
   JSON.stringify({ ...record, listing: record.listing.map(withoutLikes) });
 
 export interface IKeptLooks {
@@ -85,7 +104,7 @@ export interface IKeptLooks {
   pack(packId: string): Promise<ILookPack | undefined>;
   /** What the window is told when it asks, with the packs not among `have`. */
   storeFor(have: readonly string[]): Promise<ILookStore | undefined>;
-  /** The record from here on, written and told where it says anything new. */
+  /** The record from here on, written, and told where it says anything new. */
   adopt(next: ILookStoreRecord, came?: ILookPack): void;
   /** Puts one file among them, if the look is still theirs; whether it is. */
   keep(
@@ -180,16 +199,14 @@ export const createKeptLooks = ({
   };
 
   /**
-   * Likes alone are no news: written and told, they would be both at every
-   * return to an open Store. Whoever asked has them in the answer.
+   * Likes alone are no news: told, the window would dress again for a heart.
+   * Whoever asked has them in the answer. They are written all the same, since
+   * this copy is what the Store shows until the server is asked again.
    */
   const adopt = (next: ILookStoreRecord, came?: ILookPack) => {
     const before = record;
     record = next;
     loaded = true;
-    if (before && saysOf(before) === saysOf(next)) {
-      return;
-    }
     if (store.available()) {
       store.write(next);
     }
@@ -198,6 +215,9 @@ export const createKeptLooks = ({
       Object.keys(before.files).some((id) => next.files[id] === undefined)
     ) {
       deleteOthers(next);
+    }
+    if (before && saysOf(before) === saysOf(next)) {
+      return;
     }
     listeners.forEach((listener) => listener(came));
   };

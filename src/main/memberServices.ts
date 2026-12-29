@@ -276,6 +276,8 @@ const registerMemberServices = ({
     ),
     verify: verifyScenePackEnvelope,
     media: (auth, item, maxBytes) => fetchSceneMedia(auth, item, maxBytes),
+    appVersion: appVersion(),
+    isMaker: () => sceneOwnership.known()?.everything === true,
     // Store pictures kept between sessions (`plus/lookPreviewDiskCache.ts`).
     previewDisk: createLookPreviewDiskCache(
       pictureShelfDir(userDataDir, 'looks'),
@@ -339,6 +341,7 @@ const registerMemberServices = ({
     refreshGalleryScenes: () => plusGalleryIpc.refreshIfDue(),
     // With the catalog held, a scene is updated when played, never swept.
     sweepsUpdates: () => galleryCatalog.catalog.scenes() === undefined,
+    gallery: galleryCatalog.catalog,
     onPlayed: (id) => galleryCatalog.played(premiumLookId(id)),
   });
 

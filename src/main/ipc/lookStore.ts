@@ -100,15 +100,15 @@ export const registerLookStoreIpc = ({
     worn.forgetWindow();
     send();
     if (isAccountConfigured(config)) {
-      looks.refreshNow().catch(() => undefined);
+      looks.current().catch(() => undefined);
     }
   });
 
   ipcMain.handle(
     'look-store-get',
-    (_event, have: unknown): Promise<TLookStoreOutcome> =>
+    (_event, have: unknown, isInStore: unknown): Promise<TLookStoreOutcome> =>
       isAccountConfigured(config)
-        ? looks.refreshNow(textsOf(have, MAX_HAVE))
+        ? looks.current(textsOf(have, MAX_HAVE), isInStore === true)
         : Promise.resolve(unavailable),
   );
 

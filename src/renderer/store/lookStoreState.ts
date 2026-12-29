@@ -178,8 +178,11 @@ const adopt = (store: ILookStore) => {
 /** Counts the accounts main has spoken for: another signed in, another number. */
 let account = 0;
 
-/** Asks main again: on opening the Store's shelves, and after a buy. */
-export const refreshLookStore = async (): Promise<void> => {
+/**
+ * Asks main, which answers from the copy it keeps while that is not too old:
+ * for the Store on the screen (`isInStore`), sooner than for anything else.
+ */
+export const refreshLookStore = async (isInStore = false): Promise<void> => {
   const askedFor = account;
   const api = bridge();
   if (!api?.getLookStore) {
@@ -193,7 +196,7 @@ export const refreshLookStore = async (): Promise<void> => {
     });
     return;
   }
-  const outcome = await api.getLookStore([...held.keys()]);
+  const outcome = await api.getLookStore([...held.keys()], isInStore);
   if (askedFor !== account) {
     // Asked for the account before this one, and refused when it left: shown,
     // it was the new account's shelves failing to load.
@@ -206,27 +209,30 @@ export const refreshLookStore = async (): Promise<void> => {
   }
 };
 
-let asking: Promise<void> | undefined;
+let asking: { isInStore: boolean; answer: Promise<void> } | undefined;
 
-/** One question at a time: the first listener and the shelves opening share it. */
-const askOnce = (): Promise<void> => {
-  if (asking) {
-    return asking;
+/**
+ * One question at a time, but for the shelves opening over one that would take
+ * an older listing: main makes one question of both to the server.
+ */
+const askOnce = (isInStore = false): Promise<void> => {
+  if (asking && (asking.isInStore || !isInStore)) {
+    return asking.answer;
   }
   const askedFor = account;
-  const ask = refreshLookStore()
+  const answer = refreshLookStore(isInStore)
     .catch(() => {
       if (askedFor === account) {
         set({ ...state, known: true, failure: 'server' });
       }
     })
     .finally(() => {
-      if (asking === ask) {
+      if (asking?.answer === answer) {
         asking = undefined;
       }
     });
-  asking = ask;
-  return ask;
+  asking = { isInStore, answer };
+  return answer;
 };
 
 /**
@@ -278,7 +284,7 @@ const start = () => {
  */
 export const openLookStore = (): void => {
   standLooks(state.listing);
-  askOnce();
+  askOnce(true);
 };
 
 /**
@@ -286,14 +292,15 @@ export const openLookStore = (): void => {
  * the front (Ivan, 2026-12-15: "I choose cathedral to enter now and still
  * saying enters in plus on jan 13"). It asked only on opening, so a look set
  * in Fluid Admin, or bought on another computer, kept its old terms in a
- * Store left open behind it until it was closed and opened again. Returns
- * what stops it.
+ * Store left open behind it until it was closed and opened again. Main asks
+ * the server only when its copy is too old for the Store (`LOOKS_IN_STORE_MS`).
+ * Returns what stops it.
  */
 export const askWhenWindowReturns = (): (() => void) => {
-  const onFocus = () => askOnce();
+  const onFocus = () => askOnce(true);
   const onVisible = () => {
     if (document.visibilityState === 'visible') {
-      askOnce();
+      askOnce(true);
     }
   };
   window.addEventListener('focus', onFocus);

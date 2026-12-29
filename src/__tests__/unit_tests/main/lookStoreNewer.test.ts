@@ -139,6 +139,7 @@ const makeStore = ({
   defaultLook = undefined as Pick<IDefaultLook, 'has' | 'keep'> | undefined,
 } = {}) =>
   createLookStore({
+    appVersion: '3.2.0',
     config: {
       supabaseUrl: 'https://looks.test',
       supabaseAnonKey: 'anon',

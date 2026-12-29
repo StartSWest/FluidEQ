@@ -8,23 +8,19 @@ import type { IAccountConfig } from '../../common/accountConfig';
 import type { IDiskCache } from './boundedDiskCache';
 import type { IAccountSession } from '../account/session';
 import type { IEntitlement } from '../account/entitlement';
-import { readLookPack, type ILookPack } from '../../common/lookPack';
+import type { ILookPack } from '../../common/lookPack';
 import {
   lookBuyFailureOf,
   lookIsTheirs,
   parseLookListing,
   type ILookListing,
   type ILookStore,
+  type TLookBuyFailure,
   type TLookBuyOutcome,
-  type TLookFetchFailure,
   type TLookFetchOutcome,
   type TLookStoreFailure,
   type TLookStoreOutcome,
 } from '../../common/lookStore';
-import {
-  isScenePackEnvelope,
-  type IScenePackEnvelope,
-} from '../../common/scenePacks';
 import { withLikes, type ILookLikes } from '../../common/lookLikes';
 import type { IEncryptedJsonStore } from '../encryptedJsonStore';
 import type { IDefaultLook } from './defaultLook';
@@ -33,8 +29,15 @@ import type { ILookFiles } from './lookFiles';
 import type { IGalleryAuth } from './galleryAccess';
 import { rpc } from './galleryApi';
 import { fetchMyLookLikes, sendLookLike } from './lookLikes';
+import {
+  isListingOld,
+  LOOKS_ANYWHERE_MS,
+  LOOKS_FOR_MAKER_MS,
+  LOOKS_IN_STORE_MS,
+} from './lookListingAge';
+import { downloadLookPack, type ILookDownloadDeps } from './lookPackDownload';
 import createLookPreviews from './lookPreviews';
-import type { TSceneMediaItem, TSceneMediaOutcome } from './sceneMediaApi';
+import { renewKeptLooks } from './lookRenewal';
 
 /**
  * THE STORE'S LOOKS, FOR ONE ACCOUNT (premium 0156). The listing is the
@@ -46,8 +49,13 @@ import type { TSceneMediaItem, TSceneMediaOutcome } from './sceneMediaApi';
  * sources").
  */
 
-/** A pack's file is a few hundred kilobytes at most. */
-const MAX_FILE_BYTES = 1_100_000;
+/** Refused because what this computer shows is no longer what is sold. */
+const OUT_OF_DATE: readonly TLookBuyFailure[] = [
+  'price-changed',
+  'already-owned',
+  'unknown-pack',
+];
+
 export interface ILookStoreService {
   /**
    * What is known now, for the account signed in, without any pack; undefined
@@ -58,7 +66,16 @@ export interface ILookStoreService {
   pack(packId: string): Promise<ILookPack | undefined>;
   /** What a download is asked with, for the account signed in now. */
   auth(): Promise<IGalleryAuth | undefined>;
-  /** Asks the server, and answers with the packs that are not among `have` (`lookKey`). */
+  /**
+   * The listing with the packs that are not among `have` (`lookKey`): from
+   * the copy here, or from the server once that is too old. `isInStore`: the
+   * Store is on the screen, where an old one shows.
+   */
+  current(
+    have?: readonly string[],
+    isInStore?: boolean,
+  ): Promise<TLookStoreOutcome>;
+  /** The same, asked of the server whatever the age of the copy here. */
   refreshNow(have?: readonly string[]): Promise<TLookStoreOutcome>;
   /**
    * Brings one look's file to this computer now: the look a page was opened
@@ -77,19 +94,13 @@ export interface ILookStoreService {
   subscribe(listener: (came?: ILookPack) => void): () => void;
 }
 
-export interface ILookStoreDeps {
+export interface ILookStoreDeps extends ILookDownloadDeps {
   config: IAccountConfig;
   session: Pick<IAccountSession, 'state' | 'accessToken'>;
   /** Whether the account has Plus, which opens the looks that have joined it. */
   entitlement: Pick<IEntitlement, 'status' | 'subscribe'>;
   store: IEncryptedJsonStore<ILookStoreRecord>;
   files: ILookFiles;
-  verify: (envelope: IScenePackEnvelope) => string | undefined;
-  media: (
-    auth: IGalleryAuth,
-    item: TSceneMediaItem,
-    maxBytes: number,
-  ) => Promise<TSceneMediaOutcome>;
   /** After a buy, the credits' balance has moved: the scene store asks again. */
   onSpent?: () => void;
   /**
@@ -102,6 +113,11 @@ export interface ILookStoreDeps {
   previewDisk?: IDiskCache;
   /** The default theme's file, which becomes this computer's base (`defaultLook.ts`). */
   defaultLook?: Pick<IDefaultLook, 'has' | 'keep'>;
+  /** This FluidEQ: a listing another one read is asked for again. */
+  appVersion: string;
+  /** Whether the account is FluidEQ's own maker (`LOOKS_FOR_MAKER_MS`). */
+  isMaker?: () => boolean;
+  now?: () => number;
   fetchImpl?: typeof fetch;
   /** Where a file that could not be brought here is told, with its reason. */
   logger?: { warn(message: string): void };
@@ -130,6 +146,9 @@ export const createLookStore = ({
   onSpent,
   previewDisk,
   defaultLook,
+  appVersion,
+  isMaker = () => false,
+  now = Date.now,
   fetchImpl = fetch,
   logger,
 }: ILookStoreDeps): ILookStoreService => {
@@ -148,8 +167,20 @@ export const createLookStore = ({
     defaultLook,
     logger,
   });
-  /** Plus as it was when the server was last asked: a change asks again. */
+  /** Plus as it was when the listing was last answered: a change asks again. */
   let askedAsMember = false;
+
+  /** The account whose files here were last held to its listing. */
+  let renewedFor: string | undefined;
+
+  const isOld = (userId: string, maxAgeMs: number): boolean => {
+    const kept = looks.record();
+    return isListingOld(
+      kept?.userId === userId ? kept.asked : undefined,
+      { asMember: plusMember(), by: appVersion, now: now() },
+      maxAgeMs,
+    );
+  };
 
   const authFor = async (userId: string): Promise<IGalleryAuth | undefined> => {
     try {
@@ -162,59 +193,33 @@ export const createLookStore = ({
     }
   };
 
-  /** One owned pack's signed payload: from R2, or the database where R2 has not got it. */
-  const download = async (
-    auth: IGalleryAuth,
-    packId: string,
-  ): Promise<
-    { text: string; pack?: ILookPack } | { reason: TLookFetchFailure }
-  > => {
-    const failed = { reason: 'failed' as const };
-    let envelope: unknown;
-    try {
-      const outcome = await media(auth, { lookPack: packId }, MAX_FILE_BYTES);
-      if (outcome.kind === 'paused' || outcome.kind === 'refused') {
-        return { reason: outcome.kind };
-      }
-      if (outcome.kind === 'bytes') {
-        envelope = JSON.parse(Buffer.from(outcome.bytes).toString('utf8'));
-      } else {
-        const response = await rpc(auth, 'look_pack_file', { p_pack: packId });
-        if (!response.ok) {
-          return response.status === 429 ? { reason: 'paused' } : failed;
-        }
-        envelope = await response.json();
-      }
-    } catch {
-      return failed;
+  /** One owned pack's file, and in the log why it did not come. */
+  const download = async (auth: IGalleryAuth, packId: string) => {
+    const got = await downloadLookPack(auth, packId, { verify, media });
+    if ('reason' in got) {
+      logger?.warn(
+        `Look pack ${packId} did not come to this computer: ${got.reason}`,
+      );
     }
-    if (!isScenePackEnvelope(envelope)) {
-      return failed;
-    }
-    const text = verify(envelope);
-    // Signed by FluidEQ, and the pack it says it is: anything else is never kept.
-    if (text === undefined) {
-      return failed;
-    }
-    // A pack too new for this app is kept all the same, so a newer FluidEQ
-    // draws it without fetching it again; it must still say it is this one.
-    const read = readLookPack(text);
-    if (read.ok) {
-      return read.pack.id === packId ? { text, pack: read.pack } : failed;
-    }
-    return read.reason === 'too-new' && 'id' in read && read.id === packId
-      ? { text }
-      : failed;
+    return got;
   };
 
-  const told = (packId: string, reason: TLookFetchFailure) => {
-    logger?.warn(
-      `Look pack ${packId} did not come to this computer: ${reason}`,
-    );
+  const renewKept = (userId: string, theirs: readonly ILookListing[]) => {
+    renewedFor = userId;
+    renewKeptLooks(
+      { looks, files, defaultLook, authFor, download },
+      userId,
+      theirs,
+    ).catch((error: unknown) => {
+      logger?.warn(`The looks kept here were not renewed: ${String(error)}`);
+    });
   };
 
   /** The likes given and taken back since the listing was last asked for. */
   const answered = new Map<string, ILookLikes>();
+
+  const theirsAmong = (listing: readonly ILookListing[]) =>
+    listing.filter((look) => lookIsTheirs(look, plusMember(), Date.now()));
 
   /** Asks the server for the listing: what went wrong, or nothing. */
   const ask = async (
@@ -224,6 +229,9 @@ export const createLookStore = ({
     if (!auth) {
       return 'signed-out';
     }
+    // As the server is asked, not as it stands when it answers: Plus ending
+    // meanwhile makes this listing the wrong one.
+    const asMember = plusMember();
     let response: Response;
     let mine: ReadonlySet<string> | undefined;
     answered.clear();
@@ -265,7 +273,7 @@ export const createLookStore = ({
         ? { ...look, liked: true as const }
         : look;
     });
-    askedAsMember = plusMember();
+    askedAsMember = asMember;
     if (accountId() !== userId) {
       return 'signed-out';
     }
@@ -276,9 +284,7 @@ export const createLookStore = ({
     // page said "Coming to this computer" for good (Ivan, 2026-12-16). A file
     // is now brought when it is wanted (`fetchPack`); only the ones here
     // that are not the version the server lists are renewed, after the answer.
-    const theirs = listing.filter((look) =>
-      lookIsTheirs(look, askedAsMember, Date.now()),
-    );
+    const theirs = theirsAmong(listing);
     const before = looks.record();
     const kept = before?.userId === userId ? before.files : {};
     looks.adopt({
@@ -287,67 +293,10 @@ export const createLookStore = ({
       files: Object.fromEntries(
         theirs.flatMap(({ id }) => (kept[id] ? [[id, kept[id]] as const] : [])),
       ),
+      asked: { at: now(), asMember, by: appVersion },
     });
-    renewKept(userId, auth, theirs).catch(() => undefined);
+    renewKept(userId, theirs);
     return undefined;
-  };
-
-  /**
-   * The files here that are not the version the server lists, one after
-   * another, so a look's update reaches a computer that already wears it.
-   * Another version, not only a higher one: an administrator is listed a look
-   * in review ahead of everybody, and when that review is given up the
-   * listing goes back to the version everybody has (premium 0173). A member's
-   * listed version never goes down, so for them nothing changes. Stops at the
-   * server's pause: the rest keep the copy they have.
-   *
-   * The default theme is brought though nobody pressed anything, first of
-   * all: it is the computer's base (`defaultLook.ts`).
-   */
-  const renewKept = async (
-    userId: string,
-    auth: IGalleryAuth,
-    theirs: readonly ILookListing[],
-  ) => {
-    const kept = looks.record()?.files ?? {};
-    const standing = theirs.find(({ isDefault }) => isDefault);
-    const isBaseOld =
-      standing !== undefined &&
-      defaultLook !== undefined &&
-      !(await defaultLook.has(standing.id, standing.version));
-    const here = standing && kept[standing.id];
-    if (isBaseOld && here?.version === standing.version) {
-      const text = await files.read(standing.id, standing.version);
-      if (text !== undefined) {
-        defaultLook.keep({
-          id: standing.id,
-          version: standing.version,
-          text,
-        });
-      }
-    }
-    const stale = [
-      ...(isBaseOld && here?.version !== standing.version ? [standing] : []),
-      ...theirs.filter(
-        (look) =>
-          !(isBaseOld && look === standing) &&
-          kept[look.id] !== undefined &&
-          kept[look.id].version !== look.version,
-      ),
-    ];
-    // One at a time, each after the one before, inside the server's daily
-    // fence; its pause stops the rest, which keep the copy they have.
-    await stale.reduce<Promise<boolean>>(async (going, look) => {
-      if (!(await going)) {
-        return false;
-      }
-      const got = await download(auth, look.id);
-      if ('reason' in got) {
-        told(look.id, got.reason);
-        return got.reason !== 'paused';
-      }
-      return looks.keep(userId, look.id, look.version, got);
-    }, Promise.resolve(true));
   };
 
   const fetching = new Map<string, Promise<TLookFetchOutcome>>();
@@ -364,7 +313,7 @@ export const createLookStore = ({
       }
       let current = looks.record();
       if (current?.userId !== userId) {
-        await refreshNow();
+        await learn(userId, LOOKS_ANYWHERE_MS);
         current = looks.record();
       }
       const look = current?.listing.find(({ id }) => id === packId);
@@ -372,7 +321,7 @@ export const createLookStore = ({
         return { ok: false, reason: 'not-theirs' };
       }
       const have = current.files[packId];
-      // The version listed, and no other (`renewKept` says why).
+      // The version listed, and no other (`renewKeptLooks` says why).
       if (have && have.version === look.version) {
         return { ok: true };
       }
@@ -382,7 +331,6 @@ export const createLookStore = ({
       }
       const got = await download(auth, packId);
       if ('reason' in got) {
-        told(packId, got.reason);
         return { ok: false, reason: got.reason };
       }
       return (await looks.keep(userId, packId, look.version, got))
@@ -395,13 +343,8 @@ export const createLookStore = ({
     return request;
   };
 
-  const refreshNow = async (
-    have: readonly string[] = [],
-  ): Promise<TLookStoreOutcome> => {
-    const userId = accountId();
-    if (!userId) {
-      return { ok: false, reason: 'signed-out' };
-    }
+  /** The question on its way for this account, or a new one. */
+  const asking = (userId: string) => {
     // Shared only while the same account asks: one signing in took up the
     // question of the one before, and was told it was signed out.
     if (inFlight?.userId !== userId) {
@@ -412,15 +355,69 @@ export const createLookStore = ({
       });
       inFlight = { userId, answer };
     }
-    const reason = await inFlight.answer;
+    return inFlight.answer;
+  };
+
+  /** Has a listing no older than `maxAgeMs`: what went wrong, or nothing. */
+  const learn = async (
+    userId: string,
+    maxAgeMs: number,
+  ): Promise<TLookStoreFailure | undefined> => {
+    if (inFlight?.userId === userId) {
+      const reason = await inFlight.answer;
+      // One asked before Plus began or ended is followed by another.
+      if (reason || !isOld(userId, maxAgeMs)) {
+        return reason;
+      }
+    }
+    if (isOld(userId, maxAgeMs)) {
+      return asking(userId);
+    }
+    askedAsMember = plusMember();
+    if (renewedFor !== userId) {
+      // A file the last run could not renew (the server's pause, a closed
+      // window) is tried again once a run, as it was when each launch asked.
+      renewKept(userId, theirsAmong(looks.record()?.listing ?? []));
+    }
+    return undefined;
+  };
+
+  const answerWith = async (
+    userId: string | undefined,
+    have: readonly string[],
+    learnt: (userId: string) => Promise<TLookStoreFailure | undefined>,
+  ): Promise<TLookStoreOutcome> => {
+    if (!userId) {
+      return { ok: false, reason: 'signed-out' };
+    }
+    const reason = await learnt(userId);
     if (reason) {
       return { ok: false, reason };
     }
-    const now = await looks.storeFor(have);
-    return now && accountId() === userId
-      ? { ok: true, store: now }
+    const said = await looks.storeFor(have);
+    return said && accountId() === userId
+      ? { ok: true, store: said }
       : { ok: false, reason: 'signed-out' };
   };
+
+  const currentStore: ILookStoreService['current'] = (
+    have = [],
+    isInStore = false,
+  ) =>
+    answerWith(accountId(), have, (userId) => {
+      const inStore = isMaker() ? LOOKS_FOR_MAKER_MS : LOOKS_IN_STORE_MS;
+      return learn(userId, isInStore ? inStore : LOOKS_ANYWHERE_MS);
+    });
+
+  const refreshNow: ILookStoreService['refreshNow'] = (have = []) =>
+    answerWith(accountId(), have, async (userId) => {
+      // One already under way asked before whatever this is asked for (a look
+      // bought since): its answer cannot hold it, so another follows it.
+      if (inFlight?.userId === userId) {
+        await inFlight.answer;
+      }
+      return asking(userId);
+    });
 
   const buy = async (
     packId: string,
@@ -444,13 +441,26 @@ export const createLookStore = ({
       if (response.status === 404) {
         return { ok: false, reason: 'unavailable' };
       }
-      return {
-        ok: false,
-        reason: lookBuyFailureOf(await refusalWord(response)),
-      };
+      const reason = lookBuyFailureOf(await refusalWord(response));
+      if (OUT_OF_DATE.includes(reason)) {
+        await refreshNow();
+      }
+      return { ok: false, reason };
     }
     const answer: unknown = await response.json();
     onSpent?.();
+    // Theirs from here on, whether or not the listing can be asked for now;
+    // until it is, the copy here is one to ask for again.
+    const kept = looks.record();
+    if (kept?.userId === userId) {
+      looks.adopt({
+        userId,
+        files: kept.files,
+        listing: kept.listing.map((look) =>
+          look.id === packId ? { ...look, owned: true } : look,
+        ),
+      });
+    }
     await refreshNow();
     // Its file at once, so Wear is there when the page says it is theirs.
     await fetchPack(packId);
@@ -509,9 +519,8 @@ export const createLookStore = ({
       });
     }
     looks.announce();
-    if (accountId() !== undefined) {
-      refreshNow().catch(() => undefined);
-    }
+    // Asked for what it changed: the copy here says whether Plus was on.
+    currentStore().catch(() => undefined);
   });
 
   return {
@@ -521,6 +530,7 @@ export const createLookStore = ({
       const userId = accountId();
       return userId ? authFor(userId) : undefined;
     },
+    current: currentStore,
     refreshNow,
     fetchPack,
     buy,

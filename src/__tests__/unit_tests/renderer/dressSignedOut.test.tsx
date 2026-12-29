@@ -171,7 +171,7 @@ it('asks the Store, the gallery and the network for nothing, whatever is pressed
 
 it('control: a call of the Store is written down when there is one', async () => {
   const main = window.electron?.ipcRenderer;
-  await main?.getLookStore?.([]);
+  await main?.getLookStore?.([], false);
   expect(asked).toContain('getLookStore');
 });
 

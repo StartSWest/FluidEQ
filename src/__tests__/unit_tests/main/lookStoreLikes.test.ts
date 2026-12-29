@@ -4,8 +4,7 @@
 /**
  * Likes in main's Store (`plus/lookStore.ts`, premium 0216): the counts come
  * with the listing, which are this account's beside it, and a like that only
- * moves a count neither rewrites the file kept here nor dresses the window
- * again.
+ * moves a count is kept here but never dresses the window again.
  */
 
 import lookFilesInMemory from '../../utils/lookFilesInMemory';
@@ -49,6 +48,7 @@ const world = (answers: Record<string, () => TAnswer | Promise<TAnswer>>) => {
     apiUrl: 'https://looks.test/functions/v1',
   };
   const store = createLookStore({
+    appVersion: '3.2.0',
     config,
     session: {
       state: () =>
@@ -161,7 +161,7 @@ it('gives a like and takes it back, with the server’s own count', async () => 
   expect(made.store.known()?.listing[0]).not.toHaveProperty('liked');
 });
 
-it('writes no file and tells no window for likes alone, and does for a price', async () => {
+it('keeps likes alone and tells no window, and does for a price', async () => {
   let likes = 5;
   let price = 1;
   const made = world({
@@ -175,12 +175,15 @@ it('writes no file and tells no window for likes alone, and does for a price', a
   likes = 90;
   expect((await listingOf(made))['knob-a'][0]).toBe(90);
   await made.store.like('knob-a', true);
-  expect(made.write).toHaveBeenCalledTimes(1);
+  expect(made.write).toHaveBeenCalledTimes(3);
+  expect(made.write.mock.lastCall?.[0].listing[0]).toMatchObject({
+    likes: 6,
+    liked: true,
+  });
   expect(made.told).toHaveBeenCalledTimes(1);
   // The control: what is sold differently is news.
   price = 2;
   await made.store.refreshNow();
-  expect(made.write).toHaveBeenCalledTimes(2);
   expect(made.told).toHaveBeenCalledTimes(2);
 });
 
