@@ -77,6 +77,27 @@ SPDX-License-Identifier: GPL-3.0-or-later
   scrollbar-gutter: stable;
 }
 
+// THE GRID NEVER MEASURES THE PAGE. The page is a size container
+// (`_dspEqSizes.scss`), and a grid lays its items out once before its rows have
+// a height: for that instant the page stood 0px tall, the rules for a very
+// short window applied, and what they hide or change had its entrance taken
+// away and begun again. A page that draws what is playing is laid out on every
+// frame, so on every frame its entrance began again: Dynamics stayed at the
+// first, unseen frame of its own, and the lines under the Normalizer, Denoise,
+// the Master and Crossfade blinked (Ivan, 2026-12-29: "dynamic filter ui not
+// showing ... is flickering"). Out of the flow, over the same cell, it is laid
+// out once, at the height it has. The cell is said whole: an end left `auto`
+// is the grid's own edge here, and the page would run under the sound chat.
+.workspace-tab-panel--dsp .dsp-studio {
+  position: relative;
+
+  > .dsp-studio__main {
+    position: absolute;
+    inset: 0;
+    grid-area: 2 / 2 / 3 / 3;
+  }
+}
+
 // *** The rail's rows: the Library's shelves ********************************
 
 .dsp-studio .dsp-rail {

@@ -42,10 +42,39 @@ $room: ':is(#{$mic}, #{$game})';
   scrollbar-gutter: auto;
 }
 
+// The room has its height before anything asks for it, as the rack's page has
+// (`_dspStudio.scss` says what a page measured at 0px first does: its entrance
+// begins again on every frame drawn). Two things measured it: the grid, which
+// the column leaves, and each column of boxes down to the room, which measures
+// a part that starts from `auto`. All of them start from 0; one left at `auto`
+// brings it back. Only in the window itself (`.middle-content`): the figures
+// of these pages in Help and the tour have no height but their content's.
+$column: '#{$plain} .middle-content > .workspace-tab-panel--mic .mic-page > .mic-page__main, #{$plain} .middle-content > .workspace-tab-panel--games .gaming-lab > .gaming-lab__main';
+$down: '#{$plain} .middle-content > .workspace-tab-panel--mic .mic-page__body, #{$plain} .middle-content > .workspace-tab-panel--games :is(.gaming-lab__body, .gaming-lab__body > .gaming-panel, .gaming-panel > .gaming-panel__body)';
+
+#{$plain}
+  :is(
+    .middle-content > .workspace-tab-panel--mic .mic-page,
+    .middle-content > .workspace-tab-panel--games .gaming-lab
+  ) {
+  position: relative;
+}
+
+#{$column} {
+  position: absolute;
+  inset: 0;
+  grid-area: 1 / 2 / 2 / 3;
+}
+
+#{$down} {
+  min-height: 0;
+  flex: 1 1 0;
+}
+
 #{$room} {
   display: flex;
   min-height: 0;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   flex-direction: column;
   container: stage-pane / size;
   overflow: hidden auto;
