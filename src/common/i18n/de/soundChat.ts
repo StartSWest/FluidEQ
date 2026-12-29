@@ -21,7 +21,7 @@ const soundChat = {
     'Bitten Sie um eine Änderung oder nennen Sie eine andere Referenz',
   'soundChat.missingTitle': 'Stimmen Sie Ihren Klang im Chat mit Ihrer KI ab',
   'soundChat.fine':
-    'Der Assistent bekommt, was Sie schreiben, Namen (Songs, Künstler, Alben, Genres, Playlists, Ordner, Presets, Geräte) und Zahlen (Pegel, Lautheit, Ihre Klangeinstellungen). Niemals das Audio.',
+    'Der Assistent bekommt, was Sie schreiben, und ein Bild, das Sie hinzufügen, Namen (Songs, Künstler, Alben, Genres, Playlists, Ordner, Presets, Geräte), von wo ein Song läuft, der nicht in Ihrer Bibliothek ist, und Zahlen (Pegel, Lautheit, Ihre Klangeinstellungen). Niemals das Audio.',
   'soundChat.draft.playing': 'Entwurf läuft',
   'soundChat.draft.before': 'Sie hören Ihren Klang von vorher',
   'soundChat.draft.note':
@@ -150,7 +150,7 @@ const soundChat = {
     'Pausiert: Es läuft ein anderer Song. Spielen Sie „{title}“ erneut ab, dann geht das Zuhören weiter',
   'soundChat.own.title': 'Eigene KI verwenden',
   'soundChat.own.body':
-    'Öffnet die Klangwerkzeuge von FluidEQ für einen eigenen KI-Assistenten: Er liest Ihren Klang, misst Ihre Songs, legt Entwürfe auf und behält Presets, wie dieser Chat. Nur auf diesem Computer und hinter Ihrem Schlüssel; Namen und Zahlen zu Ihrer Musik und Ihrem Klang, nie das Audio.',
+    'Öffnet die Klangwerkzeuge von FluidEQ für einen eigenen KI-Assistenten: Er liest Ihren Klang, misst Ihre Songs, legt Entwürfe auf und behält Presets, wie dieser Chat. Nur auf diesem Computer und hinter Ihrem Schlüssel; Namen und Zahlen zu Ihrer Musik und Ihrem Klang und auch, von wo ein Song läuft, aber nie das Audio.',
   'soundChat.own.bodyOn':
     'FluidEQ hat sich selbst bei den KI-Assistenten auf diesem Computer eingetragen:',
   'soundChat.own.connected': '{name} ist verbunden',

@@ -19,7 +19,7 @@ const soundChat = {
   'soundChat.placeholder': 'Peça uma mudança ou diga outra referência',
   'soundChat.missingTitle': 'Ajuste o seu som conversando com a sua IA',
   'soundChat.fine':
-    'O assistente recebe o que você escreve, nomes (músicas, artistas, álbuns, gêneros, playlists, pastas, presets, dispositivos) e números (níveis, volume, seus ajustes de som). Nunca o áudio.',
+    'O assistente recebe o que você escreve e a imagem que você adicionar, nomes (músicas, artistas, álbuns, gêneros, playlists, pastas, presets, dispositivos), de onde toca uma música que não está na sua Biblioteca, e números (níveis, volume, seus ajustes de som). Nunca o áudio.',
   'soundChat.draft.playing': 'Rascunho tocando',
   'soundChat.draft.before': 'Você está ouvindo o seu som de antes',
   'soundChat.draft.note':
@@ -147,7 +147,7 @@ const soundChat = {
     'Em pausa: outra música está tocando. Toque “{title}” de novo e a escuta continua',
   'soundChat.own.title': 'Use a sua própria IA',
   'soundChat.own.body':
-    'Abre as ferramentas de som do FluidEQ para um assistente de IA seu: ele lê o seu som, mede as suas músicas, coloca rascunhos e guarda presets, como este chat. Só neste computador e com a sua chave; nomes e números sobre a sua música e o seu som, nunca o áudio.',
+    'Abre as ferramentas de som do FluidEQ para um assistente de IA seu: ele lê o seu som, mede as suas músicas, coloca rascunhos e guarda presets, como este chat. Só neste computador e com a sua chave; nomes e números sobre a sua música e o seu som, e pode receber de onde uma música toca, mas nunca o áudio.',
   'soundChat.own.bodyOn':
     'O FluidEQ se adicionou sozinho aos assistentes de IA deste computador:',
   'soundChat.own.connected': '{name} está conectado',
