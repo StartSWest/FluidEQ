@@ -28,6 +28,7 @@ export const createGalleryCatalogServices = ({
   getMainWindow,
   accountId,
   knownStore,
+  isTold,
   logger,
 }: {
   userDataDir: string;
@@ -35,10 +36,13 @@ export const createGalleryCatalogServices = ({
   accountId: () => string | undefined;
   /** What `my_store` last answered (`sceneOwnership.known`). */
   knownStore: () => ISceneStore | undefined;
+  /** `createSceneCatalog`'s: the server says when the listing changes. */
+  isTold?: () => boolean;
   logger?: { info(message: string): void; warn(message: string): void };
 }): IGalleryCatalogServices => {
   const catalog = createSceneCatalog({
     dir: path.join(userDataDir, 'gallery'),
+    isTold,
     ...(logger ? { logger } : {}),
   });
   const off = catalog.subscribe(() =>

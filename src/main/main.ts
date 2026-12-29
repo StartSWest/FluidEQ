@@ -1239,6 +1239,7 @@ const comeBack = createComeBackWatch({
   accountSteps: accountComeBackSteps({
     entitlement: members.accountIpc.entitlement,
     sceneStore: members.sceneOwnership,
+    serverListings: members.serverListings,
     scenePacks: members.scenePacksIpc,
     memberSharing: members.memberSharingIpc,
     plusGallery: members.plusGalleryIpc,
@@ -1250,6 +1251,7 @@ const comeBack = createComeBackWatch({
   }),
   getActiveAutoUpdater: updates.getActiveAutoUpdater,
   applyUpdateIfUnattended: updates.applyUpdateIfUnattended,
+  onWindowHidden: members.serverListings.windowHidden,
   logger: log,
 });
 

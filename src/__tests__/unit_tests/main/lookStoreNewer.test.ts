@@ -176,7 +176,7 @@ const makeStore = ({
       }
       return String(url).endsWith('/rpc/look_packs')
         ? new Response(JSON.stringify(listingOf(looks)), { status: 200 })
-        : new Response('{}', { status: 404 });
+        : new Response('{"code":"PGRST202"}', { status: 404 });
     }) as typeof fetch,
   });
 

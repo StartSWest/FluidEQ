@@ -12,7 +12,6 @@ import type { ILookPack } from '../../common/lookPack';
 import {
   lookBuyFailureOf,
   lookIsTheirs,
-  parseLookListing,
   type ILookListing,
   type ILookStore,
   type TLookBuyFailure,
@@ -28,13 +27,10 @@ import { createKeptLooks, type ILookStoreRecord } from './keptLooks';
 import type { ILookFiles } from './lookFiles';
 import type { IGalleryAuth } from './galleryAccess';
 import { rpc } from './galleryApi';
+import { isKeptRows, withLikeCounts, type IKeptRows } from './listingSince';
 import { fetchMyLookLikes, sendLookLike } from './lookLikes';
-import {
-  isListingOld,
-  LOOKS_ANYWHERE_MS,
-  LOOKS_FOR_MAKER_MS,
-  LOOKS_IN_STORE_MS,
-} from './lookListingAge';
+import { isListingOld, looksMaxAge, WHOLE_LIST_AGES } from './lookListingAge';
+import { askAllLooks, askNewLooks } from './lookListingAsk';
 import { downloadLookPack, type ILookDownloadDeps } from './lookPackDownload';
 import createLookPreviews from './lookPreviews';
 import { renewKeptLooks } from './lookRenewal';
@@ -77,6 +73,12 @@ export interface ILookStoreService {
   ): Promise<TLookStoreOutcome>;
   /** The same, asked of the server whatever the age of the copy here. */
   refreshNow(have?: readonly string[]): Promise<TLookStoreOutcome>;
+  /** Somebody is back at the machine: asks, if the copy here is too old. */
+  refreshIfDue(): Promise<void>;
+  /** The server's mark of the listing here (`serverListings.ts`), if it has one. */
+  held(): number | undefined;
+  /** The server says the listing is at `mark`: whether it is had now. */
+  ask(mark: number): Promise<boolean>;
   /**
    * Brings one look's file to this computer now: the look a page was opened
    * on, or Wear pressed on. Shared while it is on its way.
@@ -117,6 +119,8 @@ export interface ILookStoreDeps extends ILookDownloadDeps {
   appVersion: string;
   /** Whether the account is FluidEQ's own maker (`LOOKS_FOR_MAKER_MS`). */
   isMaker?: () => boolean;
+  /** Whether the listing here is the one the server last spoke of (`serverListings.ts`). */
+  isTold?: () => boolean;
   now?: () => number;
   fetchImpl?: typeof fetch;
   /** Where a file that could not be brought here is told, with its reason. */
@@ -148,6 +152,7 @@ export const createLookStore = ({
   defaultLook,
   appVersion,
   isMaker = () => false,
+  isTold = () => false,
   now = Date.now,
   fetchImpl = fetch,
   logger,
@@ -172,15 +177,40 @@ export const createLookStore = ({
 
   /** The account whose files here were last held to its listing. */
   let renewedFor: string | undefined;
+  /** The account this run has asked for: a launch and a sign-in always ask. */
+  let askedFor: string | undefined;
+  /** This server cannot say what is new; it is not asked that again this run. */
+  let isWholeOnly = false;
 
-  const isOld = (userId: string, maxAgeMs: number): boolean => {
+  const recordOf = (userId: string | undefined) => {
     const kept = looks.record();
-    return isListingOld(
-      kept?.userId === userId ? kept.asked : undefined,
+    return userId !== undefined && kept?.userId === userId ? kept : undefined;
+  };
+
+  /** The rows kept here with their tags; none where the file is not whole. */
+  const rowsOf = (userId: string | undefined): IKeptRows | undefined => {
+    const rows = recordOf(userId)?.rows;
+    return isKeptRows(rows) ? rows : undefined;
+  };
+
+  const isOlderThan = (userId: string, maxAgeMs: number): boolean =>
+    isListingOld(
+      recordOf(userId)?.asked,
       { asMember: plusMember(), by: appVersion, now: now() },
       maxAgeMs,
     );
-  };
+
+  const isOld = (userId: string, isInStore: boolean): boolean =>
+    (!isWholeOnly && askedFor !== userId) ||
+    isOlderThan(
+      userId,
+      looksMaxAge({
+        isInStore,
+        isMaker: isMaker(),
+        isTold: isTold(),
+        isWholeOnly,
+      }),
+    );
 
   const authFor = async (userId: string): Promise<IGalleryAuth | undefined> => {
     try {
@@ -221,9 +251,14 @@ export const createLookStore = ({
   const theirsAmong = (listing: readonly ILookListing[]) =>
     listing.filter((look) => lookIsTheirs(look, plusMember(), Date.now()));
 
-  /** Asks the server for the listing: what went wrong, or nothing. */
+  /**
+   * Asks the server what is new in the listing: what went wrong, or nothing.
+   * One that cannot say is asked for all of it, if that `isNeeded` still: it
+   * costs what the ages of the whole list were made for.
+   */
   const ask = async (
     userId: string,
+    isNeeded: () => boolean,
   ): Promise<TLookStoreFailure | undefined> => {
     const auth = await authFor(userId);
     if (!auth) {
@@ -232,34 +267,28 @@ export const createLookStore = ({
     // As the server is asked, not as it stands when it answers: Plus ending
     // meanwhile makes this listing the wrong one.
     const asMember = plusMember();
-    let response: Response;
-    let mine: ReadonlySet<string> | undefined;
     answered.clear();
-    try {
-      [response, mine] = await Promise.all([
-        rpc(auth, 'look_packs', {}),
-        fetchMyLookLikes(auth),
-      ]);
-    } catch {
-      return 'offline';
+    const theirLikes = fetchMyLookLikes(auth);
+    let list = isWholeOnly
+      ? undefined
+      : await askNewLooks(auth, rowsOf(userId));
+    if (!list) {
+      isWholeOnly = true;
+      if (!isNeeded()) {
+        return undefined;
+      }
+      list = await askAllLooks(auth);
     }
-    if (response.status === 401) {
-      return 'signed-out';
+    if (!list.ok) {
+      return list.reason;
     }
-    // A server from before 0156 has no such function: there are no looks to show.
-    if (response.status === 404) {
-      return 'unavailable';
-    }
-    if (!response.ok) {
-      return 'server';
-    }
-    const listed = parseLookListing(await response.json());
+    const mine = await theirLikes;
+    const { listed } = list;
     // Not answered which are theirs: the hearts stay lit as they were.
-    const was = looks.record();
     const likedIds =
       mine ??
       new Set(
-        (was?.userId === userId ? was.listing : [])
+        (recordOf(userId)?.listing ?? [])
           .filter(({ liked }) => liked)
           .map(({ id }) => id),
       );
@@ -277,6 +306,7 @@ export const createLookStore = ({
     if (accountId() !== userId) {
       return 'signed-out';
     }
+    askedFor = userId;
     // The listing is answered at once, with the files already here. It used
     // to wait for every file the account has, one after another: an account
     // with every look (Plus, an admin: 230) waited minutes on an empty Store,
@@ -285,8 +315,7 @@ export const createLookStore = ({
     // is now brought when it is wanted (`fetchPack`); only the ones here
     // that are not the version the server lists are renewed, after the answer.
     const theirs = theirsAmong(listing);
-    const before = looks.record();
-    const kept = before?.userId === userId ? before.files : {};
+    const kept = recordOf(userId)?.files ?? {};
     looks.adopt({
       userId,
       listing,
@@ -294,6 +323,7 @@ export const createLookStore = ({
         theirs.flatMap(({ id }) => (kept[id] ? [[id, kept[id]] as const] : [])),
       ),
       asked: { at: now(), asMember, by: appVersion },
+      ...(list.rows ? { rows: withLikeCounts(list.rows, answered) } : {}),
     });
     renewKept(userId, theirs);
     return undefined;
@@ -313,7 +343,7 @@ export const createLookStore = ({
       }
       let current = looks.record();
       if (current?.userId !== userId) {
-        await learn(userId, LOOKS_ANYWHERE_MS);
+        await learn(userId, false);
         current = looks.record();
       }
       const look = current?.listing.find(({ id }) => id === packId);
@@ -344,11 +374,11 @@ export const createLookStore = ({
   };
 
   /** The question on its way for this account, or a new one. */
-  const asking = (userId: string) => {
+  const asking = (userId: string, isNeeded: () => boolean = () => true) => {
     // Shared only while the same account asks: one signing in took up the
     // question of the one before, and was told it was signed out.
     if (inFlight?.userId !== userId) {
-      const answer = ask(userId).finally(() => {
+      const answer = ask(userId, isNeeded).finally(() => {
         if (inFlight?.answer === answer) {
           inFlight = undefined;
         }
@@ -358,26 +388,34 @@ export const createLookStore = ({
     return inFlight.answer;
   };
 
-  /** Has a listing no older than `maxAgeMs`: what went wrong, or nothing. */
+  /**
+   * Has a listing young enough for what wants it: what went wrong, or nothing.
+   * One the server did not answer about stands for as long as a whole list
+   * would, so FluidEQ opened with no connection shows the copy it has.
+   */
   const learn = async (
     userId: string,
-    maxAgeMs: number,
+    isInStore: boolean,
   ): Promise<TLookStoreFailure | undefined> => {
-    if (inFlight?.userId === userId) {
-      const reason = await inFlight.answer;
-      // One asked before Plus began or ended is followed by another.
-      if (reason || !isOld(userId, maxAgeMs)) {
-        return reason;
-      }
+    const isNeeded = () => isOld(userId, isInStore);
+    let reason =
+      inFlight?.userId === userId ? await inFlight.answer : undefined;
+    // One asked before Plus began or ended is followed by another.
+    if (!reason && isNeeded()) {
+      reason = await asking(userId, isNeeded);
     }
-    if (isOld(userId, maxAgeMs)) {
-      return asking(userId);
+    if (reason) {
+      const { inStore, anywhere } = WHOLE_LIST_AGES;
+      return (reason === 'offline' || reason === 'server') &&
+        !isOlderThan(userId, isInStore ? inStore : anywhere)
+        ? undefined
+        : reason;
     }
-    askedAsMember = plusMember();
+    askedAsMember = recordOf(userId)?.asked?.asMember ?? false;
     if (renewedFor !== userId) {
       // A file the last run could not renew (the server's pause, a closed
       // window) is tried again once a run, as it was when each launch asked.
-      renewKept(userId, theirsAmong(looks.record()?.listing ?? []));
+      renewKept(userId, theirsAmong(recordOf(userId)?.listing ?? []));
     }
     return undefined;
   };
@@ -388,6 +426,8 @@ export const createLookStore = ({
     learnt: (userId: string) => Promise<TLookStoreFailure | undefined>,
   ): Promise<TLookStoreOutcome> => {
     if (!userId) {
+      // Whoever signs in next asks, though it be the same account.
+      askedFor = undefined;
       return { ok: false, reason: 'signed-out' };
     }
     const reason = await learnt(userId);
@@ -403,11 +443,7 @@ export const createLookStore = ({
   const currentStore: ILookStoreService['current'] = (
     have = [],
     isInStore = false,
-  ) =>
-    answerWith(accountId(), have, (userId) => {
-      const inStore = isMaker() ? LOOKS_FOR_MAKER_MS : LOOKS_IN_STORE_MS;
-      return learn(userId, isInStore ? inStore : LOOKS_ANYWHERE_MS);
-    });
+  ) => answerWith(accountId(), have, (userId) => learn(userId, isInStore));
 
   const refreshNow: ILookStoreService['refreshNow'] = (have = []) =>
     answerWith(accountId(), have, async (userId) => {
@@ -418,6 +454,30 @@ export const createLookStore = ({
       }
       return asking(userId);
     });
+
+  const refreshIfDue = async () => {
+    const userId = accountId();
+    if (userId) {
+      await learn(userId, false);
+    }
+  };
+
+  const held = () => rowsOf(accountId())?.rev;
+
+  const askForMark = async (mark: number): Promise<boolean> => {
+    const userId = accountId();
+    if (!userId) {
+      return false;
+    }
+    if (inFlight?.userId === userId) {
+      // Asked perhaps before the change: it is had only if its answer says so.
+      await inFlight.answer;
+      if (held() === mark) {
+        return true;
+      }
+    }
+    return (await asking(userId)) === undefined;
+  };
 
   const buy = async (
     packId: string,
@@ -451,11 +511,11 @@ export const createLookStore = ({
     onSpent?.();
     // Theirs from here on, whether or not the listing can be asked for now;
     // until it is, the copy here is one to ask for again.
-    const kept = looks.record();
-    if (kept?.userId === userId) {
+    const kept = recordOf(userId);
+    if (kept) {
+      const { asked: _asked, ...rest } = kept;
       looks.adopt({
-        userId,
-        files: kept.files,
+        ...rest,
         listing: kept.listing.map((look) =>
           look.id === packId ? { ...look, owned: true } : look,
         ),
@@ -480,14 +540,16 @@ export const createLookStore = ({
     const userId = accountId();
     const auth = userId ? await authFor(userId) : undefined;
     const answer = auth ? await sendLookLike(auth, packId, liked) : undefined;
-    const current = looks.record();
     if (!answer || accountId() !== userId) {
       return undefined;
     }
     answered.set(packId, answer);
-    if (current && current.userId === userId) {
+    const current = recordOf(userId);
+    const rows = rowsOf(userId);
+    if (current) {
       looks.adopt({
         ...current,
+        ...(rows ? { rows: withLikeCounts(rows, answered) } : {}),
         listing: current.listing.map((look) =>
           look.id === packId ? withLikes(look, answer) : look,
         ),
@@ -532,6 +594,9 @@ export const createLookStore = ({
     },
     current: currentStore,
     refreshNow,
+    refreshIfDue,
+    held,
+    ask: askForMark,
     fetchPack,
     buy,
     like,

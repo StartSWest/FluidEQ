@@ -101,11 +101,13 @@ type TListOutcome =
 const serversWithoutKinds = new Set<string>();
 
 /**
- * Whether a refusal is PostgREST finding no `gallery_scenes` that takes the
- * arguments sent (PGRST202), which is what a server from before the type
- * answers to `p_kind`.
+ * Whether a refusal is PostgREST finding no function that takes the arguments
+ * sent (PGRST202): what a server from before the type answers to
+ * `gallery_scenes` with `p_kind`, or from before a function to its name.
  */
-const refusesArguments = async (response: Response): Promise<boolean> => {
+export const refusesArguments = async (
+  response: Response,
+): Promise<boolean> => {
   if (response.status !== 404) {
     return false;
   }

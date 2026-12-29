@@ -38,7 +38,9 @@ const world = (answers: Record<string, () => TAnswer | Promise<TAnswer>>) => {
   const fetchImpl = (async (url: string | URL, init?: RequestInit) => {
     const name = String(url).split('/rpc/')[1];
     asked.push([name, JSON.parse(String(init?.body))]);
-    const answer = answers[name] ?? (() => ({ status: 404 }));
+    // As the server says of a function it does not have.
+    const answer =
+      answers[name] ?? (() => ({ status: 404, body: { code: 'PGRST202' } }));
     const { status = 200, body = null } = await answer();
     return new Response(JSON.stringify(body), { status });
   }) as typeof fetch;

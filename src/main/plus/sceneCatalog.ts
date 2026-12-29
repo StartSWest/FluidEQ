@@ -22,6 +22,9 @@ import { replaceFileNow } from '../asyncWriter';
  * gallery being opened, the window coming back — and asks the site only when
  * the last answer is older than `minAge`, measured from timestamps.
  *
+ * While the server tells this FluidEQ what changes (`serverListings.ts`), the
+ * listing is asked for when it says so and at no other event.
+ *
  * What it cannot get, it does without: no file yet, a site that answers 503
  * (not built yet) or 404 (not deployed), no network — the copy on disk stays
  * in use, and with no copy at all the gallery asks the server as it always
@@ -77,6 +80,12 @@ export interface ISceneCatalog {
    * whether the listing changed. Never rejects.
    */
   revalidate(minAgeMs: number): Promise<boolean>;
+  /**
+   * Asks the site now: the server said that the listing is another. After any
+   * question under way, which may have been answered before it was. Resolves
+   * to whether the site answered; never rejects.
+   */
+  renew(): Promise<boolean>;
   /** Hear of every change of the listing. */
   subscribe(listener: () => void): () => void;
 }
@@ -168,12 +177,15 @@ export const createSceneCatalog = ({
   url = SCENE_CATALOG_URL,
   fetchImpl = fetch,
   now = Date.now,
+  isTold = () => false,
   logger,
 }: {
   dir: string;
   url?: string;
   fetchImpl?: typeof fetch;
   now?: () => number;
+  /** Whether the copy here is the one the server's last word spoke of. */
+  isTold?: () => boolean;
   logger?: { info(message: string): void; warn(message: string): void };
 }): ISceneCatalog => {
   const filePath = path.join(dir, FILE);
@@ -182,9 +194,12 @@ export const createSceneCatalog = ({
   // answer is a 304.
   let checkedAt = -Infinity;
   let inFlight: Promise<boolean> | undefined;
+  /** Whether the last question was answered with a listing, new or the same. */
+  let isAnswered = false;
   const listeners = new Set<() => void>();
 
   const ask = async (): Promise<boolean> => {
+    isAnswered = false;
     let response: Response;
     try {
       response = await fetchImpl(url, {
@@ -199,7 +214,8 @@ export const createSceneCatalog = ({
     }
     checkedAt = now();
     if (response.status === 304 || !response.ok) {
-      if (response.status !== 304) {
+      isAnswered = response.status === 304;
+      if (!isAnswered) {
         logger?.warn(`Scene catalog answered ${response.status}.`);
       }
       return false;
@@ -226,6 +242,7 @@ export const createSceneCatalog = ({
     } catch {
       return false;
     }
+    isAnswered = scenes !== undefined;
     if (!scenes || etag === held?.etag) {
       return false;
     }
@@ -245,6 +262,13 @@ export const createSceneCatalog = ({
     return true;
   };
 
+  const start = () => {
+    inFlight = ask().finally(() => {
+      inFlight = undefined;
+    });
+    return inFlight;
+  };
+
   return {
     scenes: () => held?.scenes,
     find: (authorId, sceneId) => held?.byScene.get(keyOf(authorId, sceneId)),
@@ -252,13 +276,18 @@ export const createSceneCatalog = ({
       if (inFlight) {
         return inFlight;
       }
-      if (now() - checkedAt < minAgeMs) {
+      if (now() - checkedAt < minAgeMs || (held && isTold())) {
         return Promise.resolve(false);
       }
-      inFlight = ask().finally(() => {
-        inFlight = undefined;
-      });
-      return inFlight;
+      return start();
+    },
+    renew: async () => {
+      if (inFlight) {
+        await inFlight;
+      }
+      // Another event may have begun one since: that one is as new as this.
+      await (inFlight ?? start());
+      return isAnswered;
     },
     subscribe: (listener) => {
       listeners.add(listener);

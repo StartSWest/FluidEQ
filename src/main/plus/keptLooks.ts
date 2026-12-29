@@ -54,6 +54,12 @@ export interface ILookStoreRecord {
   files: Record<string, IKeptLook>;
   /** Absent for a listing to be asked for again, whatever its age. */
   asked?: ILookListingAsked;
+  /**
+   * The server's rows as they came, with their tags (`listingSince.ts`), from
+   * which `listing` was read. Not vouched for by `isLookStoreRecord`: rows
+   * that are not whole are asked for anew, and cost nobody their files.
+   */
+  rows?: unknown;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -91,10 +97,14 @@ const atVersion = (pack: ILookPack, version: number): ILookPack =>
   pack.version === version ? pack : { ...pack, version };
 
 /**
- * A record but for when it was asked and the likes, which move with every
- * heart anybody presses.
+ * A record but for when it was asked, the likes, which move with every heart
+ * anybody presses, and the server's rows, which the listing says already.
  */
-const saysOf = ({ asked: _asked, ...record }: ILookStoreRecord): string =>
+const saysOf = ({
+  asked: _asked,
+  rows: _rows,
+  ...record
+}: ILookStoreRecord): string =>
   JSON.stringify({ ...record, listing: record.listing.map(withoutLikes) });
 
 export interface IKeptLooks {

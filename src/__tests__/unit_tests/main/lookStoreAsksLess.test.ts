@@ -7,6 +7,9 @@
  * open Store and twice for a buy, nearly always to hear the same. The copy kept
  * here answers now, and each case has its control beside it: a listing that did
  * change is still asked for and shown.
+ *
+ * This server is one from before it could say what is new; one that can is in
+ * `lookStoreSince.test.ts`.
  */
 
 import { ipcMain, ipcRenderer } from 'electron';
@@ -111,6 +114,9 @@ const computer = () => {
         onAsked.forEach((hear) => hear());
         if (!box.isUp) {
           return new Response('{}', { status: 402 });
+        }
+        if (name === 'look_packs_since') {
+          return Response.json({ code: 'PGRST202' }, { status: 404 });
         }
         if (name === 'look_packs') {
           const said = JSON.stringify(box.rows);
