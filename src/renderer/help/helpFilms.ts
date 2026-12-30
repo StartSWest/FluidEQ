@@ -9,7 +9,7 @@
  * nothing is fetched before that.
  */
 const HELP_FILMS: Readonly<Record<string, readonly string[]>> = {
-  start: ['walkthrough'],
+  start: ['how-it-works'],
   looks: ['custom-looks'],
   // The fresh full-window overview is Help's recording. What's New keeps its
   // original film and timings so released clients never receive mismatched copy.

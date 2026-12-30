@@ -110,9 +110,9 @@ const GITHUB_IMAGE_HOSTS = 'https://github.com https://*.githubusercontent.com';
  *  - the model hosts in connect-src, because that is where the speech and
  *    vocal separation models come from, including the redirect targets their
  *    large files are actually served by.
- *  - FluidEQ's own site in media-src, and nowhere else, because Help's
- *    first-steps film is streamed from it when the reader presses play
- *    (`helpChapters/start.ts`) rather than shipped in every installer.
+ *  - FluidEQ's own site in media-src, and nowhere else, because the films of
+ *    Help and What's New are streamed from it when the reader presses play
+ *    (`featureTour/featureFilms.ts`) rather than shipped in every installer.
  *  - `fluideq-media:` in img-src and media-src, because the library serves
  *    local audio, video and cached covers over its own scheme — resolved by
  *    id against the index in Task 6 and Task 8, never by a path the document

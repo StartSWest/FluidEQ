@@ -608,12 +608,12 @@ const tour = {
     'Then shape it. Pieces sets how many bars there are, and the colours, the gaps and the motion are yours too.',
   'tour.film.looks.save':
     'Press Save to keep it as a look of your own, or share it as a file.',
-  'tour.walkthrough.kicker': 'THE FULL TOUR',
-  'tour.walkthrough.title': 'All of FluidEQ, in one video',
+  'tour.walkthrough.kicker': 'A GUIDED TOUR',
+  'tour.walkthrough.title': 'How FluidEQ works, in one video',
   'tour.walkthrough.subtitle': 'Watch it from start to finish',
   'tour.walkthrough.lead':
-    'A guided tour of everything FluidEQ does, from the first band you drag to the scenes, with a voice that says how to use each part.',
-  'tour.film.walkthrough.intro': 'All of FluidEQ, in one video',
+    'A guided tour of how FluidEQ works, starting from the first band you drag, with a voice that explains each part.',
+  'tour.film.walkthrough.intro': 'How FluidEQ works, in one video',
   'tour.film.engine.intro':
     'FluidEQ has an audio engine of its own. It brings your EQ and the DSP rack to everything the computer plays.',
   'tour.film.engine.choose':

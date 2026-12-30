@@ -541,12 +541,12 @@ const tour: Partial<Dictionary> = {
     '然后调整它的样子。“分段”决定有多少根柱子，颜色、间隙和动态也都由你决定。',
   'tour.film.looks.save':
     '点击“保存”，把它留作你自己的外观，也可以存成文件分享。',
-  'tour.walkthrough.kicker': '完整导览',
-  'tour.walkthrough.title': '一个视频看完 FluidEQ',
+  'tour.walkthrough.kicker': '引导导览',
+  'tour.walkthrough.title': '一个视频看懂 FluidEQ 如何工作',
   'tour.walkthrough.subtitle': '从头到尾看一遍',
   'tour.walkthrough.lead':
-    '从你拖动的第一个频段到场景，带你看完 FluidEQ 的全部功能，并有语音讲解每个部分怎么用。',
-  'tour.film.walkthrough.intro': '一个视频看完 FluidEQ',
+    '从你拖动的第一个频段开始，带你了解 FluidEQ 如何工作，并有语音讲解每个部分。',
+  'tour.film.walkthrough.intro': '一个视频看懂 FluidEQ 如何工作',
   'tour.film.engine.intro':
     'FluidEQ 有自己的音频引擎，它把你的 EQ 和 DSP 机架用到电脑播放的一切声音上。',
   'tour.film.engine.choose':

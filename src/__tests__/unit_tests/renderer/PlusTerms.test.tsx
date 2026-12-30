@@ -428,7 +428,7 @@ describe('the Plus terms', () => {
   /**
    * Help and What's New fetch films only after a press. Their disclosure
    * names the guide and its retry action, which remains available when
-   * neither the walkthrough nor its older tutorial can be reached.
+   * neither the introduction nor the film standing in for it can be reached.
    */
   it('name the Help video and its button as the guide shows them, in every language', () => {
     expect(SHOWN.sections.flatMap((section) => section.lines)).toContain(

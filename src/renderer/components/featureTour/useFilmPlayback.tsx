@@ -25,43 +25,41 @@ export default function useFilmPlayback(
   // Set once the film itself could not be loaded and it has a stand-in; a
   // stand-in that fails too is the film failing.
   const [isStandIn, setStandIn] = useState(false);
-  const standIn = isStandIn ? film.standIn : undefined;
+  // The film's file on the site: its own, or its stand-in's.
+  const name = (isStandIn && film.standIn) || id;
   // Verbatim subtitles: the reader's language if the site has it, else the
   // voice's (`featureFilmCaptionUrls`); a track the site refuses moves on to
   // the next on its own `error`.
   // The count of refusals belongs to one film in one language, so another
-  // language starts again from its own.
-  const captionUrls = featureFilmCaptionUrls(id, locale);
-  const captionScope = `${id}.${locale}`;
+  // language, or the stand-in, starts again from its own.
+  const captionUrls = featureFilmCaptionUrls(id, locale, name);
+  const captionScope = `${name}.${locale}`;
   const [refused, setRefused] = useState({ scope: captionScope, count: 0 });
   const captionTry = Math.min(
     refused.scope === captionScope ? refused.count : 0,
     captionUrls.length - 1,
   );
-  const captionSrc =
-    standIn?.captions ??
-    (film.spokenCaptions ? captionUrls[captionTry] : undefined);
-  const hasNextCaption = !standIn && captionTry < captionUrls.length - 1;
+  const captionSrc = film.spokenCaptions ? captionUrls[captionTry] : undefined;
+  const hasNextCaption = captionTry < captionUrls.length - 1;
   // The reader's own language until it is refused, then the voice's.
   const captionLanguage =
     captionUrls.length > 1 && captionTry === 0
       ? locale
       : featureFilmLocale(locale, film);
-  const isBundled =
-    !standIn && !!film.bundled?.[featureFilmLocale(locale, film)];
+  const isBundled = !!film.bundled?.[featureFilmLocale(locale, film)];
   const cue = useFilmLine(
     video,
-    standIn || film.spokenCaptions ? NO_LINES : film.cues,
+    film.spokenCaptions ? NO_LINES : film.cues,
     isShown,
   );
-  const standInTrack = useRef<HTMLTrackElement>(null);
-  const [standInLine, setStandInLine] = useState('');
+  const captionTrack = useRef<HTMLTrackElement>(null);
+  const [siteLine, setSiteLine] = useState('');
 
-  // A stand-in's captions are said in the line under the picture, as every
+  // The site's captions are said in the line under the picture, as every
   // film's lines are, not drawn over it: kept hidden, read as each cue
   // starts and ends (the track element hears `cuechange` as its track does).
   useEffect(() => {
-    const element = standInTrack.current;
+    const element = captionTrack.current;
     if (!element) {
       return undefined;
     }
@@ -69,7 +67,7 @@ export default function useFilmPlayback(
       element.track.mode = 'hidden';
     }
     const read = () =>
-      setStandInLine(
+      setSiteLine(
         Array.from(element.track?.activeCues ?? [])
           .map((cue) =>
             'text' in cue && typeof cue.text === 'string' ? cue.text : '',
@@ -90,11 +88,13 @@ export default function useFilmPlayback(
   }, [captionSrc, hasNextCaption, captionScope, captionTry]);
 
   return {
-    src: standIn?.src ?? featureFilmUrl(id, locale),
+    src: featureFilmUrl(id, locale, name),
     crossOrigin: !isBundled && captionSrc ? ('anonymous' as const) : undefined,
-    subtitle: captionSrc ? standInLine : cue && t(cue.key),
+    subtitle: captionSrc ? siteLine : cue && t(cue.key),
     onError: () => {
-      if (film.standIn && !isStandIn) {
+      // Only a film that never began is not on the site yet. One cut off half
+      // way is the connection: another film from its start is no answer to it.
+      if (film.standIn && !isStandIn && !isShown) {
         setStandIn(true);
       } else {
         onFailed();
@@ -105,10 +105,10 @@ export default function useFilmPlayback(
         // A new element for each source: a track that failed once is not
         // loaded again by changing its src.
         key={captionSrc}
-        ref={standInTrack}
+        ref={captionTrack}
         kind="captions"
         src={captionSrc}
-        srcLang={standIn ? 'en' : captionLanguage}
+        srcLang={captionLanguage}
         default
       />
     ) : undefined,

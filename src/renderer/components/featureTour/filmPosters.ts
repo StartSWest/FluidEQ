@@ -12,10 +12,12 @@ import fluideqEngine from './filmPosters/fluideq-engine.jpg';
 import gamingLab from './filmPosters/gaming-lab.jpg';
 import gamingLabOverview from './filmPosters/gaming-lab-overview.jpg';
 import headphonePresets from './filmPosters/headphone-presets.jpg';
+// The app's own window, not a frame of its film: that one is recorded after the
+// build, and an older film plays in its place until it is on the site.
+import howItWorks from './filmPosters/how-it-works.jpg';
 import karaoke from './filmPosters/karaoke.jpg';
 import karaokeMaker from './filmPosters/karaoke-maker.jpg';
 import library from './filmPosters/library.jpg';
-import walkthrough from './filmPosters/walkthrough.jpg';
 // Not a frame of its film, which is recorded after the build: one of
 // FluidEQ's own scenes as the graph drew it (the tour's capture), so the
 // frame shows the visualizers before the film arrives and behind "coming
@@ -40,11 +42,11 @@ const FILM_POSTERS: Readonly<Record<string, string>> = {
   'gaming-lab': gamingLab,
   'gaming-lab-overview': gamingLabOverview,
   'headphone-presets': headphonePresets,
+  'how-it-works': howItWorks,
   karaoke,
   'karaoke-maker': karaokeMaker,
   library,
   visuals,
-  walkthrough,
 };
 
 export default FILM_POSTERS;

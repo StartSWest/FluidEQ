@@ -6,11 +6,11 @@ import { useTranslation } from '../../utils/I18nContext';
 import FeatureFilmLarge from './FeatureFilmLarge';
 import { FEATURE_FILMS, featureFilmLocale } from './featureFilms';
 import FILM_POSTERS from './filmPosters';
-import WALKTHROUGH_FILM from './walkthroughFilm';
+import { INTRO_FILM } from './walkthroughFilm';
 
 /**
- * What's New's first page: the whole app in one film, a voice saying how to
- * use each part (Ivan, 2026-10-28: "show it on the whats new first page").
+ * What's New's first page: the introduction film, a voice saying how to use
+ * each part (Ivan, 2026-10-28: "show it on the whats new first page").
  * The film's own frame heads the page, across its width, with the words
  * under it; a press anywhere on the frame plays the film as large as the
  * window allows, with its sound on. Nothing is fetched before that press, as
@@ -18,7 +18,7 @@ import WALKTHROUGH_FILM from './walkthroughFilm';
  */
 export default function WalkthroughSlide() {
   const { t, locale } = useTranslation();
-  const film = FEATURE_FILMS[WALKTHROUGH_FILM];
+  const film = FEATURE_FILMS[INTRO_FILM];
   const opener = useRef<HTMLButtonElement>(null);
   const [isOpen, setOpen] = useState(false);
   const watch = `${t('tour.film.watch')}${
@@ -39,7 +39,7 @@ export default function WalkthroughSlide() {
           style={{ aspectRatio: `${film.width} / ${film.height}` }}
           onClick={() => setOpen(true)}
         >
-          <img src={FILM_POSTERS[WALKTHROUGH_FILM]} alt="" />
+          <img src={FILM_POSTERS[INTRO_FILM]} alt="" />
           <span className="tour-walkthrough__play">
             <PlayerIcon name="play" />
           </span>
@@ -65,7 +65,7 @@ export default function WalkthroughSlide() {
       </div>
       {isOpen && (
         <FeatureFilmLarge
-          id={WALKTHROUGH_FILM}
+          id={INTRO_FILM}
           film={film}
           startAt={0}
           onClose={() => {

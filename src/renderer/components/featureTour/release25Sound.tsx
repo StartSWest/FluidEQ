@@ -12,7 +12,7 @@ import PlayerIcon from '../../player/PlayerIcon';
 import { useTranslation } from '../../utils/I18nContext';
 import FeatureFilmLarge from './FeatureFilmLarge';
 import SignedCounter from './SignedCounter';
-import WALKTHROUGH_FILM from './walkthroughFilm';
+import { INTRO_FILM } from './walkthroughFilm';
 import { FEATURE_FILMS, featureFilmLocale } from './featureFilms';
 import appIcon from '../../../../assets/icons/256x256.png';
 import sceneAurora from '../../../../assets/tour/scene-aurora.jpg';
@@ -29,7 +29,7 @@ import sceneAlpine from '../../../../assets/tour/scene-alpine.jpg';
  * tour's captures, not anything made to look like the app), crossing slowly
  * under the headline and the live count. They are pictures moved by CSS
  * alone, so the page costs a slow machine nothing a GPU scene would, and
- * stops with the slide. The walkthrough film is behind the Watch key rather
+ * stops with the slide. The introduction film is behind the Watch key rather
  * than a second picture: two pictures fought for the page at 800 wide, and
  * the film is the one a press opens as large as the window.
  *
@@ -68,7 +68,7 @@ const FACTS: readonly {
 
 export default function SignedSlide() {
   const { t, locale } = useTranslation();
-  const film = FEATURE_FILMS[WALKTHROUGH_FILM];
+  const film = FEATURE_FILMS[INTRO_FILM];
   const opener = useRef<HTMLButtonElement>(null);
   const [isFilmOpen, setFilmOpen] = useState(false);
   const watch = `${t('tour.film.watch')}${
@@ -136,7 +136,7 @@ export default function SignedSlide() {
 
       {isFilmOpen && (
         <FeatureFilmLarge
-          id={WALKTHROUGH_FILM}
+          id={INTRO_FILM}
           film={film}
           startAt={0}
           onClose={() => {

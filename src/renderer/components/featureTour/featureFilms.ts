@@ -2,6 +2,7 @@
 
 import { OFFICIAL_SITE_URL } from '../../../common/branding';
 import type { LocaleCode, TranslationKey } from '../../../common/i18n';
+import { INTRO_FILM } from './walkthroughFilm';
 import overviewEnglish from './films/gaming-lab-overview.en.mp4';
 import overviewSpanish from './films/gaming-lab-overview.es.mp4';
 import overviewEnglishCaptions from './films/gaming-lab-overview.en.vtt';
@@ -52,14 +53,14 @@ export interface IFeatureFilm {
   /** Offline Help recordings are shipped with the renderer, one per voice. */
   bundled?: Partial<Record<LocaleCode, { src: string; captions: string }>>;
   /**
-   * What plays in its place while the film itself is not on the site, with
-   * its own captions (WebVTT, English) drawn on the picture and none of the
-   * film's lines under it. The walkthrough shipped before its recording was
-   * finished, and the first-steps tutorial Help already streams stands in
-   * until it is uploaded (Ivan, 2026-10-29: "put the old walkthrough in the
-   * app", "saying the video can't play").
+   * The name of the older film that plays in its place while the film itself
+   * is not on the site: the same shape and voices, and subtitles of its own
+   * beside it, asked for in the same order. A version can then ship before
+   * its film is finished, and plays it once it is uploaded (Ivan,
+   * 2026-12-29: "pon el link y después cuando ya está el video [...] ya
+   * abrirá el video").
    */
-  standIn?: { src: string; captions: string };
+  standIn?: string;
 }
 
 /**
@@ -261,20 +262,18 @@ export const FEATURE_FILMS: Readonly<Record<string, IFeatureFilm>> = {
       { key: 'tour.film.library.play', from: 17.93, to: 26.63 },
     ],
   },
-  // The whole app, on What's New's first page (`WalkthroughSlide`) and Help's
-  // first chapter, voiced in English alone so far. Recorded again for every
-  // release at the same link, so its subtitles are the site's: the reader's
-  // language when the site has it (`walkthrough.<locale>.vtt`), else the
-  // English. Its one cue is its name, Help's title and the player's label.
-  walkthrough: {
+  // The introduction, on 2.5's page of What's New, `WalkthroughSlide` and
+  // Help's first chapter, voiced in English alone so far. It can be cut again
+  // after the build, so its subtitles are the site's: the reader's language
+  // when the site has it (`how-it-works.<locale>.vtt`), else the English. Its
+  // one cue is its name, Help's title and the player's label, and names
+  // nothing that only it or only the walkthrough standing in for it shows.
+  [INTRO_FILM]: {
     width: 1920,
     height: 1080,
     locales: ['en'],
     spokenCaptions: true,
-    standIn: {
-      src: `${OFFICIAL_SITE_URL}/video/first-steps.mp4`,
-      captions: `${OFFICIAL_SITE_URL}/video/first-steps.en.vtt`,
-    },
+    standIn: 'walkthrough',
     cues: [{ key: 'tour.film.walkthrough.intro', from: 0, to: 1 }],
   },
   // Everything visual in one film, behind the Watch key of the Visualizers'
@@ -302,20 +301,25 @@ export const featureFilmLocale = (
 ): LocaleCode =>
   (film?.locales ?? FILM_LOCALES).includes(locale) ? locale : 'en';
 
-export const featureFilmUrl = (id: string, locale: LocaleCode) => {
+/** `name` is the film's file on the site: its own id, or its stand-in's. */
+export const featureFilmUrl = (id: string, locale: LocaleCode, name = id) => {
   const voice = featureFilmLocale(locale, FEATURE_FILMS[id]);
   return (
     FEATURE_FILMS[id]?.bundled?.[voice]?.src ??
-    `${OFFICIAL_SITE_URL}/video/whatsnew/${id}.${voice}.mp4`
+    `${OFFICIAL_SITE_URL}/video/whatsnew/${name}.${voice}.mp4`
   );
 };
 
 /** Verbatim subtitles follow the selected voice, including its English fallback. */
-export const featureFilmCaptionUrl = (id: string, locale: LocaleCode) => {
+export const featureFilmCaptionUrl = (
+  id: string,
+  locale: LocaleCode,
+  name = id,
+) => {
   const voice = featureFilmLocale(locale, FEATURE_FILMS[id]);
   return (
     FEATURE_FILMS[id]?.bundled?.[voice]?.captions ??
-    `${OFFICIAL_SITE_URL}/video/whatsnew/${id}.${voice}.vtt`
+    `${OFFICIAL_SITE_URL}/video/whatsnew/${name}.${voice}.vtt`
   );
 };
 
@@ -329,13 +333,14 @@ export const featureFilmCaptionUrl = (id: string, locale: LocaleCode) => {
 export const featureFilmCaptionUrls = (
   id: string,
   locale: LocaleCode,
+  name = id,
 ): readonly string[] => {
   const film = FEATURE_FILMS[id];
-  const voiced = featureFilmCaptionUrl(id, locale);
+  const voiced = featureFilmCaptionUrl(id, locale, name);
   if (film?.bundled?.[featureFilmLocale(locale, film)]) {
     return [voiced];
   }
-  const own = `${OFFICIAL_SITE_URL}/video/whatsnew/${id}.${locale}.vtt`;
+  const own = `${OFFICIAL_SITE_URL}/video/whatsnew/${name}.${locale}.vtt`;
   return own === voiced ? [voiced] : [own, voiced];
 };
 

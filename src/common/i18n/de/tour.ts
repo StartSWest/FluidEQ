@@ -605,12 +605,12 @@ const tour: Partial<Dictionary> = {
     'Dann formen Sie sie. Teile legt fest, wie viele Balken es gibt, und auch Farben, Abstände und Bewegung bestimmen Sie.',
   'tour.film.looks.save':
     'Drücken Sie Speichern, um sie als eigene Darstellung zu behalten, oder teilen Sie sie als Datei.',
-  'tour.walkthrough.kicker': 'DER GANZE RUNDGANG',
-  'tour.walkthrough.title': 'Ganz FluidEQ in einem Video',
+  'tour.walkthrough.kicker': 'GEFÜHRTER RUNDGANG',
+  'tour.walkthrough.title': 'So funktioniert FluidEQ, in einem Video',
   'tour.walkthrough.subtitle': 'Von Anfang bis Ende ansehen',
   'tour.walkthrough.lead':
-    'Ein geführter Rundgang durch alles, was FluidEQ kann, vom ersten Band, das Sie ziehen, bis zu den Szenen, mit einer Stimme, die erklärt, wie Sie jeden Teil verwenden.',
-  'tour.film.walkthrough.intro': 'Ganz FluidEQ in einem Video',
+    'Ein geführter Rundgang dazu, wie FluidEQ funktioniert, ab dem ersten Band, das Sie ziehen, mit einer Stimme, die jeden Teil erklärt.',
+  'tour.film.walkthrough.intro': 'So funktioniert FluidEQ, in einem Video',
   'tour.film.engine.intro':
     'FluidEQ hat eine eigene Audio-Engine. Sie bringt Ihren EQ und das DSP-Rack zu allem, was der Computer abspielt.',
   'tour.film.engine.choose':

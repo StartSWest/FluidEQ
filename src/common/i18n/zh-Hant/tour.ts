@@ -498,12 +498,12 @@ const tour = {
     '接著調整造型。「區塊數」決定長條數量，顏色、間距與動態也都由您決定。',
   'tour.film.looks.save':
     '按下儲存，即可保留為自己的樣式，也可以透過檔案分享。',
-  'tour.walkthrough.kicker': '完整導覽',
-  'tour.walkthrough.title': '一部影片看完 FluidEQ',
+  'tour.walkthrough.kicker': '引導導覽',
+  'tour.walkthrough.title': '一部影片看懂 FluidEQ 如何運作',
   'tour.walkthrough.subtitle': '從頭到尾看一遍',
   'tour.walkthrough.lead':
-    '從你拖曳的第一個頻段到場景，帶你看完 FluidEQ 的全部功能，並有語音講解每個部分怎麼用。',
-  'tour.film.walkthrough.intro': '一部影片看完 FluidEQ',
+    '從你拖曳的第一個頻段開始，帶你了解 FluidEQ 如何運作，並有語音講解每個部分。',
+  'tour.film.walkthrough.intro': '一部影片看懂 FluidEQ 如何運作',
   'tour.film.engine.intro':
     'FluidEQ 擁有自己的音訊引擎，讓電腦播放的所有聲音都能使用 EQ 與 DSP 效果器機架。',
   'tour.film.engine.choose':

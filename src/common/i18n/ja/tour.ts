@@ -590,12 +590,12 @@ const tour: Partial<Dictionary> = {
     'そして形を整えます。「分割数」でバーの数が決まり、色やすき間、動きも自由に変えられます。',
   'tour.film.looks.save':
     '「保存」を押すと自分だけの表示として残せます。ファイルにして共有することもできます。',
-  'tour.walkthrough.kicker': 'フルツアー',
-  'tour.walkthrough.title': 'FluidEQ のすべてを1本の動画で',
+  'tour.walkthrough.kicker': 'ガイドツアー',
+  'tour.walkthrough.title': 'FluidEQ の仕組みを1本の動画で',
   'tour.walkthrough.subtitle': '最初から最後まで見る',
   'tour.walkthrough.lead':
-    '最初にドラッグするバンドからシーンまで、FluidEQ でできることをすべて案内します。各部分の使い方は音声で説明します。',
-  'tour.film.walkthrough.intro': 'FluidEQ のすべてを1本の動画で',
+    '最初にドラッグするバンドから、FluidEQ の仕組みを順に案内します。各部分は音声で説明します。',
+  'tour.film.walkthrough.intro': 'FluidEQ の仕組みを1本の動画で',
   'tour.film.engine.intro':
     'FluidEQ には独自のオーディオエンジンがあります。EQ と DSP ラックを、パソコンで鳴るすべての音に届けます。',
   'tour.film.engine.choose':

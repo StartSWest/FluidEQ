@@ -5,7 +5,10 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { loadLocale, translate } from 'common/i18n';
 import { featureTourFor } from 'renderer/components/featureTour/slides';
 import WalkthroughSlide from 'renderer/components/featureTour/WalkthroughSlide';
-import WALKTHROUGH_FILM from 'renderer/components/featureTour/walkthroughFilm';
+import {
+  INTRO_FILM,
+  WALKTHROUGH_SLIDE,
+} from 'renderer/components/featureTour/walkthroughFilm';
 import {
   FEATURE_FILMS,
   featureFilmUrl,
@@ -40,7 +43,7 @@ const renderIn = (code: string) => {
 };
 
 it("is What's New's first page for anyone arriving at 2.2", () => {
-  expect(featureTourFor('2.2.0')[0].id).toBe(WALKTHROUGH_FILM);
+  expect(featureTourFor('2.2.0')[0].id).toBe(WALKTHROUGH_SLIDE);
   // The positive control: the page after it is still 2.2's own.
   expect(featureTourFor('2.2.0')[1].id).toBe('karaoke-background');
 });
@@ -50,12 +53,12 @@ it('shows a frame of the film and fetches nothing until it is pressed', () => {
   expect(container.querySelector('video')).toBeNull();
   expect(container.querySelector('img')).toHaveAttribute(
     'src',
-    FILM_POSTERS[WALKTHROUGH_FILM],
+    FILM_POSTERS[INTRO_FILM],
   );
 });
 
 it('plays the English voice to a Spanish reader, says so on the key, and captions it in Spanish', () => {
-  expect(FEATURE_FILMS[WALKTHROUGH_FILM].locales).toEqual(['en']);
+  expect(FEATURE_FILMS[INTRO_FILM].locales).toEqual(['en']);
   renderIn('es');
   fireEvent.click(
     screen.getByRole('button', {
@@ -65,17 +68,17 @@ it('plays the English voice to a Spanish reader, says so on the key, and caption
   const dialog = screen.getByRole('dialog');
   expect(dialog.querySelector('video')).toHaveAttribute(
     'src',
-    featureFilmUrl(WALKTHROUGH_FILM, 'en'),
+    featureFilmUrl(INTRO_FILM, 'en'),
   );
-  expect(featureFilmUrl(WALKTHROUGH_FILM, 'es')).toBe(
-    featureFilmUrl(WALKTHROUGH_FILM, 'en'),
+  expect(featureFilmUrl(INTRO_FILM, 'es')).toBe(
+    featureFilmUrl(INTRO_FILM, 'en'),
   );
   // Another film with a Spanish voice still asks for it: the control.
   expect(featureFilmUrl('custom-looks', 'es')).toMatch(
     /custom-looks\.es\.mp4$/,
   );
   expect(dialog).toHaveAccessibleName(
-    translate('es', FEATURE_FILMS[WALKTHROUGH_FILM].cues[0].key),
+    translate('es', FEATURE_FILMS[INTRO_FILM].cues[0].key),
   );
 });
 
@@ -88,6 +91,6 @@ it('opens the same film from a press on its frame', () => {
   fireEvent.click(poster);
   expect(screen.getByRole('dialog').querySelector('video')).toHaveAttribute(
     'src',
-    featureFilmUrl(WALKTHROUGH_FILM, 'en'),
+    featureFilmUrl(INTRO_FILM, 'en'),
   );
 });

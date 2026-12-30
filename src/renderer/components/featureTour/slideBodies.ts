@@ -66,7 +66,7 @@ import {
   WatchSlide,
 } from './release25';
 import WalkthroughSlide from './WalkthroughSlide';
-import WALKTHROUGH_FILM from './walkthroughFilm';
+import { WALKTHROUGH_SLIDE } from './walkthroughFilm';
 import {
   AutoEqSlide,
   DynamicsSlide,
@@ -155,7 +155,7 @@ const SLIDE_BODIES: Readonly<
   'song-sound': SongsSlide,
   'de-esser': DeEsserSlide,
   'studio-chat': StudioChatSlide,
-  [WALKTHROUGH_FILM]: WalkthroughSlide,
+  [WALKTHROUGH_SLIDE]: WalkthroughSlide,
   'karaoke-background': KaraokeBackgroundSlide,
   'tray-start': TraySlide,
   languages: LanguagesSlide,

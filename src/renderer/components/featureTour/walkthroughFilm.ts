@@ -1,6 +1,11 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-/** The walkthrough film's id, and its slide's: apart from both, for the list. */
-const WALKTHROUGH_FILM = 'walkthrough';
+/** The slide's id, which is permanent: apart from the slide, for the list. */
+export const WALKTHROUGH_SLIDE = 'walkthrough';
 
-export default WALKTHROUGH_FILM;
+/**
+ * The introduction film's id, on that slide, behind 2.5's Watch key and in
+ * Help's first chapter. A new film takes a new name (`helpFilms.ts`): the
+ * published versions go on playing the old one at its own address.
+ */
+export const INTRO_FILM = 'how-it-works';

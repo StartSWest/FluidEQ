@@ -14,7 +14,7 @@ import HelpChapter from 'renderer/help/HelpChapter';
 import { HelpDrawsContext } from 'renderer/help/HelpColumn';
 import HelpFilm from 'renderer/help/HelpFilm';
 import HELP_FILMS, { FILMS_AWAY } from 'renderer/help/helpFilms';
-import WALKTHROUGH_FILM from 'renderer/components/featureTour/walkthroughFilm';
+import { INTRO_FILM } from 'renderer/components/featureTour/walkthroughFilm';
 import FILM_POSTERS from 'renderer/components/featureTour/filmPosters';
 import {
   FEATURE_FILMS,
@@ -153,7 +153,7 @@ it('places only films that exist, under topics the guide has', () => {
         FILMS_AWAY.includes(id) ||
         onSlides.has(id) ||
         // The two films opened by a Watch key rather than a slide's frame.
-        id === WALKTHROUGH_FILM ||
+        id === INTRO_FILM ||
         id === VISUALS_FILM,
     ).toBe(true),
   );

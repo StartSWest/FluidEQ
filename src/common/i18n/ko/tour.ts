@@ -541,12 +541,12 @@ const tour = {
     '그런 다음 모양을 다듬으세요. 조각 수로 막대 개수를 정하고 색상, 간격, 움직임도 직접 설정할 수 있습니다.',
   'tour.film.looks.save':
     '저장을 누르면 내 스타일로 보관할 수 있고 파일로 공유할 수도 있습니다.',
-  'tour.walkthrough.kicker': '전체 둘러보기',
-  'tour.walkthrough.title': '비디오 하나로 보는 FluidEQ의 모든 것',
+  'tour.walkthrough.kicker': '가이드 투어',
+  'tour.walkthrough.title': '비디오 하나로 보는 FluidEQ의 작동 방식',
   'tour.walkthrough.subtitle': '처음부터 끝까지 보기',
   'tour.walkthrough.lead':
-    '처음 끌어 보는 밴드부터 장면까지, FluidEQ가 하는 모든 것을 안내합니다. 각 부분을 쓰는 방법은 음성으로 설명합니다.',
-  'tour.film.walkthrough.intro': '비디오 하나로 보는 FluidEQ의 모든 것',
+    '처음 끌어 보는 밴드부터 시작해 FluidEQ가 어떻게 작동하는지 안내합니다. 각 부분은 음성으로 설명합니다.',
+  'tour.film.walkthrough.intro': '비디오 하나로 보는 FluidEQ의 작동 방식',
   'tour.film.engine.intro':
     'FluidEQ에는 자체 오디오 엔진이 있습니다. 컴퓨터에서 재생되는 모든 소리에 EQ와 DSP 랙을 적용합니다.',
   'tour.film.engine.choose':

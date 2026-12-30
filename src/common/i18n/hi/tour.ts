@@ -592,12 +592,12 @@ const tour: Partial<Dictionary> = {
     'फिर उसे आकार दें। खंड तय करता है कि कितने बार हों, और रंग, खाली जगह और गति भी आप चुनते हैं।',
   'tour.film.looks.save':
     'इसे अपने रूप के तौर पर रखने के लिए सहेजें दबाएँ, या इसे फ़ाइल के रूप में साझा करें।',
-  'tour.walkthrough.kicker': 'पूरा टूर',
-  'tour.walkthrough.title': 'पूरा FluidEQ, एक ही वीडियो में',
+  'tour.walkthrough.kicker': 'गाइडेड टूर',
+  'tour.walkthrough.title': 'FluidEQ कैसे काम करता है, एक ही वीडियो में',
   'tour.walkthrough.subtitle': 'शुरू से अंत तक देखें',
   'tour.walkthrough.lead':
-    'FluidEQ जो कुछ भी करता है, उसका एक गाइडेड टूर, आपके खींचे गए पहले बैंड से लेकर सीन तक, एक आवाज़ के साथ जो बताती है कि हर हिस्से का इस्तेमाल कैसे करें।',
-  'tour.film.walkthrough.intro': 'पूरा FluidEQ, एक ही वीडियो में',
+    'FluidEQ कैसे काम करता है, इसका एक गाइडेड टूर, आपके खींचे गए पहले बैंड से शुरू करके, एक आवाज़ के साथ जो हर हिस्सा समझाती है।',
+  'tour.film.walkthrough.intro': 'FluidEQ कैसे काम करता है, एक ही वीडियो में',
   'tour.film.engine.intro':
     'FluidEQ का अपना ऑडियो इंजन है। यह आपका EQ और DSP रैक कंप्यूटर पर बजने वाली हर चीज़ तक पहुँचाता है।',
   'tour.film.engine.choose':

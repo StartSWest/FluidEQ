@@ -8,7 +8,7 @@ it under the terms of the GNU General Public License version 3 or later.
 
 import type { TranslationKey } from '../../../common/i18n';
 import { featureTourKey, type TTourPart } from '../../../common/featureTour';
-import WALKTHROUGH_FILM from './walkthroughFilm';
+import { WALKTHROUGH_SLIDE } from './walkthroughFilm';
 import { GET_PLUS_SLIDE, PLUS_TAB_SLIDE } from './getPlusOffer';
 
 /**
@@ -256,7 +256,7 @@ const RELEASE_21: TSlideEntry[] = [
  */
 const RELEASE_22: TSlideEntry[] = [
   {
-    id: WALKTHROUGH_FILM,
+    id: WALKTHROUGH_SLIDE,
     titleKey: 'tour.walkthrough.title',
     subtitleKey: 'tour.walkthrough.subtitle',
   },
@@ -673,7 +673,7 @@ const NEW_BY_RELEASE: Record<string, ITourSlide[]> = {
     ...RELEASE_24,
     ...RELEASE_23,
     // The walkthrough film opens from 2.5's first page, so it is not shown twice.
-    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_FILM),
+    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_SLIDE),
     ...RELEASE_21.filter((entry) => !RELEASE_23.includes(entry)),
     ...RELEASE_20.filter(
       (entry) => !RELEASE_21.includes(entry) && !RELEASE_23.includes(entry),
@@ -695,7 +695,7 @@ const NEW_BY_RELEASE: Record<string, ITourSlide[]> = {
     ...RELEASE_24,
     ...RELEASE_23,
     // The walkthrough film opens from 2.5's first page, so it is not shown twice.
-    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_FILM),
+    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_SLIDE),
     ...RELEASE_21.filter((entry) => !RELEASE_23.includes(entry)),
     ...RELEASE_20.filter(
       (entry) => !RELEASE_21.includes(entry) && !RELEASE_23.includes(entry),
@@ -712,7 +712,7 @@ const NEW_BY_RELEASE: Record<string, ITourSlide[]> = {
     ...RELEASE_24,
     ...RELEASE_23,
     // The walkthrough film opens from 2.5's first page, so it is not shown twice.
-    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_FILM),
+    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_SLIDE),
     ...RELEASE_21.filter((entry) => !RELEASE_23.includes(entry)),
     ...RELEASE_20.filter(
       (entry) => !RELEASE_21.includes(entry) && !RELEASE_23.includes(entry),
@@ -729,7 +729,7 @@ const NEW_BY_RELEASE: Record<string, ITourSlide[]> = {
     ...RELEASE_24,
     ...RELEASE_23,
     // The walkthrough film opens from 2.5's first page, so it is not shown twice.
-    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_FILM),
+    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_SLIDE),
     ...RELEASE_21.filter((entry) => !RELEASE_23.includes(entry)),
     ...RELEASE_20.filter(
       (entry) => !RELEASE_21.includes(entry) && !RELEASE_23.includes(entry),
@@ -746,7 +746,7 @@ const NEW_BY_RELEASE: Record<string, ITourSlide[]> = {
     // Earlier features remain discoverable without being announced again.
     ...RELEASE_23,
     // The walkthrough film opens from 2.5's first page, so it is not shown twice.
-    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_FILM),
+    ...RELEASE_22.filter((entry) => entry.id !== WALKTHROUGH_SLIDE),
     ...RELEASE_21.filter((entry) => !RELEASE_23.includes(entry)),
     ...RELEASE_20.filter(
       (entry) => !RELEASE_21.includes(entry) && !RELEASE_23.includes(entry),
