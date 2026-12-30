@@ -68,6 +68,13 @@ export const WINDOW_HIDE_FOR_SWITCH_CHANNEL = 'window-hide-for-switch';
 export const WINDOW_REVEAL_CHANNEL = 'window-reveal';
 
 /**
+ * Main's word that the other mode was asked for outside the page, in the
+ * tray's menu: `[mode]`. The page switches as its own switch does
+ * (`main/windowSwitch.ts`).
+ */
+export const WINDOW_SWITCH_CHANNEL = 'window-switch';
+
+/**
  * Asked by the page with the player drawn and not yet shown: what the app it
  * was has let go of is collected (`main/pageSweep.ts`), and answered once it
  * is.

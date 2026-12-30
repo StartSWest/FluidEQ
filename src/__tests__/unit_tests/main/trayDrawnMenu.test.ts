@@ -93,14 +93,19 @@ jest.mock('main/trayMenu', () => ({
 /* eslint-disable global-require, @typescript-eslint/no-var-requires */
 type TrayModule = typeof import('../../../main/tray');
 
-const setMode = jest.fn(async () => undefined);
+const switchTo = jest.fn(async (_mode: string, open: () => void) => open());
 let mode: 'app' | 'player' = 'app';
 const deps = {
   getMainWindow: () => null as BrowserWindow | null,
   onInstallUpdate: jest.fn(),
   onCheckForUpdates: jest.fn(),
   onRecoverWindow: jest.fn(),
-  drawnMenu: { power: jest.fn(), mode: () => mode, setMode, version: '2.7.0' },
+  drawnMenu: {
+    power: jest.fn(),
+    mode: () => mode,
+    switchTo,
+    version: '2.7.0',
+  },
 };
 
 const platform = Object.getOwnPropertyDescriptor(process, 'platform');
@@ -211,10 +216,10 @@ describe("the tray's menu, drawn by FluidEQ", () => {
     expect(deps.onRecoverWindow).toHaveBeenCalledTimes(1);
 
     handed?.run.mode();
-    expect(setMode).toHaveBeenLastCalledWith('player');
+    expect(switchTo).toHaveBeenLastCalledWith('player', expect.any(Function));
     mode = 'player';
     handed?.run.mode();
-    expect(setMode).toHaveBeenLastCalledWith('app');
+    expect(switchTo).toHaveBeenLastCalledWith('app', expect.any(Function));
 
     expect(tray.isAppQuitting()).toBe(false);
     handed?.run.quit();
@@ -228,10 +233,7 @@ describe("the tray's menu, drawn by FluidEQ", () => {
     const tray = loadTray();
     tray.setUpTray(deps);
     await handed?.showApp();
-    expect(setMode).not.toHaveBeenCalled();
-    mode = 'player';
-    await handed?.showApp();
-    expect(setMode).toHaveBeenCalledWith('app');
+    expect(switchTo).toHaveBeenLastCalledWith('app', expect.any(Function));
   });
 
   it("opens Windows' own menu when FluidEQ's cannot be made", () => {

@@ -99,6 +99,7 @@ import { registerKaraokeIpc } from './ipc/karaoke';
 import { registerWindowIpc } from './ipc/window';
 import { hearTrayMenuWindow, lastWindowColours } from './trayMenu';
 import { createWindowModes } from './windowMode';
+import { createWindowSwitch } from './windowSwitch';
 import { createWindowZoom } from './windowZoom';
 import { registerFiltersIpc } from './ipc/filters';
 import registerBandDesignsIpc from './ipc/bandDesigns';
@@ -859,7 +860,7 @@ registerOutOfSightIpc({
     megabytesOf(app.getAppMetrics(), page.getOSProcessId()),
   colours: lastWindowColours,
 });
-registerWindowIpc({
+const { hideForSwitch, nextSwitch } = registerWindowIpc({
   getMainWindow,
   sendWindowState: placement.sendWindowState,
   getWindowState: () => placement.windowStateOf(mainWindow),
@@ -1581,10 +1582,13 @@ const onAppReady = async () => {
       drawnMenu: {
         power: () => pressPower(false),
         mode: () => windowModes.mode(),
-        setMode: (mode) =>
-          mainWindow && !mainWindow.isDestroyed()
-            ? windowModes.setMode(mainWindow, mode)
-            : Promise.resolve(),
+        switchTo: createWindowSwitch({
+          getMainWindow,
+          mode: windowModes.mode,
+          setMode: windowModes.setMode,
+          hideForSwitch,
+          nextSwitch,
+        }),
         version: appVersion(),
       },
       // The full app, in the middle of the screen. Both halves matter: a

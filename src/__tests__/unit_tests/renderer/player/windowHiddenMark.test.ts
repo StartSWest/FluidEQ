@@ -15,8 +15,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import {
   WINDOW_HIDE_FOR_SWITCH_CHANNEL,
   WINDOW_REVEAL_CHANNEL,
+  WINDOW_SWITCH_CHANNEL,
 } from 'common/windowMode';
-import { setWindowMode } from 'renderer/player/windowModeStore';
+import { renderHook } from '@testing-library/react';
+import { setWindowMode, useWindowMode } from 'renderer/player/windowModeStore';
 
 const root = document.documentElement;
 const isMarked = () => root.hasAttribute('data-window-hidden');
@@ -24,8 +26,10 @@ const isMarked = () => root.hasAttribute('data-window-hidden');
 let answer: { resolve: (mode: string) => void; reject: (error: Error) => void };
 const sent: { channel: string; isMarked: boolean }[] = [];
 let sweep: (() => Promise<boolean>) | undefined;
+const heard = new Map<string, (...args: unknown[]) => void>();
 
 beforeEach(() => {
+  heard.clear();
   sent.length = 0;
   sweep = undefined;
   root.removeAttribute('data-window-hidden');
@@ -43,7 +47,10 @@ beforeEach(() => {
         // A main from before `contentSize` gives nothing to wait on.
         getWindowState: () =>
           Promise.resolve({ mode: 'player', isPinned: false }),
-        on: () => () => undefined,
+        on: (channel: string, listener: (...args: unknown[]) => void) => {
+          heard.set(channel, listener);
+          return () => heard.delete(channel);
+        },
         get sweepWindowPage() {
           return sweep;
         },
@@ -65,6 +72,19 @@ describe('the window marked hidden for a switch', () => {
     const reveal = sent.find((one) => one.channel === WINDOW_REVEAL_CHANNEL);
     expect(reveal?.isMarked).toBe(true);
     expect(isMarked()).toBe(false);
+  });
+
+  it("makes the tray menu's switch as its own: off the screen first", async () => {
+    const { unmount } = renderHook(() => useWindowMode());
+    const ask = heard.get(WINDOW_SWITCH_CHANNEL);
+    ask?.('elsewhere');
+    expect(sent).toEqual([]);
+    ask?.('player');
+    expect(sent).toEqual([
+      { channel: WINDOW_HIDE_FOR_SWITCH_CHANNEL, isMarked: true },
+    ]);
+    unmount();
+    expect(heard.size).toBe(0);
   });
 
   it('has what the app let go of collected before the player is shown', async () => {

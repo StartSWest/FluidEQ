@@ -12,6 +12,7 @@ import {
   WINDOW_HIDE_FOR_SWITCH_CHANNEL,
   WINDOW_MODE_PARAM,
   WINDOW_REVEAL_CHANNEL,
+  WINDOW_SWITCH_CHANNEL,
 } from 'common/windowMode';
 import type { IWindowState, TWindowMode } from 'common/windowMode';
 import fitTypeToScreen from '../utils/screenText';
@@ -110,9 +111,20 @@ const subscribe = (listener: () => void) => {
   if (!stopListening) {
     const bridge = window.electron?.ipcRenderer;
     if (bridge) {
-      stopListening = bridge.on('window-state-changed', (...args: unknown[]) =>
-        publish(args[0] as Partial<IWindowState> | undefined),
-      );
+      const stops = [
+        bridge.on('window-state-changed', (...args: unknown[]) =>
+          publish(args[0] as Partial<IWindowState> | undefined),
+        ),
+        // Asked for in the tray's menu, and made as the switch in the
+        // titlebar makes it.
+        bridge.on(WINDOW_SWITCH_CHANNEL, (mode: unknown) => {
+          if (mode === 'app' || mode === 'player') {
+            // eslint-disable-next-line @typescript-eslint/no-use-before-define -- runs on a message, long after the module has loaded
+            setWindowMode(mode).catch(() => undefined);
+          }
+        }),
+      ];
+      stopListening = () => stops.forEach((stop) => stop());
       bridge
         .getWindowState()
         .then(publish)

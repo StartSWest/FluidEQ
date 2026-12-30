@@ -24,6 +24,7 @@ import { PRODUCT_NAME } from '../common/branding';
 import { DEFAULT_LOCALE, LocaleCode, translate } from '../common/i18n';
 import type { ITaskbarIconImage } from '../common/taskbarIcon';
 import type { TWindowMode } from '../common/windowMode';
+import type { TSwitchWindow } from './windowSwitch';
 import { createTrayMenu, type ITrayMenu } from './trayMenu';
 import { aboutToOpen } from './windowReturn';
 
@@ -400,7 +401,8 @@ export interface ITrayDeps {
     /** The menu's power switch, pressed (`powerSwitch.ts`). */
     power: () => void;
     mode: () => TWindowMode;
-    setMode: (mode: TWindowMode) => Promise<unknown>;
+    /** The window forward, by the way given, as the mode given. */
+    switchTo: TSwitchWindow;
     version: string;
   };
 }
@@ -606,7 +608,7 @@ export const setTrayUpdateReady = (
 const makeDrawnMenu = (
   icon: Tray,
   getMainWindow: () => BrowserWindow | null,
-  { power, mode, setMode, version }: NonNullable<ITrayDeps['drawnMenu']>,
+  { power, mode, switchTo, version }: NonNullable<ITrayDeps['drawnMenu']>,
 ): ITrayMenu => {
   const menu = createTrayMenu({
     getMainWindow,
@@ -635,8 +637,9 @@ const makeDrawnMenu = (
       power,
       open: () => revealWindow(getMainWindow),
       mode: () => {
-        revealWindow(getMainWindow);
-        setMode(mode() === 'player' ? 'app' : 'player').catch((error) =>
+        switchTo(mode() === 'player' ? 'app' : 'player', () =>
+          revealWindow(getMainWindow),
+        ).catch((error) =>
           log.warn('The tray menu could not switch the window', error),
         );
       },
@@ -651,12 +654,7 @@ const makeDrawnMenu = (
         app.quit();
       },
     },
-    showApp: async () => {
-      revealWindow(getMainWindow);
-      if (mode() === 'player') {
-        await setMode('app');
-      }
-    },
+    showApp: () => switchTo('app', () => revealWindow(getMainWindow)),
     onFailed: () => {
       if (!icon.isDestroyed()) {
         icon.popUpContextMenu(buildMenu(getMainWindow));
