@@ -11,7 +11,7 @@ on:
   pull_request:
 
 jobs:
-  test:
+  checks:
     runs-on: windows-latest
 
     steps:
@@ -58,9 +58,6 @@ jobs:
       - name: Build production bundles
         run: pnpm build
 
-      - name: Run unit tests
-        run: pnpm test:unit --runInBand
-
       - name: Render factory music DSP and verify Gaming Lab profiles
         run: |
           pnpm test:music
@@ -72,3 +69,38 @@ jobs:
 
       - name: Validate the bundled OPRA library
         run: pnpm test:opra
+
+  # Every unit test, in parts that run side by side: in one piece they took over
+  # an hour. Each part builds first, since Jest does not start without a build,
+  # and a failure in one part lets the others finish and say theirs.
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out FluidEQ
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.7.0
+          run_install: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production bundles
+        run: pnpm build
+
+      - name: Run unit tests
+        run: pnpm test:unit --runInBand --shard=${{ matrix.part }}/${{ strategy.job-total }}

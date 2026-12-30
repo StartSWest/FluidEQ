@@ -74,7 +74,18 @@ const bench = async () => {
   };
 };
 
+// Every edit at a moment of its own, as by hand: this file makes two in less
+// than the millisecond their stamps are told apart by.
+let clock: jest.SpyInstance;
+afterEach(() => clock.mockRestore());
+
 beforeEach(() => {
+  let moment = Date.UTC(2026, 0, 1);
+  const stamp = Date.prototype.toISOString;
+  clock = jest.spyOn(Date.prototype, 'toISOString').mockImplementation(() => {
+    moment += 1;
+    return stamp.call(new Date(moment));
+  });
   save.mockClear();
   window.localStorage.clear();
   window.electron = {
