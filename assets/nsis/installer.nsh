@@ -97,6 +97,24 @@
   FileClose $9
 !macroend
 
+; The window is made and nothing is shown or done yet. MUI reads this when it is
+; given its languages, before `customHeader`, hence up here.
+!ifndef BUILD_UNINSTALLER
+  !define MUI_CUSTOMFUNCTION_GUIINIT CheckRoom
+!endif
+
+; What is free for this person where the folder is, in MB, in $1. Empty when
+; Windows does not say: then setup goes on.
+!macro FreeMB FOLDER
+  System::Call 'kernel32::GetDiskFreeSpaceEx(t "${FOLDER}", *l .r1, p 0, p 0) i .r0'
+  ${If} $0 == 0
+    StrCpy $1 ""
+  ${Else}
+    System::Int64Op $1 / 1048576
+    Pop $1
+  ${EndIf}
+!macroend
+
 ; Record the engine the user chose, where the app reads it on every launch.
 ;
 ; The shape is `IAudioEnginePreference` from src/common/audioEngine.ts and it
@@ -316,6 +334,64 @@
     ; MUI_PAGE_INSTFILES, so this one comes after the files.
     Page custom ClosePageCreate ClosePageLeave
 
+    ; Setup unpacks the app in the temporary folder and copies it from there,
+    ; and before that it takes out the version that is installed. With no room
+    ; for it all it would leave a computer without FluidEQ, so this comes
+    ; before anything is touched. In MB. An update that nobody is watching
+    ; gives up in silence, and opens the FluidEQ that is there.
+    Function CheckRoom
+      FileOpen $0 "$EXEPATH" r
+      FileSeek $0 0 END $6
+      FileClose $0
+      ; What it carries packed, and what it is once unpacked.
+      IntOp $6 $6 / 1048576
+      IntOp $7 ${APP_64_UNPACKED_SIZE} / 1024
+      ; What the version that is taken out gives back: not measured yet.
+      StrCpy $8 ""
+
+      again:
+        StrCpy $3 $TEMP 2
+        StrCpy $9 $INSTDIR 2
+        IntOp $4 $6 + $7
+        IntOp $4 $4 + 50
+        ${If} $3 == $9
+          IntOp $4 $4 + $7
+          IntOp $4 $4 - $8
+        ${EndIf}
+        !insertmacro FreeMB "$TEMP"
+        ${If} $1 != ""
+        ${AndIf} $1 < $4
+          Goto short
+        ${EndIf}
+        ${If} $3 == $9
+          Return
+        ${EndIf}
+        StrCpy $3 $9
+        IntOp $4 $7 + 50
+        IntOp $4 $4 - $8
+        !insertmacro FreeMB "$9\"
+        ${If} $1 == ""
+        ${OrIf} $1 >= $4
+          Return
+        ${EndIf}
+
+      short:
+        ; Measured only now: it takes seconds, and the window waits for it.
+        ${If} $8 == ""
+          ${GetSize} "$INSTDIR" "/S=0M" $8 $0 $1
+          IntOp $8 $8 + 0
+          Goto again
+        ${EndIf}
+        !insertmacro InstallLog "NO ROOM: $4 MB needed on $3, $1 MB free. Nothing was changed."
+        MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(NoRoom)" /SD IDCANCEL IDRETRY again
+        ${If} ${isForceRun}
+        ${AndIf} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+          ${StdUtils.ExecShellAsUser} $0 "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "open" ""
+        ${EndIf}
+        SetErrorLevel 2
+        Quit
+    FunctionEnd
+
     ; "no" when the app's files did not all arrive.
     Var FilesWhole
 
@@ -335,6 +411,19 @@
       ${OrIfNot} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
         StrCpy $FilesWhole "no"
       ${EndIf}
+    FunctionEnd
+
+    ; Setup gave up half-way: the disk filled while it was unpacking. What was
+    ; unpacking has named the file, and the window waits to be closed; this
+    ; runs then, and says that FluidEQ is not installed and what to do.
+    Function .onInstFailed
+      !insertmacro InstallLog "FAILED: setup stopped before the end."
+      ${IfNot} ${Silent}
+        SpiderBanner::Destroy
+        MessageBox MB_OK|MB_ICONEXCLAMATION "$(FailTitle)$\r$\n$\r$\n$(FailSubtitle) $(FailHint)"
+      ${EndIf}
+      SetErrorLevel 2
+      Quit
     FunctionEnd
 
     Var ClosePageDialog
@@ -444,6 +533,11 @@
 ; default can be set for them.
 !macro customInit
   StrCpy $EngineChoice "keep"
+  ; With a window it waits for the window (MUI_CUSTOMFUNCTION_GUIINIT): the
+  ; language just chosen is not in use before this function ends.
+  ${If} ${Silent}
+    Call CheckRoom
+  ${EndIf}
 !macroend
 
 ; The Equalizer APO installer this build was made with

@@ -71,6 +71,20 @@ describe("setup's last page", () => {
     expect(code).toContain(`!define APO_SETUP_KB ${Math.ceil(bytes / 1024)}`);
   });
 
+  it('asks for room before anything is touched, with a window or without', () => {
+    expect(code).toContain('!define MUI_CUSTOMFUNCTION_GUIINIT CheckRoom');
+    expect(body('!macro customInit', '!macroend').join(' ')).toContain(
+      `${define('If')} ${define('Silent')} Call CheckRoom ${define('EndIf')}`,
+    );
+    const check = body('Function CheckRoom', 'FunctionEnd');
+    const update = check.indexOf(`${define('If')} ${define('isForceRun')}`);
+    // An update nobody watches has no Retry to press: it gives up, and the
+    // app that asked for it comes back.
+    expect(check.join(' ')).toContain('/SD IDCANCEL IDRETRY again');
+    expect(update).toBeGreaterThan(-1);
+    expect(update).toBeLessThan(check.indexOf('Quit'));
+  });
+
   it('opens the app on Close, with the box ticked to begin with', () => {
     expect(code).toContain('Page custom ClosePageCreate ClosePageLeave');
     expect(body('Function ClosePageCreate', 'FunctionEnd')).toContain(

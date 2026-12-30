@@ -298,4 +298,18 @@ LangString FailHint ${LANG_RUSSIAN} "Убедитесь, что на диске 
 LangString FailHint ${LANG_JAPANESE} "ディスクに空き容量があることを確認し、このウィンドウを閉じて、もう一度インストーラーを開いてください。"
 LangString FailHint ${LANG_GERMAN} "Prüfen Sie, ob auf dem Datenträger Speicherplatz frei ist, schließen Sie dieses Fenster und öffnen Sie das Installationsprogramm erneut."
 LangString FailHint ${LANG_ITALIAN} "Controlla che sul disco ci sia spazio libero, chiudi questa finestra e riapri il programma di installazione."
+
+; Before anything is touched: $3 is the drive, $4 the MB needed, $1 the MB free.
+LangString NoRoom ${LANG_ENGLISH} "There is not enough room on drive $3$\r$\n$\r$\nFluidEQ needs $4 MB free to install, and there are $1 MB. Nothing has been changed. Free some space and try again."
+LangString NoRoom ${LANG_SIMPCHINESE} "驱动器 $3 空间不足$\r$\n$\r$\n安装 FluidEQ 需要 $4 MB 可用空间，目前只有 $1 MB。尚未做任何更改。请腾出一些空间，然后重试。"
+LangString NoRoom ${LANG_TRADCHINESE} "磁碟機 $3 空間不足$\r$\n$\r$\n安裝 FluidEQ 需要 $4 MB 可用空間，目前只有 $1 MB。尚未進行任何變更。請釋出一些空間，然後再試一次。"
+LangString NoRoom ${LANG_KOREAN} "$3 드라이브에 공간이 부족합니다$\r$\n$\r$\nFluidEQ를 설치하려면 $4 MB의 여유 공간이 필요하지만 현재 $1 MB만 있습니다. 변경된 것은 없습니다. 공간을 확보한 다음 다시 시도하세요."
+LangString NoRoom ${LANG_HINDI} "ड्राइव $3 पर पर्याप्त जगह नहीं है$\r$\n$\r$\nFluidEQ इंस्टॉल करने के लिए $4 MB खाली जगह चाहिए, और अभी $1 MB है। कुछ भी बदला नहीं गया है। कुछ जगह खाली करें और फिर से प्रयास करें।"
+LangString NoRoom ${LANG_SPANISHINTERNATIONAL} "No hay espacio suficiente en la unidad $3$\r$\n$\r$\nFluidEQ necesita $4 MB libres para instalarse y hay $1 MB. No se ha cambiado nada. Libera espacio y vuelve a intentarlo."
+LangString NoRoom ${LANG_FRENCH} "Il n’y a pas assez de place sur le lecteur $3$\r$\n$\r$\nFluidEQ a besoin de $4 Mo libres pour s’installer, et il y en a $1. Rien n’a été modifié. Libérez de l’espace, puis réessayez."
+LangString NoRoom ${LANG_PORTUGUESEBR} "Não há espaço suficiente na unidade $3$\r$\n$\r$\nO FluidEQ precisa de $4 MB livres para ser instalado, e há $1 MB. Nada foi alterado. Libere espaço e tente de novo."
+LangString NoRoom ${LANG_RUSSIAN} "Недостаточно места на диске $3$\r$\n$\r$\nДля установки FluidEQ нужно $4 МБ свободного места, а есть $1 МБ. Ничего не изменено. Освободите место и повторите попытку."
+LangString NoRoom ${LANG_JAPANESE} "ドライブ $3 の空き容量が足りません$\r$\n$\r$\nFluidEQ のインストールには $4 MB の空き容量が必要ですが、現在は $1 MB です。まだ何も変更されていません。空き容量を増やして、もう一度お試しください。"
+LangString NoRoom ${LANG_GERMAN} "Auf Laufwerk $3 ist nicht genug Platz$\r$\n$\r$\nFluidEQ braucht zum Installieren $4 MB freien Speicherplatz, vorhanden sind $1 MB. Es wurde nichts geändert. Geben Sie Speicherplatz frei und versuchen Sie es erneut."
+LangString NoRoom ${LANG_ITALIAN} "Non c’è abbastanza spazio sull’unità $3$\r$\n$\r$\nPer installare FluidEQ servono $4 MB liberi e ce ne sono $1. Non è stato modificato nulla. Libera spazio e riprova."
 !macroend
