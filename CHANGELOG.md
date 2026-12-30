@@ -78,6 +78,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   longer blink.
 - A past chat in a read-only folder, as OneDrive makes them, is deleted like
   any other.
+- The Terms open at their beginning from the sign-in window too. Without an
+  account, their first half could not be reached.
 - Security improvements.
 
 ### Scenes
