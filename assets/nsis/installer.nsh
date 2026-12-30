@@ -316,9 +316,29 @@
     ; MUI_PAGE_INSTFILES, so this one comes after the files.
     Page custom ClosePageCreate ClosePageLeave
 
+    ; "no" when the app's files did not all arrive.
+    Var FilesWhole
+
+    ; What is in the folder against what electron-builder packed, both in KB.
+    ; An install has a little more, its uninstaller, and never less. The folder's
+    ; own figure is rounded down, hence the one KB.
+    Function CheckFilesWhole
+      StrCpy $FilesWhole "yes"
+      ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
+      IntOp $0 $0 + 1
+      ; An antivirus may take Equalizer APO's unsigned installer away, and
+      ; FluidEQ works without it: its own path below says when it is missing.
+      ${IfNot} ${FileExists} "$INSTDIR\resources\equalizer-apo\equalizer-apo-setup.exe"
+        IntOp $0 $0 + ${APO_SETUP_KB}
+      ${EndIf}
+      ${If} $0 < ${APP_64_UNPACKED_SIZE}
+      ${OrIfNot} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+        StrCpy $FilesWhole "no"
+      ${EndIf}
+    FunctionEnd
+
     Var ClosePageDialog
     Var ClosePageOpen
-    Var ClosePageIcon
     Var ClosePageFont
 
     Function ClosePageCreate
@@ -329,22 +349,32 @@
         Abort
       ${EndIf}
 
-      !insertmacro MUI_HEADER_TEXT "$(CloseTitle)" "$(CloseSubtitle)"
+      ${If} $FilesWhole == "no"
+        !insertmacro MUI_HEADER_TEXT "$(FailTitle)" "$(FailSubtitle)"
+      ${Else}
+        !insertmacro MUI_HEADER_TEXT "$(CloseTitle)" "$(CloseSubtitle)"
+      ${EndIf}
 
       nsDialogs::Create 1018
       Pop $ClosePageDialog
       ${If} $ClosePageDialog == error
-        Call OpenFluidEq
+        ${If} $FilesWhole != "no"
+          Call OpenFluidEq
+        ${EndIf}
         Abort
       ${EndIf}
 
-      ; The installed program's own icon, at the size it is drawn here: the
-      ; installer's is loaded at 32 pixels and would be stretched.
       ${NSD_CreateIcon} 0u 6u 32u 32u ""
       Pop $0
-      System::Call 'user32::PrivateExtractIcons(t "$INSTDIR\${APP_EXECUTABLE_FILENAME}", i 0, i 48, i 48, *p .r1, p 0, i 1, i 0) i .r2'
-      StrCpy $ClosePageIcon $1
-      SendMessage $0 ${STM_SETIMAGE} ${IMAGE_ICON} $ClosePageIcon
+      ${If} $FilesWhole == "no"
+        ; Windows' own warning sign (IDI_WARNING), shared.
+        System::Call 'user32::LoadImage(p 0, p 32515, i ${IMAGE_ICON}, i 48, i 48, i 0x8000) p .r1'
+      ${Else}
+        ; The installed program's own icon, at the size it is drawn here: the
+        ; installer's is loaded at 32 pixels and would be stretched.
+        System::Call 'user32::PrivateExtractIcons(t "$INSTDIR\${APP_EXECUTABLE_FILENAME}", i 0, i 48, i 48, *p .r1, p 0, i 1, i 0) i .r2'
+      ${EndIf}
+      SendMessage $0 ${STM_SETIMAGE} ${IMAGE_ICON} $1
 
       ${NSD_CreateLabel} 40u 8u 260u 16u "${PRODUCT_NAME} ${VERSION}"
       Pop $0
@@ -353,14 +383,19 @@
       CreateFont $ClosePageFont "Segoe UI" 14 700
       SendMessage $0 ${WM_SETFONT} $ClosePageFont 1
 
-      ${NSD_CreateLabel} 40u 26u 260u 20u "$(CloseHint)"
-      Pop $0
+      ${If} $FilesWhole == "no"
+        ; No box: there is nothing to open.
+        ${NSD_CreateLabel} 40u 26u 260u 60u "$(FailHint)"
+        Pop $0
+      ${Else}
+        ${NSD_CreateLabel} 40u 26u 260u 20u "$(CloseHint)"
+        Pop $0
+        ${NSD_CreateCheckbox} 40u 52u 260u 12u "$(CloseOpen)"
+        Pop $ClosePageOpen
+        ${NSD_Check} $ClosePageOpen
+      ${EndIf}
 
-      ${NSD_CreateCheckbox} 40u 52u 260u 12u "$(CloseOpen)"
-      Pop $ClosePageOpen
-      ${NSD_Check} $ClosePageOpen
-
-      ; Installed: there is nothing to go back to and nothing left to cancel,
+      ; Over: there is nothing to go back to and nothing left to cancel,
       ; and Close takes Cancel's place at the right edge. NSIS leaves Cancel off
       ; after the files, and the window's own × with it, so Close is the one way
       ; out and the box is always what decides. (0x15: no resize, no reorder, no
@@ -379,11 +414,14 @@
       SendMessage $0 ${WM_SETTEXT} 0 "STR:$(CloseButton)"
       EnableWindow $0 1
 
-      SetErrorLevel 0
+      ${If} $FilesWhole == "no"
+        SetErrorLevel 2
+      ${Else}
+        SetErrorLevel 0
+      ${EndIf}
       ; The permission prompt leaves whatever was behind it in front.
       BringToFront
       nsDialogs::Show
-      System::Call 'user32::DestroyIcon(p $ClosePageIcon)'
     FunctionEnd
 
     Function ClosePageLeave
@@ -411,6 +449,19 @@
 ; The Equalizer APO installer this build was made with
 ; (`src/common/equalizerApoInstaller.ts`).
 !define APO_SETUP_SHA256 "7403be7427bbe1936a40dded082829b6e217fc4f5990fee5cba501f0ae055afa"
+!define APO_SETUP_KB 11700
+
+; The template copies the app and never looks at what arrived. A full disk
+; leaves files out or cut short with no error raised, and setup used to go on:
+; the engine, "installed", an app that does not start. A visible install stops
+; here instead, and its last page says what happened.
+!macro StopIfIncomplete
+  Call CheckFilesWhole
+  ${If} $FilesWhole == "no"
+    !insertmacro InstallLog "INCOMPLETE: FluidEQ's files were not all written to $INSTDIR."
+    !insertmacro WaitToBeClosed
+  ${EndIf}
+!macroend
 
 ; Somebody is at the machine, so setup goes on to its last page (ClosePageCreate)
 ; instead of opening the app and closing itself.
@@ -422,7 +473,7 @@
 !macro WaitToBeClosed
   ${IfNot} ${Silent}
   ${AndIfNot} ${isUpdated}
-    !insertmacro InstallLog "Installed - waiting for somebody to close setup."
+    !insertmacro InstallLog "Waiting for somebody to close setup."
     ; The banner the template laid over the window, and its word to Windows that
     ; a shutdown would interrupt an installation. Both are over.
     SpiderBanner::Destroy
@@ -444,6 +495,7 @@
   ; where they should be, not the absolute path they were at — and the layout
   ; under the install directory is fixed and already known from the build.
   !insertmacro InstallLog "--- FluidEQ ${VERSION} install ---"
+  !insertmacro StopIfIncomplete
 
   ${If} $EngineChoice == "keep"
     ; A silent install, an update, or a machine that has already answered.

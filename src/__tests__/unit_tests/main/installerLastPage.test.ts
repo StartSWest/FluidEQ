@@ -3,9 +3,10 @@
 
 /**
  * Setup waits on its last page until somebody closes it, and opens the app
- * then if the box is ticked. A silent install and an update have nobody to
- * press Close: one that waited would never end, and the app would not come
- * back after an update.
+ * then if the box is ticked. It says so when the app's files did not all
+ * arrive, which the template never looks at. A silent install and an update
+ * have nobody to press Close: one that waited would never end, and the app
+ * would not come back after an update.
  */
 
 import fs from 'fs';
@@ -47,6 +48,27 @@ describe("setup's last page", () => {
     // the template from opening the app and quitting.
     expect(wait.slice(-2)).toEqual(['Return', define('EndIf')]);
     expect(wait).toContain('SetAutoClose true');
+  });
+
+  it('comes before the engine when the files did not all arrive', () => {
+    const install = body('!macro customInstall', '!macroend');
+    const stop = install.indexOf('!insertmacro StopIfIncomplete');
+    expect(stop).toBeGreaterThan(-1);
+    expect(stop).toBeLessThan(
+      install.findIndex((line) => line.includes('$EngineChoice ==')),
+    );
+    expect(body('!macro StopIfIncomplete', '!macroend')).toContain(
+      '!insertmacro WaitToBeClosed',
+    );
+  });
+
+  it("does without Equalizer APO's installer, by its real size", () => {
+    const script = fs.readFileSync(
+      path.join(__dirname, '../../../../.erb/scripts/fetch-equalizer-apo.ts'),
+      'utf8',
+    );
+    const bytes = Number(/APO_INSTALLER_BYTES = (\d+);/.exec(script)?.[1]);
+    expect(code).toContain(`!define APO_SETUP_KB ${Math.ceil(bytes / 1024)}`);
   });
 
   it('opens the app on Close, with the box ticked to begin with', () => {
