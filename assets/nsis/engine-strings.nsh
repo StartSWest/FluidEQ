@@ -1,4 +1,4 @@
-; Everything the engine page and the two engine paths say, in the
+; Everything the engine page, the two engine paths and the last page say, in the
 ; languages the installer is built for (`build.nsis.installerLanguages` in
 ; package.json).
 ;
@@ -190,4 +190,72 @@ LangString EngineRemoveFailed ${LANG_RUSSIAN} "Не удалось удалит�
 LangString EngineRemoveFailed ${LANG_JAPANESE} "FluidEQ Engine を削除できませんでした（コード $2）。$\r$\n$\r$\n後から $3 にある「Remove FluidEQ Engine」で削除できます"
 LangString EngineRemoveFailed ${LANG_GERMAN} "FluidEQ Engine konnte nicht entfernt werden (Code $2).$\r$\n$\r$\nSie können sie später mit „Remove FluidEQ Engine“ entfernen, in $3"
 LangString EngineRemoveFailed ${LANG_ITALIAN} "Non è stato possibile rimuovere FluidEQ Engine (codice $2).$\r$\n$\r$\nPuoi rimuoverlo più tardi con “Remove FluidEQ Engine”, in $3"
+
+; The last page, where setup waits to be closed (ClosePageCreate).
+LangString CloseTitle ${LANG_ENGLISH} "FluidEQ is installed"
+LangString CloseTitle ${LANG_SIMPCHINESE} "FluidEQ 已安装"
+LangString CloseTitle ${LANG_TRADCHINESE} "FluidEQ 已安裝"
+LangString CloseTitle ${LANG_KOREAN} "FluidEQ가 설치되었습니다"
+LangString CloseTitle ${LANG_HINDI} "FluidEQ इंस्टॉल हो गया है"
+LangString CloseTitle ${LANG_SPANISHINTERNATIONAL} "FluidEQ está instalado"
+LangString CloseTitle ${LANG_FRENCH} "FluidEQ est installé"
+LangString CloseTitle ${LANG_PORTUGUESEBR} "O FluidEQ está instalado"
+LangString CloseTitle ${LANG_RUSSIAN} "FluidEQ установлен"
+LangString CloseTitle ${LANG_JAPANESE} "FluidEQ をインストールしました"
+LangString CloseTitle ${LANG_GERMAN} "FluidEQ ist installiert"
+LangString CloseTitle ${LANG_ITALIAN} "FluidEQ è installato"
+
+LangString CloseSubtitle ${LANG_ENGLISH} "Setup has finished."
+LangString CloseSubtitle ${LANG_SIMPCHINESE} "安装已完成。"
+LangString CloseSubtitle ${LANG_TRADCHINESE} "安裝已完成。"
+LangString CloseSubtitle ${LANG_KOREAN} "설치가 끝났습니다."
+LangString CloseSubtitle ${LANG_HINDI} "सेटअप पूरा हो गया है।"
+LangString CloseSubtitle ${LANG_SPANISHINTERNATIONAL} "La instalación ha terminado."
+LangString CloseSubtitle ${LANG_FRENCH} "L’installation est terminée."
+LangString CloseSubtitle ${LANG_PORTUGUESEBR} "A instalação terminou."
+LangString CloseSubtitle ${LANG_RUSSIAN} "Установка завершена."
+LangString CloseSubtitle ${LANG_JAPANESE} "セットアップが完了しました。"
+LangString CloseSubtitle ${LANG_GERMAN} "Die Installation ist abgeschlossen."
+LangString CloseSubtitle ${LANG_ITALIAN} "L’installazione è terminata."
+
+; Its button. NSIS's own word for it is "Beenden" in German and "Fine" in
+; Italian, which is to end, not to close.
+LangString CloseButton ${LANG_ENGLISH} "&Close"
+LangString CloseButton ${LANG_SIMPCHINESE} "关闭(&C)"
+LangString CloseButton ${LANG_TRADCHINESE} "關閉(&C)"
+LangString CloseButton ${LANG_KOREAN} "닫기(&C)"
+LangString CloseButton ${LANG_HINDI} "&बंद करें"
+LangString CloseButton ${LANG_SPANISHINTERNATIONAL} "&Cerrar"
+LangString CloseButton ${LANG_FRENCH} "&Fermer"
+LangString CloseButton ${LANG_PORTUGUESEBR} "&Fechar"
+LangString CloseButton ${LANG_RUSSIAN} "&Закрыть"
+LangString CloseButton ${LANG_JAPANESE} "閉じる(&C)"
+LangString CloseButton ${LANG_GERMAN} "&Schließen"
+LangString CloseButton ${LANG_ITALIAN} "&Chiudi"
+
+LangString CloseHint ${LANG_ENGLISH} "Press Close to leave setup."
+LangString CloseHint ${LANG_SIMPCHINESE} "点击“关闭”退出安装程序。"
+LangString CloseHint ${LANG_TRADCHINESE} "按「關閉」即可離開安裝程式。"
+LangString CloseHint ${LANG_KOREAN} "“닫기”를 누르면 설치 프로그램이 닫힙니다."
+LangString CloseHint ${LANG_HINDI} "सेटअप से बाहर निकलने के लिए “बंद करें” दबाएँ।"
+LangString CloseHint ${LANG_SPANISHINTERNATIONAL} "Pulsa «Cerrar» para salir del instalador."
+LangString CloseHint ${LANG_FRENCH} "Cliquez sur « Fermer » pour quitter l’installation."
+LangString CloseHint ${LANG_PORTUGUESEBR} "Clique em “Fechar” para sair do instalador."
+LangString CloseHint ${LANG_RUSSIAN} "Нажмите «Закрыть», чтобы выйти из программы установки."
+LangString CloseHint ${LANG_JAPANESE} "「閉じる」を押すとセットアップを終了します。"
+LangString CloseHint ${LANG_GERMAN} "Mit „Schließen“ beenden Sie die Installation."
+LangString CloseHint ${LANG_ITALIAN} "Premi “Chiudi” per uscire dall’installazione."
+
+LangString CloseOpen ${LANG_ENGLISH} "Open FluidEQ"
+LangString CloseOpen ${LANG_SIMPCHINESE} "打开 FluidEQ"
+LangString CloseOpen ${LANG_TRADCHINESE} "開啟 FluidEQ"
+LangString CloseOpen ${LANG_KOREAN} "FluidEQ 열기"
+LangString CloseOpen ${LANG_HINDI} "FluidEQ खोलें"
+LangString CloseOpen ${LANG_SPANISHINTERNATIONAL} "Abrir FluidEQ"
+LangString CloseOpen ${LANG_FRENCH} "Ouvrir FluidEQ"
+LangString CloseOpen ${LANG_PORTUGUESEBR} "Abrir o FluidEQ"
+LangString CloseOpen ${LANG_RUSSIAN} "Открыть FluidEQ"
+LangString CloseOpen ${LANG_JAPANESE} "FluidEQ を開く"
+LangString CloseOpen ${LANG_GERMAN} "FluidEQ öffnen"
+LangString CloseOpen ${LANG_ITALIAN} "Apri FluidEQ"
 !macroend

@@ -303,6 +303,101 @@
         StrCpy $EngineChoice "fluid"
       ${EndIf}
     FunctionEnd
+
+    ; The last page: setup waits here until somebody closes it, and opens
+    ; FluidEQ then if the box is still ticked.
+    ;
+    ; The one-click template has no such page. It opened the app and closed
+    ; itself the moment the engine's permission prompt was answered, which reads
+    ; as setup having died in the middle.
+    ;
+    ; Declared here and not beside the engine page at the top: pages run in the
+    ; order they are declared, and `customHeader` is inserted after
+    ; MUI_PAGE_INSTFILES, so this one comes after the files.
+    Page custom ClosePageCreate ClosePageLeave
+
+    Var ClosePageDialog
+    Var ClosePageOpen
+    Var ClosePageIcon
+    Var ClosePageFont
+
+    Function ClosePageCreate
+      ; Nobody is there to close it. `WaitToBeClosed` has already left the
+      ; ending to the template in both cases, so this is the second lock on the door.
+      ${If} ${Silent}
+      ${OrIf} ${isUpdated}
+        Abort
+      ${EndIf}
+
+      !insertmacro MUI_HEADER_TEXT "$(CloseTitle)" "$(CloseSubtitle)"
+
+      nsDialogs::Create 1018
+      Pop $ClosePageDialog
+      ${If} $ClosePageDialog == error
+        Call OpenFluidEq
+        Abort
+      ${EndIf}
+
+      ; The installed program's own icon, at the size it is drawn here: the
+      ; installer's is loaded at 32 pixels and would be stretched.
+      ${NSD_CreateIcon} 0u 6u 32u 32u ""
+      Pop $0
+      System::Call 'user32::PrivateExtractIcons(t "$INSTDIR\${APP_EXECUTABLE_FILENAME}", i 0, i 48, i 48, *p .r1, p 0, i 1, i 0) i .r2'
+      StrCpy $ClosePageIcon $1
+      SendMessage $0 ${STM_SETIMAGE} ${IMAGE_ICON} $ClosePageIcon
+
+      ${NSD_CreateLabel} 40u 8u 260u 16u "${PRODUCT_NAME} ${VERSION}"
+      Pop $0
+      ; Latin in every language, so not the language's own font: Simplified
+      ; Chinese asks for SimSun, whose Latin letters are a typewriter's.
+      CreateFont $ClosePageFont "Segoe UI" 14 700
+      SendMessage $0 ${WM_SETFONT} $ClosePageFont 1
+
+      ${NSD_CreateLabel} 40u 26u 260u 20u "$(CloseHint)"
+      Pop $0
+
+      ${NSD_CreateCheckbox} 40u 52u 260u 12u "$(CloseOpen)"
+      Pop $ClosePageOpen
+      ${NSD_Check} $ClosePageOpen
+
+      ; Installed: there is nothing to go back to and nothing left to cancel,
+      ; and Close takes Cancel's place at the right edge. NSIS leaves Cancel off
+      ; after the files, and the window's own × with it, so Close is the one way
+      ; out and the box is always what decides. (0x15: no resize, no reorder, no
+      ; activation; NSIS ships no names for SetWindowPos.)
+      GetDlgItem $0 $HWNDPARENT 3
+      ShowWindow $0 ${SW_HIDE}
+      GetDlgItem $0 $HWNDPARENT 2
+      ShowWindow $0 ${SW_HIDE}
+      System::Call '*(i, i, i, i) p .r1'
+      System::Call 'user32::GetWindowRect(p r0, p r1)'
+      System::Call 'user32::MapWindowPoints(p 0, p $HWNDPARENT, p r1, i 2)'
+      System::Call '*$1(i .r2, i .r3)'
+      System::Free $1
+      GetDlgItem $0 $HWNDPARENT 1
+      System::Call 'user32::SetWindowPos(p r0, p 0, i r2, i r3, i 0, i 0, i 0x15)'
+      SendMessage $0 ${WM_SETTEXT} 0 "STR:$(CloseButton)"
+      EnableWindow $0 1
+
+      SetErrorLevel 0
+      ; The permission prompt leaves whatever was behind it in front.
+      BringToFront
+      nsDialogs::Show
+      System::Call 'user32::DestroyIcon(p $ClosePageIcon)'
+    FunctionEnd
+
+    Function ClosePageLeave
+      ${NSD_GetState} $ClosePageOpen $0
+      ${If} $0 == ${BST_CHECKED}
+        HideWindow
+        Call OpenFluidEq
+      ${EndIf}
+    FunctionEnd
+
+    ; As the signed-in user and never as setup, whatever setup runs as.
+    Function OpenFluidEq
+      ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" ""
+    FunctionEnd
   !endif
 !macroend
 
@@ -316,6 +411,26 @@
 ; The Equalizer APO installer this build was made with
 ; (`src/common/equalizerApoInstaller.ts`).
 !define APO_SETUP_SHA256 "7403be7427bbe1936a40dded082829b6e217fc4f5990fee5cba501f0ae055afa"
+
+; Somebody is at the machine, so setup goes on to its last page (ClosePageCreate)
+; instead of opening the app and closing itself.
+;
+; It is the last line of `customInstall`, which is the last thing in the
+; template's install section but for that ending, and `Return` is what leaves
+; the ending out. A silent run and an update keep it: nobody is there to press
+; Close, and the app that asked for the update expects to come back by itself.
+!macro WaitToBeClosed
+  ${IfNot} ${Silent}
+  ${AndIfNot} ${isUpdated}
+    !insertmacro InstallLog "Installed - waiting for somebody to close setup."
+    ; The banner the template laid over the window, and its word to Windows that
+    ; a shutdown would interrupt an installation. Both are over.
+    SpiderBanner::Destroy
+    System::Call 'user32::ShutdownBlockReasonDestroy(p $HWNDPARENT)'
+    SetAutoClose true
+    Return
+  ${EndIf}
+!macroend
 
 !macro customInstall
   ; Nothing identifying goes in this file. Ever.
@@ -474,6 +589,8 @@ at any time from the button inside the app."
 
     !insertmacro WriteEngineChoice "apo"
   ${EndIf}
+
+  !insertmacro WaitToBeClosed
 !macroend
 
 ; What can still take the engine out, kept where this uninstaller deletes
