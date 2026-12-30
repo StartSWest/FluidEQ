@@ -26,7 +26,7 @@ same Plus subscription; its code is not here.
 | `scripts/` | | Doc and still pipelines: `help-captures/`, `look-stills/`, `gallery-ground/`, `build-opra-database.ts`. |
 | `src/__tests__/unit_tests/` | ~1,800 | Jest suites by side (`main/`, `renderer/`, `common/`, `dsp/`, top level). |
 | `assets/` | | Shipped assets: `nsis/` (installer macros and strings), `room/heads/`, `studio/fluideq/skills/` (the in-app Studio agent's skills, not this plugin). |
-| `docs/` | | `rules/` (the project rules by area; CLAUDE.md has the table), `dsp/` audit receipts, `help/` stills, the exported user guide, README pictures. |
+| `docs/` | | `rules/` (the project rules by area; its README has the table), `dsp/` audit receipts, `help/` stills, the exported user guide, README pictures. |
 
 ## How the window talks to main
 

@@ -71,7 +71,7 @@ One worker, by path (`run-jest`):
 - `src/__tests__/unit_tests/renderer/lookStillsFresh.test.ts` after touching
   anything a standard look draws (`pictures`);
 - `src/__tests__/unit_tests/common/rulesFile.test.ts` and `devtoolbox.test.ts`
-  beside it after touching CLAUDE.md, `docs/rules/` or `devtoolbox/`.
+  beside it after touching `docs/rules/` or `devtoolbox/`.
 
 ## The commit hook
 

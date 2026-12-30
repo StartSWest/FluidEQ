@@ -1,6 +1,6 @@
 # Builds, Jest, Equalizer APO, the installer and what GitHub checks
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **Jest will not start without a build.** `setupFiles` runs
   `check-build-exists.ts`, which throws unless `dist` holds both bundles. Tests

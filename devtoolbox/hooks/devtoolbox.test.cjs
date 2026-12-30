@@ -46,7 +46,7 @@ const FILES_EDIT_ONLY = [
   ['edit-live', `${MAIN}\\src\\main\\main.ts`],
   ['house-style', `${WT}\\src\\renderer\\widgets\\Knob.tsx`],
   ['prove-tests', `${WT}\\src\\__tests__\\unit_tests\\common\\x.test.ts`],
-  ['update-devtoolbox', `${WT}\\CLAUDE.md`],
+  ['update-devtoolbox', `${WT}\\docs\\rules\\ui-work.md`],
   ['update-devtoolbox', `${WT}\\docs\\rules\\room-engine.md`],
   ['update-devtoolbox', `${WT}\\devtoolbox\\skills\\room\\SKILL.md`],
 ];

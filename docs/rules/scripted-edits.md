@@ -1,6 +1,6 @@
 # Scripted edits, in-place writes and other code traps
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **Scripted edits through `node -e` inside Bash mangle `$` too** — template
   literals in generated code (`` `${x}` ``) come out as empty holes and the

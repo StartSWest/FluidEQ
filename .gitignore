@@ -52,6 +52,9 @@ presets/**
 
 # Local launch config for Claude Code; not part of the build.
 .claude/
+/CLAUDE.md
+/CLAUDE.local.md
+/AGENTS.md
 
 # Audio dropped in the working tree while testing the Karaoke Maker. These are
 # commercial recordings used to check separation and lyric timing against a

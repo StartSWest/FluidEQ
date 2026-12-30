@@ -1,6 +1,6 @@
 # The engine inside Windows: where it lives, its folders, its setup helper, quitting
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **The engine DLL has to live outside the user profile.** `audiodg.exe` runs
   as LOCAL SERVICE, which has no read access anywhere under a user's own

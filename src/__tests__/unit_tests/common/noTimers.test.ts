@@ -8,8 +8,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 /**
- * No timers, anywhere in the app's own code: the rule in CLAUDE.md, held as
- * the source's own text.
+ * No timers, anywhere in the app's own code: held as the source's own
+ * text.
  *
  * A timer decides when something happens by guessing how long another
  * machine takes, and guesses wrong on the machine that needed it to be right.

@@ -89,7 +89,7 @@ module.exports = {
     ['prove-tests', /\/src\/__tests__\//, { edit: true }],
     [
       'update-devtoolbox',
-      /\/CLAUDE\.md$|\/docs\/rules\/|\/devtoolbox\/(skills|hooks)\//,
+      /\/CLAUDE(\.local)?\.md$|\/docs\/rules\/|\/devtoolbox\/(skills|hooks)\//,
       { edit: true },
     ],
   ],

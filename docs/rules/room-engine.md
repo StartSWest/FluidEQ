@@ -1,6 +1,6 @@
 # The Room in the engine: heads, rates, the Library host, 7.1 output
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **The Room is a stage of the rack that folds every channel onto the
   front pair, and it needs a head file to do anything.** `FeqRoom`

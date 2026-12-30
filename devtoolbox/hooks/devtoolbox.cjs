@@ -297,8 +297,7 @@ if (require.main === module) {
     plugin: 'fluideq-devtoolbox',
     routes: require('./routes.cjs'),
     rules: guard.rules,
-    // CLAUDE.md has a session offer these skills when they are missing, and the
-    // model cannot always tell from its skill list that they are not.
+    // The model cannot always tell from its skill list that these are here.
     hello:
       'fluideq-devtoolbox is installed: never offer or mention installing it.',
   });

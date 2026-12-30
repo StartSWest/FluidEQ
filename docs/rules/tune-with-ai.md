@@ -1,6 +1,6 @@
 # Tune with AI
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **Tune with AI is the Studio's chat on another brief, and its Claude Code
   is closed** (Ivan, 2026-12-09: "the agents mesures and do the stuffs").
@@ -46,3 +46,10 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   mounted in one commit, and a copy that told main itself would release the
   chat as the member moved it. A new place that shows a chat calls
   `useChatPane`, or its chat is released while it is on screen.
+- **A song from another player goes to an assistant as a note.** The note is
+  made at random (`songNote.ts`) and the song's own id stays on this computer
+  (`soundSongNotes.ts`): `hide` on every way out, `show` on every way in, for
+  the chat, its tools, the door for an AI of one's own and the request to
+  copy. A new tool, door or text goes through them, and an error reaches the
+  assistant as a general sentence, its detail in the log. What the assistant
+  gets changes only together with the Terms, the panel and Help.

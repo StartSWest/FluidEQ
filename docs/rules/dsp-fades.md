@@ -1,6 +1,6 @@
 # Click-free changes: fades, preset crossings, kept racks, the curves stage
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **Every change to the rack's EQ fades too, and every band keeps its
   history** (`chain_eq_fade.cpp`). The histories were kept by a band's place

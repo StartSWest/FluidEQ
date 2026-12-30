@@ -9,7 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 /**
  * The Claude Code skills in `devtoolbox/`: they install under the name
- * CLAUDE.md asks for, every file they point at exists, a session can afford
+ * their plugin has, every file they point at exists, a session can afford
  * them, and, since this repository is public, none of them carries one
  * person's computer, conversations or address.
  */
@@ -83,7 +83,6 @@ describe('the skills', () => {
     const tool =
       /\b(?:Edit|Write|Read|Bash|Grep|Glob|Skill|Agent|Task|MultiEdit|NotebookEdit|WebFetch|WebSearch)(?: (?:and|or) [A-Z]\w+)? tools?\b|`(?:Edit|Write|Read|Bash|Grep|Glob|Skill|Agent|Task)`|\bmcp__\w+/g;
     const guides = [
-      path.join(ROOT, 'CLAUDE.md'),
       ...filesUnder(path.join(ROOT, 'docs', 'rules')),
       ...files.filter((file) => /\.md$/.test(file)),
     ];
@@ -130,7 +129,7 @@ describe('the skills', () => {
 });
 
 describe('the plugin', () => {
-  it('is the one CLAUDE.md offers to install', () => {
+  it('is the one its installer installs', () => {
     const marketplace = JSON.parse(
       read(ROOT, '.claude-plugin', 'marketplace.json'),
     );
@@ -140,8 +139,6 @@ describe('the plugin', () => {
     expect(path.join(ROOT, entry.source)).toBe(BOX);
 
     const id = `${plugin.name}@${marketplace.name}`;
-    expect(read(ROOT, 'CLAUDE.md')).toContain(`"${id}": false`);
-    expect(read(ROOT, 'CLAUDE.md')).toContain('node devtoolbox/install.cjs');
     expect(read(BOX, 'install.cjs')).toContain(`'${id}'`);
   });
 

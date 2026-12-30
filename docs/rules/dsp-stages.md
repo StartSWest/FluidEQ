@@ -1,6 +1,6 @@
 # The rack's stages and their profiles
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **Every chain's stage profiles are its own, and a loudness target only
   where the name says level.** Default carried the Master's streaming target
