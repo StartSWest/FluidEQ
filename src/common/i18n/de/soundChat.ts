@@ -20,6 +20,8 @@ const soundChat = {
   'soundChat.placeholder':
     'Bitten Sie um eine Änderung oder nennen Sie eine andere Referenz',
   'soundChat.missingTitle': 'Stimmen Sie Ihren Klang im Chat mit Ihrer KI ab',
+  'soundChat.missingBody':
+    '„Mit KI abstimmen“ chattet über das Claude Code auf diesem Computer, mit Ihrem eigenen Claude-Abo. Claude Code ist noch nicht installiert.',
   'soundChat.fine':
     'Der Assistent bekommt, was Sie schreiben, und ein Bild, das Sie hinzufügen, Namen (Songs, Künstler, Alben, Genres, Playlists, Ordner, Presets, Geräte), von wo ein Song läuft, der nicht in Ihrer Bibliothek ist, und Zahlen (Pegel, Lautheit, Ihre Klangeinstellungen). Niemals das Audio.',
   'soundChat.draft.playing': 'Entwurf läuft',

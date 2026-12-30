@@ -18,6 +18,8 @@ const soundChat = {
   'soundChat.placeholderFirst': 'Diga uma referência…',
   'soundChat.placeholder': 'Peça uma mudança ou diga outra referência',
   'soundChat.missingTitle': 'Ajuste o seu som conversando com a sua IA',
+  'soundChat.missingBody':
+    'O “Ajustar com IA” conversa pelo Claude Code deste computador, com o seu próprio plano do Claude. O Claude Code ainda não está instalado.',
   'soundChat.fine':
     'O assistente recebe o que você escreve e a imagem que você adicionar, nomes (músicas, artistas, álbuns, gêneros, playlists, pastas, presets, dispositivos), de onde toca uma música que não está na sua Biblioteca, e números (níveis, volume, seus ajustes de som). Nunca o áudio.',
   'soundChat.draft.playing': 'Rascunho tocando',

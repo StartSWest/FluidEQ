@@ -15,6 +15,7 @@ import { createMcpHandler, type IMcpTool } from '../studioAgent/mcpProtocol';
 import type createChatWindow from '../studioChat/chatWindow';
 import type { ISoundAgentActivity } from '../../common/soundChat/soundAgentActivity';
 import type { TSoundAgentAbout, TSoundAgentLog } from './soundAgentLog';
+import type { TSoundSongNotes } from './soundSongNotes';
 import {
   AGENT_PROVIDERS,
   SOUND_DOOR_SERVER,
@@ -84,6 +85,8 @@ const OUTSIDE = [
 export interface ISoundAgentDoorDeps {
   userDataDir: string;
   tools: readonly IMcpTool[];
+  /** What the assistant knows other players' songs by. */
+  notes: Pick<TSoundSongNotes, 'tools'>;
   /** Where each call is written down for the window as it happens. */
   log: TSoundAgentLog;
   /** What a call was about, by name, for its line there. */
@@ -100,6 +103,7 @@ export interface ISoundAgentDoorDeps {
 export const createSoundAgentDoor = ({
   userDataDir,
   tools,
+  notes,
   log,
   about,
   registry,
@@ -132,7 +136,8 @@ export const createSoundAgentDoor = ({
       version,
       instructions: `${OUTSIDE}${SOUND_BRIEF}`,
     },
-    log.watched(tools, about),
+    // Outside the log, which is the window's and names songs by their ids.
+    notes.tools(log.watched(tools, about)),
     {
       initialized: (client) => {
         toldOldKey = false;

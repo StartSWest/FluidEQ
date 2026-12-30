@@ -1,6 +1,7 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
 import { useEffect, useEffectEvent, useRef } from 'react';
+import log from 'electron-log/renderer';
 import { DSP_PRESETS } from '../../common/dsp/presets';
 import { rackModifiedFrom } from '../../common/dsp/rackEdited';
 import {
@@ -410,9 +411,12 @@ const SoundChatResponder = () => {
 
   const onAsk = useEffectEvent((ask: TSoundAsk) => {
     answer(ask)
-      .catch((error: unknown) =>
-        no(`FluidEQ could not do that: ${String(error)}`),
-      )
+      .catch((error: unknown) => {
+        // The answer goes to the assistant, and an error may name a file or
+        // a folder of the member's: what went wrong stays in the log.
+        log.error('A request of the sound chat failed', ask.what, error);
+        return no('FluidEQ could not do that. Its log says why.');
+      })
       .then((result) => answerSoundAsk(ask.id, result))
       .catch(() => undefined);
   });

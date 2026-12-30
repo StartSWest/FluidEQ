@@ -18,6 +18,8 @@ const soundChat = {
   'soundChat.placeholderFirst': 'Nombra una referencia…',
   'soundChat.placeholder': 'Pide un cambio o nombra otra referencia',
   'soundChat.missingTitle': 'Afina tu sonido chateando con tu IA',
+  'soundChat.missingBody':
+    '«Afinar con IA» chatea a través del Claude Code de este ordenador, con tu propio plan de Claude. Claude Code todavía no está instalado.',
   'soundChat.fine':
     'Al asistente le llegan lo que escribes y la imagen que añadas, nombres (canciones, artistas, álbumes, géneros, listas, carpetas, presets, dispositivos), desde dónde suena una canción que no está en tu Biblioteca, y números (niveles, volumen, tus ajustes de sonido). Nunca el audio.',
   'soundChat.draft.playing': 'Borrador sonando',

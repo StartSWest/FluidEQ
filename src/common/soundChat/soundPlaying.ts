@@ -24,7 +24,9 @@ import { hexPinId, textOfPinId, type ISoundPin } from './soundPins';
  * The last two carry the song as Auto EQ knows it - its key, title and
  * artist - in the pin's id, so Keep can give the song its own sound from the
  * conversation alone, after a restart or from Past chats, with nothing
- * stored beside it.
+ * stored beside it. Such an id reads back as the song's key - a page's
+ * address, a file's name, a computer's - so it stays on this computer: an AI
+ * assistant is given a note in its place (`songNote.ts`).
  */
 
 /** A Library identity's key is the word and the song's own id. */
@@ -34,7 +36,7 @@ const LIBRARY_KEY = 'library:';
 const PART = '\u001f';
 
 /** The players whose songs travel in a pin's id, by their key's word. */
-const PIN_SOURCES: readonly TSongSource[] = [
+export const PLAYER_SOURCES: readonly TSongSource[] = [
   'karaoke',
   'media',
   'system',
@@ -69,7 +71,7 @@ export const songOfPin = (pin: ISoundPin): ISongIdentity | undefined => {
     return undefined;
   }
   const [key, title, artist, ...rest] = textOfPinId(pin.id).split(PART);
-  const source = PIN_SOURCES.find((one) => key.startsWith(`${one}:`));
+  const source = PLAYER_SOURCES.find((one) => key.startsWith(`${one}:`));
   if (
     !source ||
     !title ||

@@ -13,6 +13,7 @@
 
 import '@testing-library/jest-dom';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import StudioChatSetup from 'renderer/studio/chat/StudioChatSetup';
 import SoundChatSetupFold from 'renderer/soundChat/SoundChatSetupFold';
 
 jest.mock('renderer/utils/I18nContext', () => ({
@@ -81,4 +82,25 @@ it('stays open at the next hello once the member opened it by hand', async () =>
   });
   expect(line).toHaveAttribute('aria-expanded', 'true');
   expect(screen.getByText('sign in again')).toBeVisible();
+});
+
+it('says what chats through Claude Code there, and the Studio’s own words elsewhere', () => {
+  const { rerender } = render(
+    <StudioChatSetup
+      availability={{ state: 'missing' }}
+      missingBody="Tune with AI chats"
+    />,
+  );
+  expect(screen.getByText('Tune with AI chats')).toBeInTheDocument();
+  expect(screen.queryByText('studioChat.missingBody')).toBeNull();
+  // Installed and signed out, neither is what is missing.
+  rerender(
+    <StudioChatSetup
+      availability={{ state: 'signed-out' }}
+      missingBody="Tune with AI chats"
+    />,
+  );
+  expect(screen.getByText('studioChat.signInBody')).toBeInTheDocument();
+  rerender(<StudioChatSetup availability={{ state: 'missing' }} />);
+  expect(screen.getByText('studioChat.missingBody')).toBeInTheDocument();
 });

@@ -23,6 +23,8 @@ const soundChat = {
   'soundChat.placeholderFirst': 'Name a reference…',
   'soundChat.placeholder': 'Ask for a change, or name another reference',
   'soundChat.missingTitle': 'Tune your sound by chatting with your AI',
+  'soundChat.missingBody':
+    "Tune with AI chats through the Claude Code on this computer, with your own Claude plan. Claude Code isn't installed yet.",
   'soundChat.fine':
     'The assistant gets what you write and any picture you add, names (songs, artists, albums, genres, playlists, folders, presets, devices), where a song from outside your Library plays from, and numbers (levels, loudness, your sound settings). Never the audio.',
   'soundChat.draft.playing': 'Draft playing',

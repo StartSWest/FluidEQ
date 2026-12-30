@@ -20,6 +20,8 @@ const soundChat = {
   'soundChat.placeholder':
     'Demandez un changement ou nommez une autre référence',
   'soundChat.missingTitle': 'Réglez votre son en discutant avec votre IA',
+  'soundChat.missingBody':
+    '« Régler avec l’IA » discute par le Claude Code de cet ordinateur, avec votre propre forfait Claude. Claude Code n’est pas encore installé.',
   'soundChat.fine':
     'L’assistant reçoit ce que vous écrivez et l’image que vous ajoutez, des noms (morceaux, artistes, albums, genres, playlists, dossiers, préréglages, appareils), d’où est joué un morceau qui n’est pas dans votre Bibliothèque, et des chiffres (niveaux, sonie, vos réglages de son). Jamais l’audio.',
   'soundChat.draft.playing': 'Brouillon en lecture',

@@ -19,6 +19,8 @@ const soundChat = {
   'soundChat.placeholderFirst': '参考にしたい音を伝える…',
   'soundChat.placeholder': '変更を頼むか、別の参考を伝える',
   'soundChat.missingTitle': 'AI とチャットして音を調整',
+  'soundChat.missingBody':
+    '「AI で調整」は、このコンピューターの Claude Code を通して、あなた自身の Claude プランでチャットします。Claude Code はまだインストールされていません。',
   'soundChat.fine':
     'アシスタントに届くのは、あなたが書いた内容と追加した画像、名前（曲、アーティスト、アルバム、ジャンル、プレイリスト、フォルダ、プリセット、デバイス）、ライブラリにない曲の再生元、数値（レベル、ラウドネス、サウンド設定）です。音声そのものは送られません。',
   'soundChat.draft.playing': '下書きを再生中',

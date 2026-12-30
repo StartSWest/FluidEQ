@@ -18,6 +18,8 @@ const soundChat = {
   'soundChat.placeholderFirst': '說出一個參考…',
   'soundChat.placeholder': '提出修改，或說出另一個參考',
   'soundChat.missingTitle': '與你的人工智慧聊天來調校聲音',
+  'soundChat.missingBody':
+    '「用人工智慧調音」透過這台電腦上的 Claude Code 聊天，使用你自己的 Claude 方案。Claude Code 目前尚未安裝。',
   'soundChat.fine':
     '助理會收到你寫的內容和你加入的圖片、名稱（歌曲、演出者、專輯、曲風、播放清單、資料夾、預設組、裝置）、不在你媒體庫中的歌曲從哪裡播放，以及數字（音量、響度、你的聲音設定）。絕不會收到音訊。',
   'soundChat.draft.playing': '正在播放草稿',

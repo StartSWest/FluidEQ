@@ -1059,6 +1059,8 @@ export const createStudioChat = ({
       !readable(projectId),
     letGo,
     activeChat,
+    asChat: (projectId, text) =>
+      sound.tuningOf(projectId)?.notes.show(text) ?? text,
     ...(logger ? { logger } : {}),
   });
 

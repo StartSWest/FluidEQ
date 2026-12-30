@@ -18,6 +18,8 @@ const soundChat = {
   'soundChat.placeholderFirst': '说出一个参考…',
   'soundChat.placeholder': '提出修改，或说出另一个参考',
   'soundChat.missingTitle': '与你的 AI 聊天来调校声音',
+  'soundChat.missingBody':
+    '“用 AI 调音”通过这台电脑上的 Claude Code 聊天，使用你自己的 Claude 套餐。Claude Code 还没有安装。',
   'soundChat.fine':
     '助手会收到你写的内容和你添加的图片、名称（歌曲、艺人、专辑、流派、播放列表、文件夹、预设、设备）、不在你媒体库中的歌曲从哪里播放，以及数字（电平、响度、你的声音设置）。绝不会收到音频。',
   'soundChat.draft.playing': '正在播放草稿',

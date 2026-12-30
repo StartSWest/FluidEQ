@@ -136,6 +136,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   }
 }
 
+// Its place kept while it is written, so nothing moves when it is.
+.sound-agent__example.is-writing > * {
+  visibility: hidden;
+}
+
 .sound-agent__example-words {
   min-width: 0;
   // The request names its record on a line of its own over what it asks.

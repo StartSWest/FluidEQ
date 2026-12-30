@@ -105,6 +105,11 @@ export interface IPastChatsDeps {
    */
   letGo(projectId: string): void;
   activeChat(): IStudioChat | undefined;
+  /**
+   * What Claude Code kept of a project's chat, as the chat knows it: a sound
+   * chat's songs by their ids again (`soundSongNotes.ts`).
+   */
+  asChat?: (projectId: string, text: string) => string;
   logger?: { warn(message: string): void };
 }
 
@@ -117,6 +122,7 @@ export const createPastChats = ({
   isBusy,
   letGo,
   activeChat,
+  asChat,
   logger,
 }: IPastChatsDeps) => {
   const projectDir = (projectId: string) =>
@@ -245,6 +251,7 @@ export const createPastChats = ({
         const transcript = await loadClaudeHistory(
           project.folder,
           id.slice(HISTORY_PREFIX.length),
+          asChat && ((text) => asChat(projectId, text)),
         );
         if (!transcript) {
           return activeChat();

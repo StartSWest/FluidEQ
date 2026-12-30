@@ -19,6 +19,8 @@ const soundChat = {
   'soundChat.placeholderFirst': 'Nomina un riferimento…',
   'soundChat.placeholder': 'Chiedi una modifica o nomina un altro riferimento',
   'soundChat.missingTitle': 'Regola il tuo suono chattando con la tua IA',
+  'soundChat.missingBody':
+    '«Regola con l’IA» chatta tramite il Claude Code di questo computer, con il tuo piano Claude. Claude Code non è ancora installato.',
   'soundChat.fine':
     'All’assistente arrivano ciò che scrivi e l’immagine che aggiungi, nomi (brani, artisti, album, generi, playlist, cartelle, preset, dispositivi), da dove viene riprodotto un brano che non è nella tua Libreria, e numeri (livelli, loudness, le tue impostazioni del suono). Mai l’audio.',
   'soundChat.draft.playing': 'Bozza in riproduzione',

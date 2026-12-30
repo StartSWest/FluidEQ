@@ -5,7 +5,7 @@ import type { ISoundPin } from '../../common/soundChat/soundPins';
 import Glyph from '../community/Glyph';
 import { useStudioCopy } from '../studio/useStudioCopy';
 import { useTranslation } from '../utils/I18nContext';
-import { ownAiPrompt } from './soundStartWords';
+import useOwnAiRequest from './useOwnAiRequest';
 import '../styles/SoundAgentHowTo.scss';
 
 /**
@@ -26,7 +26,14 @@ import '../styles/SoundAgentHowTo.scss';
  * member copy from one place and watch in another.
  */
 
-function SoundAgentExample({ text }: { text: string }) {
+function SoundAgentExample({
+  text,
+  isWriting,
+}: {
+  text: string;
+  /** Not whole yet: `text` holds its place, unseen and not to be copied. */
+  isWriting: boolean;
+}) {
   const { t } = useTranslation();
   const words = useRef<HTMLSpanElement>(null);
   const copy = useStudioCopy(text, words);
@@ -34,8 +41,14 @@ function SoundAgentExample({ text }: { text: string }) {
     <li>
       <button
         type="button"
-        className="sound-agent__example"
-        aria-label={`${t('soundChat.own.copyExample')}: ${text}`}
+        className={`sound-agent__example${isWriting ? ' is-writing' : ''}`}
+        disabled={isWriting}
+        aria-busy={isWriting}
+        aria-label={
+          isWriting
+            ? t('soundChat.own.copyExample')
+            : `${t('soundChat.own.copyExample')}: ${text}`
+        }
         title={t('soundChat.own.copyExample')}
         onClick={copy.copy}
       >
@@ -62,11 +75,12 @@ function SoundAgentExample({ text }: { text: string }) {
  */
 export function SoundAgentRequest({ pin }: { pin: ISoundPin | undefined }) {
   const { t } = useTranslation();
+  const request = useOwnAiRequest(pin);
   return (
     <>
       <p>{t('soundChat.own.step.ask')}</p>
       <ul className="sound-agent__examples">
-        <SoundAgentExample text={ownAiPrompt(pin, t)} />
+        <SoundAgentExample text={request.text} isWriting={request.isWriting} />
       </ul>
     </>
   );

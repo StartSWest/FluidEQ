@@ -19,6 +19,8 @@ const soundChat = {
   'soundChat.placeholderFirst': '기준이 될 소리를 말해 보세요…',
   'soundChat.placeholder': '변경을 요청하거나 다른 기준을 말해 보세요',
   'soundChat.missingTitle': 'AI와 채팅하며 소리를 조율하세요',
+  'soundChat.missingBody':
+    '‘AI로 조율하기’의 채팅은 이 컴퓨터의 Claude Code를 통해 내 Claude 요금제로 작동합니다. Claude Code가 아직 설치되어 있지 않습니다.',
   'soundChat.fine':
     '어시스턴트에게는 내가 쓴 내용과 추가한 그림, 이름(곡, 아티스트, 앨범, 장르, 재생목록, 폴더, 프리셋, 장치), 라이브러리에 없는 곡이 어디에서 재생되는지, 숫자(레벨, 라우드니스, 사운드 설정)가 전달됩니다. 오디오는 전달되지 않습니다.',
   'soundChat.draft.playing': '초안 재생 중',
