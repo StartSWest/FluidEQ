@@ -391,6 +391,10 @@ const NOT_SETTING_FILES = [
   // conversation about one comes back (`soundChat/soundSongSets.ts`): the
   // chat's own record, not a choice.
   'song-sets.json',
+  // The notes an assistant knows other players' songs by, kept so a
+  // conversation that names one goes on finding it
+  // (`soundChat/soundSongNotes.ts`): the chat's own record, not a choice.
+  'song-notes.json',
   // The window theme that comes with the app, read from its own resources
   // (`plus/bundledLooks.ts`): part of the install, never the member's.
   'blued-steel.look-pack.json',
