@@ -752,18 +752,24 @@ describe('terms revision 23: the emails about Plus, and two limits', () => {
 
   // Read in the code 2026-12-29: `read_sound` names the output device and the
   // headphones, `find_tracks` each song's genre and year, a `@songs` pin a
-  // folder or a playlist, a pin of a song from outside the Library its file,
-  // program, page or computer (`playingPinOf`), and the box takes a picture.
+  // folder or a playlist, and the box takes a picture. A song from outside the
+  // Library goes by the title and artist its player gives and by a note in
+  // place of its id (`soundSongNotes.ts`), and `read_sound` says whether the
+  // Karaoke or another program plays it (`soundMusic.ts`).
   it('names all that Tune with AI sends', () => {
     [
       /any picture you add/,
       /the names of the output device and of your headphones/,
       /title, artist, album, genre and year/,
       /a genre, a playlist, a folder, a preset/,
-      /not in your Library.*the file, of the program or of the computer it comes from, or the address of the page/,
+      /not in your Library, its title and artist are those its player gives.*title of a page or the name of a file.*whether the Karaoke or another program plays it/,
     ].forEach((said) => {
       expect(enTerms['terms.elsewhere.p11']).toMatch(said);
     });
+    // What the note took the place of is no longer sent.
+    expect(enTerms['terms.elsewhere.p11']).not.toMatch(
+      /address of the page|computer it comes from/,
+    );
   });
 
   it('makes the exception for a shared Gaming profile where it says the EQ is never received', () => {

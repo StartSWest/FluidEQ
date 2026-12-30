@@ -681,7 +681,7 @@ Smart EQ measures a song or an album of yours and makes a whole preset for it, t
 
 ## Tune with AI
 
-Tune with AI builds a sound profile from a reference you name, in a chat beside the DSP page or the Library. It runs on your own paid Claude plan, through Claude Code signed in on this computer, as the Studio’s chat does; FluidEQ charges nothing for it. The assistant gets what you write and any picture you add, names (songs, artists, albums, genres, playlists, folders, presets, devices), where a song from outside your Library plays from, and numbers about your music and your sound, never the audio.
+Tune with AI builds a sound profile from a reference you name, in a chat beside the DSP page or the Library. It runs on your own paid Claude plan, through Claude Code signed in on this computer, as the Studio’s chat does; FluidEQ charges nothing for it. The assistant gets what you write and any picture you add, names (songs, artists, albums, genres, playlists, folders, presets, devices), whether a song from outside your Library plays in the Karaoke or in another program, and numbers about your music and your sound, never the audio.
 
 ![Tune with AI](help/tune-chat.png)
 
@@ -710,7 +710,7 @@ Tune with AI builds a sound profile from a reference you name, in a chat beside 
 
 ## Use your own AI
 
-Let an AI assistant you already use – Codex, Claude Code, VS Code’s Copilot and others – tune your sound with the same tools as Tune with AI. It works on this computer only, behind your key, and the assistant gets names (songs, artists, albums, genres, playlists, folders, presets, devices), where a song from outside your Library plays from, and numbers about your music and your sound, never the audio.
+Let an AI assistant you already use – Codex, Claude Code, VS Code’s Copilot and others – tune your sound with the same tools as Tune with AI. It works on this computer only, behind your key, and the assistant gets names (songs, artists, albums, genres, playlists, folders, presets, devices), whether a song from outside your Library plays in the Karaoke or in another program, and numbers about your music and your sound, never the audio.
 
 ![Use your own AI](help/own-ai.png)
 

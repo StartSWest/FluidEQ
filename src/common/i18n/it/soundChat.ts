@@ -22,7 +22,7 @@ const soundChat = {
   'soundChat.missingBody':
     '«Regola con l’IA» chatta tramite il Claude Code di questo computer, con il tuo piano Claude. Claude Code non è ancora installato.',
   'soundChat.fine':
-    'All’assistente arrivano ciò che scrivi e l’immagine che aggiungi, nomi (brani, artisti, album, generi, playlist, cartelle, preset, dispositivi), da dove viene riprodotto un brano che non è nella tua Libreria, e numeri (livelli, loudness, le tue impostazioni del suono). Mai l’audio.',
+    'All’assistente arrivano ciò che scrivi e l’immagine che aggiungi, nomi (brani, artisti, album, generi, playlist, cartelle, preset, dispositivi), se un brano che non è nella tua Libreria è riprodotto dal Karaoke o da un altro programma, e numeri (livelli, loudness, le tue impostazioni del suono). Mai l’audio.',
   'soundChat.draft.playing': 'Bozza in riproduzione',
   'soundChat.draft.before': 'Stai ascoltando il tuo suono di prima',
   'soundChat.draft.note':
@@ -150,7 +150,7 @@ const soundChat = {
     'In pausa: suona un altro brano. Fai ripartire «{title}» e l’ascolto continua',
   'soundChat.own.title': 'Usa la tua IA',
   'soundChat.own.body':
-    'Apre gli strumenti audio di FluidEQ a un tuo assistente IA: legge il tuo suono, misura i tuoi brani, mette bozze e conserva preset, come questa chat. Solo su questo computer e con la tua chiave; nomi e numeri sulla tua musica e sul tuo suono, e può ricevere da dove viene riprodotto un brano, ma mai l’audio.',
+    'Apre gli strumenti audio di FluidEQ a un tuo assistente IA: legge il tuo suono, misura i tuoi brani, mette bozze e conserva preset, come questa chat. Solo su questo computer e con la tua chiave; nomi e numeri sulla tua musica e sul tuo suono, e se un brano è riprodotto dal Karaoke o da un altro programma, ma mai l’audio.',
   'soundChat.own.bodyOn':
     'FluidEQ si è aggiunto da solo agli assistenti IA di questo computer:',
   'soundChat.own.connected': '{name} è collegato',

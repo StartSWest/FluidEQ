@@ -23,7 +23,7 @@ const soundChat = {
   'soundChat.missingBody':
     '« Régler avec l’IA » discute par le Claude Code de cet ordinateur, avec votre propre forfait Claude. Claude Code n’est pas encore installé.',
   'soundChat.fine':
-    'L’assistant reçoit ce que vous écrivez et l’image que vous ajoutez, des noms (morceaux, artistes, albums, genres, playlists, dossiers, préréglages, appareils), d’où est joué un morceau qui n’est pas dans votre Bibliothèque, et des chiffres (niveaux, sonie, vos réglages de son). Jamais l’audio.',
+    'L’assistant reçoit ce que vous écrivez et l’image que vous ajoutez, des noms (morceaux, artistes, albums, genres, playlists, dossiers, préréglages, appareils), si un morceau qui n’est pas dans votre Bibliothèque est joué par le Karaoké ou par un autre programme, et des chiffres (niveaux, sonie, vos réglages de son). Jamais l’audio.',
   'soundChat.draft.playing': 'Brouillon en lecture',
   'soundChat.draft.before': 'Vous entendez votre son d’avant',
   'soundChat.draft.note':
@@ -154,7 +154,7 @@ const soundChat = {
     'En pause : un autre morceau joue. Relancez « {title} » et l’écoute reprend',
   'soundChat.own.title': 'Utiliser votre propre IA',
   'soundChat.own.body':
-    'Ouvre les outils de son de FluidEQ à un assistant IA à vous : il lit votre son, mesure vos morceaux, met des brouillons et conserve des préréglages, comme cette discussion. Sur cet ordinateur seulement, derrière votre clé ; des noms et des chiffres sur votre musique et votre son, et il peut recevoir d’où un morceau est joué, mais jamais l’audio.',
+    'Ouvre les outils de son de FluidEQ à un assistant IA à vous : il lit votre son, mesure vos morceaux, met des brouillons et conserve des préréglages, comme cette discussion. Sur cet ordinateur seulement, derrière votre clé ; des noms et des chiffres sur votre musique et votre son, et si un morceau est joué par le Karaoké ou par un autre programme, mais jamais l’audio.',
   'soundChat.own.bodyOn':
     'FluidEQ s’est ajouté lui-même aux assistants IA de cet ordinateur :',
   'soundChat.own.connected': '{name} est connecté',

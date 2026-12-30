@@ -21,7 +21,7 @@ const soundChat = {
   'soundChat.missingBody':
     '“用 AI 调音”通过这台电脑上的 Claude Code 聊天，使用你自己的 Claude 套餐。Claude Code 还没有安装。',
   'soundChat.fine':
-    '助手会收到你写的内容和你添加的图片、名称（歌曲、艺人、专辑、流派、播放列表、文件夹、预设、设备）、不在你媒体库中的歌曲从哪里播放，以及数字（电平、响度、你的声音设置）。绝不会收到音频。',
+    '助手会收到你写的内容和你添加的图片、名称（歌曲、艺人、专辑、流派、播放列表、文件夹、预设、设备）、不在你媒体库中的歌曲是在卡拉OK 还是在其他程序中播放，以及数字（电平、响度、你的声音设置）。绝不会收到音频。',
   'soundChat.draft.playing': '正在播放草稿',
   'soundChat.draft.before': '正在听你之前的声音',
   'soundChat.draft.note': '尚未保存。一键即可回到聊天之前的声音。',
@@ -145,7 +145,7 @@ const soundChat = {
     '已暂停：正在播放另一首歌。重新播放“{title}”后会继续聆听',
   'soundChat.own.title': '使用你自己的 AI',
   'soundChat.own.body':
-    '把 FluidEQ 的声音工具开放给你自己的 AI 助手：它会像这个聊天一样读取你的声音、测量你的歌曲、应用草稿并保留预设。仅限这台电脑，并需要你的密钥；传递的是关于你音乐和声音的名称与数值，也可能包括歌曲从哪里播放，但绝不是音频。',
+    '把 FluidEQ 的声音工具开放给你自己的 AI 助手：它会像这个聊天一样读取你的声音、测量你的歌曲、应用草稿并保留预设。仅限这台电脑，并需要你的密钥；传递的是关于你音乐和声音的名称与数值，以及歌曲是在卡拉OK 还是在其他程序中播放，但绝不是音频。',
   'soundChat.own.bodyOn': 'FluidEQ 已自动把自己添加到这台电脑上的 AI 助手中：',
   'soundChat.own.connected': '{name} 已连接',
   'soundChat.own.connectedAnyone': '你的 AI 已连接',

@@ -26,7 +26,7 @@ const soundChat = {
   'soundChat.missingBody':
     "Tune with AI chats through the Claude Code on this computer, with your own Claude plan. Claude Code isn't installed yet.",
   'soundChat.fine':
-    'The assistant gets what you write and any picture you add, names (songs, artists, albums, genres, playlists, folders, presets, devices), where a song from outside your Library plays from, and numbers (levels, loudness, your sound settings). Never the audio.',
+    'The assistant gets what you write and any picture you add, names (songs, artists, albums, genres, playlists, folders, presets, devices), whether a song from outside your Library plays in the Karaoke or in another program, and numbers (levels, loudness, your sound settings). Never the audio.',
   'soundChat.draft.playing': 'Draft playing',
   'soundChat.draft.before': 'Hearing your sound from before',
   'soundChat.draft.note':
@@ -152,7 +152,7 @@ const soundChat = {
     'Paused: another song is playing. Play “{title}” again and the listening goes on',
   'soundChat.own.title': 'Use your own AI',
   'soundChat.own.body':
-    'Open FluidEQ’s sound tools to an AI assistant of your own: it reads your sound, measures your songs, puts drafts on and keeps presets, as this chat does. On this computer only, behind your key; it gets names and numbers about your music and sound, and can get where a song plays from, but never the audio.',
+    'Open FluidEQ’s sound tools to an AI assistant of your own: it reads your sound, measures your songs, puts drafts on and keeps presets, as this chat does. On this computer only, behind your key; it gets names and numbers about your music and sound, and whether a song plays in the Karaoke or in another program, but never the audio.',
   'soundChat.own.bodyOn':
     'FluidEQ has added itself to the AI assistants on this computer:',
   'soundChat.own.connected': '{name} is connected',
