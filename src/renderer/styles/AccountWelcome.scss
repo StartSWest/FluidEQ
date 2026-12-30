@@ -88,8 +88,11 @@ it under the terms of the GNU General Public License version 3 or later.
 
   // The form in the middle of its half: at the top it left the rail's height
   // of empty floor under the email button.
+  // `safe`, for what is taller than the window: the terms, read from here with
+  // nobody signed in, were centred too, and their first half stood above the
+  // scroll's top, where nothing reaches.
   .dialog-frame__body {
-    align-content: center;
+    align-content: safe center;
   }
 }
 
