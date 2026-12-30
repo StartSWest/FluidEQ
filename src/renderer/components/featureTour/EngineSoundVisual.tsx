@@ -16,8 +16,8 @@ import eqModeShot from '../../../../assets/tour/eq-mode.jpg';
  * Classic plays short, and a preset switch that used to crackle and now
  * crosses over under the music.
  *
- * The numbers are the measurements the engine's changes were made against
- * (CLAUDE.md): Classic, the cookbook Equalizer APO builds, left a 48 kHz
+ * The numbers are the measurements the engine's changes were made against:
+ * Classic, the cookbook Equalizer APO builds, left a 48 kHz
  * output's treble 1.5 dB short at 8 kHz and 3.8 dB at 20 kHz; a preset switch
  * landed at -24 to -30 dBFS above 5 kHz, and now none passes -80.
  */

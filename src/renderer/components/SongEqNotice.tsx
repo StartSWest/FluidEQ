@@ -58,8 +58,7 @@ import '../styles/SongEqNotice.scss';
  *
  * Neither button is the recommendation: doing nothing is, which is what the
  * auto-fade already expresses. Both therefore wear `button small subtle`
- * (see CLAUDE.md's emphasis rule, and `SpeechMemoryNotice.tsx` for the same
- * class in use) rather than one of them going loud the way a wrongly-styled
+ * (see `SpeechMemoryNotice.tsx` for the same class in use) rather than one of them going loud the way a wrongly-styled
  * decline button did elsewhere in this app. The × is that same nothing,
  * sooner: it ends the notice as the linger's end would, and hands nothing
  * back.

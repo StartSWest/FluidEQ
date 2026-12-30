@@ -11,7 +11,7 @@ import { useSyncExternalStore } from 'react';
  * held was music, everything it held was already coming, or adding it
  * failed. A drop that adds songs needs no word — they appear in the list.
  *
- * A drop that visibly does nothing is a bug (CLAUDE.md), and three of them
+ * A drop that visibly does nothing is a bug, and three of them
  * did: the amp lit up for the drag and then nothing happened. The drop is
  * taken by the whole amp (`useMusicDrop`) and the word is said over the
  * queue (`QueueDeck`), so the two meet here.

@@ -219,8 +219,8 @@ export const createScenePackCatalogue = ({
       }
       let body: unknown;
       try {
-        // Whole body, never streamed: see CLAUDE.md on `pipeline` and Node's
-        // HTTP parser. A catalogue is a few kilobytes.
+        // Whole body, never streamed: see `scripted-edits.md` on `pipeline`
+        // and Node's HTTP parser. A catalogue is a few kilobytes.
         body = JSON.parse(
           Buffer.from(await response.arrayBuffer()).toString('utf8'),
         );
