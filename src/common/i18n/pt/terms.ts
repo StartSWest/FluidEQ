@@ -57,6 +57,11 @@ const terms = {
     'Quando você cria uma conta, entra, confirma seu endereço ou redefine sua senha',
   'terms.sent.signIn.who':
     'O serviço de login armazena seu email e seu nome, e a senha só como um hash que ninguém consegue ler.',
+  'terms.sent.appVersion.what':
+    'O nome e a versão do FluidEQ, e se ele roda no Windows, macOS ou Linux',
+  'terms.sent.appVersion.when': 'Com os pedidos ao serviço do FluidEQ',
+  'terms.sent.appVersion.who':
+    'O criador do FluidEQ, que vê a versão ao lado da sua conta. Fica armazenado com a sessão de cada computador conectado e, só a versão, em totais diários que não citam ninguém.',
   'terms.sent.subscription.what':
     'Seu token de sessão e o id da sua conta, para ler se a sua conta tem o Plus, em qual plano e até quando',
   'terms.sent.subscription.when':
@@ -285,7 +290,7 @@ const terms = {
   'terms.elsewhere.p2':
     'Presets de fones de ouvido: quando o FluidEQ abre, ele procura no GitHub novos presets de fones de ouvido, e a aba Convolução baixa arquivos AutoEq do GitHub quando você a abre ou escolhe um fone de ouvido.',
   'terms.elsewhere.p10':
-    'Filmes em Guia do usuário e Novidades: nada é baixado até você pressionar Reproduzir ou Assistir. Então o vídeo e sua faixa de tempos ou legendas vêm de fluideq.com, o site do FluidEQ. As solicitações não levam cookies nem dados sobre você ou sua conta, e o site não guarda registros delas. O tutorial anterior entra no lugar do passeio se ele não carregar. Se nenhum carregar, Tentar de novo tenta de novo; o guia escrito e as ilustrações continuam disponíveis offline.',
+    'Filmes em Guia do usuário e Novidades: nada é baixado até você pressionar Reproduzir ou Assistir. Então o vídeo e sua faixa de tempos ou legendas vêm de fluideq.com, o site do FluidEQ. As solicitações não levam cookies nem dados sobre você ou sua conta, e o site não guarda registros delas. Se o filme de introdução não carregar, um filme mais antigo é reproduzido no lugar dele. Se nenhum carregar, Tentar de novo tenta de novo; o guia escrito e as ilustrações continuam disponíveis offline.',
   'terms.elsewhere.p11':
     'Ajustar com IA: quando você o usa, o assistente de IA em que você mesmo entra — o seu próprio Claude Code, ou outra IA que você conecta com Use a sua própria IA — recebe o que você escreve para ele e a imagem que você adicionar, números sobre a sua música, os níveis por banda e a sonoridade, o som que está ativo — a saída, a curva e os filtros, com os nomes do dispositivo de saída e dos seus fones — com os seus presets e os nomes deles, o título, o artista, o álbum, o gênero e o ano da música que está tocando e das que ele procura ou mede na sua Biblioteca, e os nomes do que você pede para ajustar: uma música, um álbum, um artista, um gênero, uma playlist, uma pasta, um preset. De uma música que não está na sua Biblioteca, o título e o artista são os que o player dela informa, que podem ser o título de uma página ou o nome de um arquivo, e ele também recebe se quem a toca é o Karaokê ou outro programa. Nunca o áudio. O que ele faz com isso fica sob os termos dele.',
   'terms.elsewhere.p12':

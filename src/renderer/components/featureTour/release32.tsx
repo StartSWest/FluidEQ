@@ -40,12 +40,14 @@ export function MoreSlide32() {
       kicker="tour.v32.also"
       lines={[
         ['power', 'tour.v32.also.engine'],
+        ['microphone', 'tour.v32.also.microphones'],
         ['layout', 'tour.v32.also.whole'],
         ['playlist', 'tour.v32.also.onePlayer'],
         ['theme', 'tour.v32.also.dress'],
         ['surround', 'tour.v32.also.outputs'],
         ['eqBars', 'tour.v32.also.presets'],
         ['away', 'tour.v32.also.disk'],
+        ['image', 'tour.v32.also.newLooks'],
         ['sparkle', 'tour.v32.also.plus'],
       ]}
     />

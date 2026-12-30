@@ -18,6 +18,8 @@ const tour32 = {
   'tour.v32.also': 'Aussi dans la 3.2',
   'tour.v32.also.engine':
     'Le moteur FluidEQ démarre sur les PC où il était installé mais restait muet. Il faut pour cela la mise à jour du moteur de cette version.',
+  'tour.v32.also.microphones':
+    'Le moteur FluidEQ peut être activé pour des micros qui n’ont jamais eu d’effets dans Windows.',
   'tour.v32.also.whole':
     'FluidEQ s’ouvre en entier : plus de fenêtre noire à moitié dessinée au démarrage.',
   'tour.v32.also.onePlayer':
@@ -30,6 +32,8 @@ const tour32 = {
     'Un préréglage nomme chaque filtre qu’il utilise, sur sa vignette et dans ses notes.',
   'tour.v32.also.disk':
     'FluidEQ prend environ 200 Mo de moins sur votre disque.',
+  'tour.v32.also.newLooks':
+    'Quand FluidEQ est ouvert, un nouveau look apparaît dans Plus sans redémarrage.',
   'tour.v32.also.plus':
     'Plus porte le même nom partout, et la semaine gratuite dit que rien n’est débité à la fin.',
 };

@@ -18,6 +18,8 @@ const tour32 = {
   'tour.v32.also': 'También en la 3.2',
   'tour.v32.also.engine':
     'El motor FluidEQ arranca en los PC donde estaba instalado y no sonaba. Necesita la actualización del motor de esta versión.',
+  'tour.v32.also.microphones':
+    'El motor FluidEQ se puede activar en micrófonos que nunca tuvieron efectos en Windows.',
   'tour.v32.also.whole':
     'FluidEQ se abre entero: ya no sale una ventana negra a medio dibujar mientras arranca.',
   'tour.v32.also.onePlayer':
@@ -29,6 +31,8 @@ const tour32 = {
   'tour.v32.also.presets':
     'Cada preset nombra todos los filtros que usa, en su tarjeta y en sus notas.',
   'tour.v32.also.disk': 'FluidEQ ocupa unos 200 MB menos en tu disco.',
+  'tour.v32.also.newLooks':
+    'Con FluidEQ abierto, un look nuevo aparece en Plus sin reiniciar.',
   'tour.v32.also.plus':
     'Plus se llama igual en todas partes, y la semana gratis dice que al terminar no se cobra nada.',
 };

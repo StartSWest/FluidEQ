@@ -62,6 +62,14 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     who: 'terms.sent.signIn.who',
   },
   {
+    // The name each request carries (main/account/clientAgent.ts).
+    id: 'app-version',
+    glyph: 'monitor',
+    what: 'terms.sent.appVersion.what',
+    when: 'terms.sent.appVersion.when',
+    who: 'terms.sent.appVersion.who',
+  },
+  {
     // Plus, the scene subscription (revision 15; premium 0122): whether the
     // account has it, read on the same events as the store.
     id: 'subscription',

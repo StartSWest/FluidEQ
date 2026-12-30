@@ -39,6 +39,8 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 - **One player in memory, not four.** Put on a song from the Library and the
   video you had stopped in Online media gives its memory back, and the same
   the other way round, in the Compact player too.
+- **A lighter Compact player.** With a theme on, the Compact player takes less
+  memory while it plays.
 - **Second outputs play from the start.** A second output you chose plays from
   the moment FluidEQ starts, with its window open or not.
 
@@ -115,7 +117,9 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   And if a pack is refunded, or its dispute is lost, what you got with its
   credits goes back, and so does its maker’s part. It also says what stays
   after an account is deleted: a record of its payments, without email or name,
-  and a fingerprint of the email so that the free week is once per person.
+  and a fingerprint of the email so that the free week is once per person. And
+  it names the Gaming profiles you share as links, the answer you can give when
+  the free week ends, and what the AI you sign in to receives.
 
 ---
 
@@ -601,10 +605,11 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   Claude Code's own card folds away the first time your assistant says
   hello, and so does the connection card, and the pane keeps what your
   assistant did when FluidEQ closes or restarts.
-- **Free, on your own Claude Code.** It runs on your own Claude Code,
-  signed in, as the Studio's chat does. Only numbers about your music reach
-  the assistant, never the audio. Under Equalizer APO only the curve part
-  plays across the system.
+- **On your own Claude Code.** It runs on your own Claude Code, signed in,
+  with your own paid Claude plan; FluidEQ charges nothing. What you write to
+  it, names, and numbers about your music and your sound reach the assistant,
+  never the audio. Under Equalizer APO only the curve part plays across the
+  system.
 - **Clear all past chats.** Tune with AI's Past chats has Clear all, which
   asks first; pinned chats stay.
 - **A tuning that waits says why.** It names whose draft is playing, and

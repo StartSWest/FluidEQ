@@ -57,6 +57,11 @@ const terms = {
     'Quando crei un account, accedi, confermi il tuo indirizzo o reimposti la password',
   'terms.sent.signIn.who':
     'Il servizio di accesso conserva la tua email e il tuo nome, e la password solo come hash che nessuno può leggere.',
+  'terms.sent.appVersion.what':
+    'Il nome e la versione di FluidEQ, e se funziona su Windows, macOS o Linux',
+  'terms.sent.appVersion.when': 'Con le richieste al servizio di FluidEQ',
+  'terms.sent.appVersion.who':
+    'Il creatore di FluidEQ, che vede la versione accanto al tuo account. L’informazione viene conservata con la sessione di ogni computer connesso e, la sola versione, in totali giornalieri che non nominano nessuno.',
   'terms.sent.subscription.what':
     'Il tuo token di accesso e l’id del tuo account, per leggere se il tuo account ha Plus, con quale piano e fino a quando',
   'terms.sent.subscription.when':
@@ -284,7 +289,7 @@ const terms = {
   'terms.elsewhere.p2':
     'Preset per cuffie: quando FluidEQ si apre, controlla su GitHub se ci sono nuovi preset per cuffie, e la scheda Convoluzione scarica file AutoEq da GitHub quando la apri o scegli delle cuffie.',
   'terms.elsewhere.p10':
-    'Filmati in Guida utente e Novità: non viene scaricato nulla finché non premi Riproduci o Guarda. Poi video e traccia dei tempi o dei sottotitoli arrivano da fluideq.com, il sito di FluidEQ. Le richieste non contengono cookie né informazioni su di te o sul tuo account e il sito non ne conserva traccia. Se il tour non si carica, viene usato il tutorial precedente. Se non si carica nessuno dei due, Riprova riprova; la guida scritta e le illustrazioni restano disponibili offline.',
+    'Filmati in Guida utente e Novità: non viene scaricato nulla finché non premi Riproduci o Guarda. Poi video e traccia dei tempi o dei sottotitoli arrivano da fluideq.com, il sito di FluidEQ. Le richieste non contengono cookie né informazioni su di te o sul tuo account e il sito non ne conserva traccia. Se il filmato introduttivo non si carica, al suo posto ne parte uno precedente. Se non si carica nessuno dei due, Riprova riprova; la guida scritta e le illustrazioni restano disponibili offline.',
   'terms.elsewhere.p11':
     'Regola con l’IA: quando la usi, l’assistente IA a cui accedi tu stesso — il tuo Claude Code, o un’altra IA che colleghi con Usa la tua IA — riceve ciò che gli scrivi e l’immagine che aggiungi, numeri sulla tua musica, i suoi livelli per banda e il suo volume percepito, il suono che hai attivo — la sua uscita, la sua curva e i suoi filtri, con i nomi del dispositivo di uscita e delle tue cuffie — con i tuoi preset e i loro nomi, il titolo, l’artista, l’album, il genere e l’anno del brano in riproduzione e di quelli che cerca o misura nella tua Libreria, e i nomi di ciò che gli chiedi di regolare: un brano, un album, un artista, un genere, una playlist, una cartella, un preset. Di un brano che non è nella tua Libreria, il titolo e l’artista sono quelli che dà il suo lettore, che possono essere il titolo di una pagina o il nome di un file, e riceve anche se lo riproduce il Karaoke o un altro programma. Mai l’audio. Ciò che ne fa è regolato dai suoi termini.',
   'terms.elsewhere.p12':

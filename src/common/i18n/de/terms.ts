@@ -57,6 +57,11 @@ const terms = {
     'Wenn Sie ein Konto anlegen, sich anmelden, Ihre Adresse bestätigen oder Ihr Passwort zurücksetzen',
   'terms.sent.signIn.who':
     'Der Anmeldedienst speichert Ihre E-Mail und Ihren Namen, das Passwort nur als Hash, den niemand lesen kann.',
+  'terms.sent.appVersion.what':
+    'Name und Version von FluidEQ und ob es unter Windows, macOS oder Linux läuft',
+  'terms.sent.appVersion.when': 'Bei Anfragen an den Dienst von FluidEQ',
+  'terms.sent.appVersion.who':
+    'Der Macher von FluidEQ, der die Version bei Ihrem Konto sieht. Die Angabe wird mit der Sitzung jedes angemeldeten Computers gespeichert und, nur die Version, in Tagessummen, die niemanden nennen.',
   'terms.sent.subscription.what':
     'Ihr Anmelde-Token und Ihre Konto-ID, um zu lesen, ob Ihr Konto Plus hat, mit welchem Plan und bis wann',
   'terms.sent.subscription.when':
@@ -285,7 +290,7 @@ const terms = {
   'terms.elsewhere.p2':
     'Kopfhörer-Presets: Beim Öffnen sieht FluidEQ auf GitHub nach neuen Kopfhörer-Presets, und der Tab „Faltung“ lädt AutoEq-Dateien von GitHub herunter, wenn Sie ihn öffnen oder einen Kopfhörer auswählen.',
   'terms.elsewhere.p10':
-    'Filme in Benutzerhandbuch und Neuerungen: Erst wenn Sie Wiedergabe oder Ansehen drücken, wird etwas geladen. Dann kommen Film und Zeit- oder Untertitelspur von fluideq.com, der eigenen Website von FluidEQ. Die Anfragen enthalten weder Cookies noch Angaben zu Ihnen oder Ihrem Konto und werden dort nicht aufgezeichnet. Kann der Rundgang nicht laden, springt das ältere Tutorial ein. Scheitern beide, fragt Erneut versuchen erneut an; der geschriebene Leitfaden und die Zeichnungen bleiben offline verfügbar.',
+    'Filme in Benutzerhandbuch und Neuerungen: Erst wenn Sie Wiedergabe oder Ansehen drücken, wird etwas geladen. Dann kommen Film und Zeit- oder Untertitelspur von fluideq.com, der eigenen Website von FluidEQ. Die Anfragen enthalten weder Cookies noch Angaben zu Ihnen oder Ihrem Konto und werden dort nicht aufgezeichnet. Kann der Einführungsfilm nicht laden, läuft an seiner Stelle ein älterer Film. Scheitern beide, fragt Erneut versuchen erneut an; der geschriebene Leitfaden und die Zeichnungen bleiben offline verfügbar.',
   'terms.elsewhere.p11':
     'Mit KI abstimmen: Wenn Sie es nutzen, erhält der KI-Assistent, bei dem Sie sich selbst anmelden — Ihr eigenes Claude Code oder eine andere KI, die Sie mit Eigene KI verwenden verbinden —, was Sie ihm schreiben, und ein Bild, das Sie hinzufügen, Zahlen über Ihre Musik, ihre Pegel je Band und ihre Lautheit, den Klang, den Sie gerade nutzen — seinen Ausgang, seine Kurve und seine Filter, mit den Namen des Ausgabegeräts und Ihrer Kopfhörer — mit Ihren Presets und deren Namen, Titel, Interpret, Album, Genre und Jahr des laufenden Songs und der Songs, die er in Ihrer Bibliothek nachschlägt oder misst, und die Namen dessen, was Sie abstimmen lassen: ein Titel, ein Album, ein Interpret, ein Genre, eine Playlist, ein Ordner, ein Preset. Bei einem Song, der nicht in Ihrer Bibliothek ist, sind Titel und Interpret die, die sein Player angibt – das kann der Titel einer Seite oder der Name einer Datei sein –, und er erhält auch, ob das Karaoke oder ein anderes Programm ihn spielt. Nie das Audio. Was er damit tut, unterliegt seinen eigenen Bedingungen.',
   'terms.elsewhere.p12':

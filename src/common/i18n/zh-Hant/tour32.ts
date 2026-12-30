@@ -16,6 +16,8 @@ const tour32 = {
   'tour.v32.also': '3.2 的其他新功能',
   'tour.v32.also.engine':
     '在已安裝卻沒有效果的電腦上，FluidEQ 引擎現在可以啟動了。需要更新本版本附帶的引擎。',
+  'tour.v32.also.microphones':
+    '從未在 Windows 中有過效果的麥克風，現在也可以開啟 FluidEQ 引擎。',
   'tour.v32.also.whole':
     'FluidEQ 開啟時就是完整的：啟動時不再出現畫到一半的黑色視窗。',
   'tour.v32.also.onePlayer':
@@ -27,6 +29,8 @@ const tour32 = {
   'tour.v32.also.presets':
     '每個預設組都會在卡片和說明中列出它使用的所有濾波器。',
   'tour.v32.also.disk': 'FluidEQ 佔用的磁碟空間減少了約 200 MB。',
+  'tour.v32.also.newLooks':
+    'FluidEQ 開啟時，新外觀會直接出現在 Plus 中，無需重新啟動。',
   'tour.v32.also.plus':
     'Plus 在各處都用同一個名稱，免費週也寫明結束時不會收取任何費用。',
 };

@@ -17,6 +17,8 @@ const tour32 = {
   'tour.v32.also': '3.2 のその他の新機能',
   'tour.v32.also.engine':
     'インストール済みなのに音が変わらなかった PC でも、FluidEQ エンジンが動くようになりました。このバージョンのエンジンの更新が必要です。',
+  'tour.v32.also.microphones':
+    'Windows で一度もエフェクトがなかったマイクでも、FluidEQ エンジンをオンにできます。',
   'tour.v32.also.whole':
     'FluidEQ は完全な姿で開きます。起動中に、描きかけの黒いウィンドウは出ません。',
   'tour.v32.also.onePlayer':
@@ -28,6 +30,8 @@ const tour32 = {
   'tour.v32.also.presets':
     'プリセットは、使うフィルターをすべてタイルと説明に表示します。',
   'tour.v32.also.disk': 'FluidEQ が使うディスク容量が約 200 MB 減りました。',
+  'tour.v32.also.newLooks':
+    'FluidEQ を開いていれば、新しいルックが再起動なしで Plus に現れます。',
   'tour.v32.also.plus':
     'Plus の名前がどこでも同じになり、無料の 1 週間には、終了後に請求がないことが書かれています。',
 };

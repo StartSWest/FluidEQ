@@ -18,6 +18,8 @@ const tour32 = {
   'tour.v32.also': 'Außerdem in 3.2',
   'tour.v32.also.engine':
     'Die FluidEQ-Engine startet auf den PCs, auf denen sie installiert war und stumm blieb. Dafür ist das Engine-Update dieser Version nötig.',
+  'tour.v32.also.microphones':
+    'Die FluidEQ-Engine lässt sich jetzt auch für Mikrofone einschalten, die in Windows nie Effekte hatten.',
   'tour.v32.also.whole':
     'FluidEQ öffnet sich vollständig: kein schwarzes, halb gezeichnetes Fenster mehr beim Start.',
   'tour.v32.also.onePlayer':
@@ -30,6 +32,8 @@ const tour32 = {
     'Ein Preset nennt jeden Filter, den es nutzt, auf seiner Kachel und in seinen Notizen.',
   'tour.v32.also.disk':
     'FluidEQ belegt rund 200 MB weniger auf Ihrer Festplatte.',
+  'tour.v32.also.newLooks':
+    'Ist FluidEQ geöffnet, erscheint ein neuer Look in Plus ohne Neustart.',
   'tour.v32.also.plus':
     'Plus heißt überall gleich, und bei der Gratiswoche steht, dass an ihrem Ende nichts berechnet wird.',
 };

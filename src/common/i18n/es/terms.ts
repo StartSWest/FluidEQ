@@ -57,6 +57,11 @@ const terms = {
     'Al crear una cuenta, iniciar sesión, confirmar tu dirección o restablecer tu contraseña',
   'terms.sent.signIn.who':
     'El servicio de inicio de sesión guarda tu correo y tu nombre, y la contraseña solo como un hash que nadie puede leer.',
+  'terms.sent.appVersion.what':
+    'El nombre y la versión de FluidEQ, y si funciona en Windows, macOS o Linux',
+  'terms.sent.appVersion.when': 'Con las peticiones al servicio de FluidEQ',
+  'terms.sent.appVersion.who':
+    'El creador de FluidEQ, que ve la versión junto a tu cuenta. Se guarda con la sesión de cada ordenador con sesión iniciada y, solo la versión, en totales diarios que no nombran a nadie.',
   'terms.sent.subscription.what':
     'Tu token de sesión y el id de tu cuenta, para leer si tu cuenta tiene Plus, con qué plan y hasta cuándo',
   'terms.sent.subscription.when':
@@ -284,7 +289,7 @@ const terms = {
   'terms.elsewhere.p2':
     'Presets de auriculares: al abrirse, FluidEQ busca en GitHub presets de auriculares nuevos, y la pestaña Convolución descarga archivos de AutoEq desde GitHub cuando la abres o eliges unos auriculares.',
   'terms.elsewhere.p10':
-    'Vídeos de Guía de usuario y Novedades: no se descarga nada hasta que pulses Reproducir o Ver. Entonces el vídeo y su pista de tiempos o subtítulos llegan de fluideq.com, la web de FluidEQ. Las peticiones no llevan cookies ni información tuya o de tu cuenta, y la web no las registra. Si no carga el recorrido, se usa el tutorial anterior. Si ninguno carga, Reintentar vuelve a intentarlo; la guía escrita y las ilustraciones siguen disponibles sin conexión.',
+    'Vídeos de Guía de usuario y Novedades: no se descarga nada hasta que pulses Reproducir o Ver. Entonces el vídeo y su pista de tiempos o subtítulos llegan de fluideq.com, la web de FluidEQ. Las peticiones no llevan cookies ni información tuya o de tu cuenta, y la web no las registra. Si el vídeo de introducción no carga, se reproduce en su lugar uno anterior. Si ninguno carga, Reintentar vuelve a intentarlo; la guía escrita y las ilustraciones siguen disponibles sin conexión.',
   'terms.elsewhere.p11':
     'Afinar con IA: cuando lo usas, el asistente de IA en el que inicias sesión tú mismo —tu propio Claude Code, u otra IA que conectes con Usa tu propia IA— recibe lo que le escribes y la imagen que añadas, números sobre tu música, sus niveles por banda y su sonoridad, el sonido que tienes puesto —su salida, su curva y sus filtros, con los nombres del dispositivo de salida y de tus auriculares— con tus presets y sus nombres, el título, el artista, el álbum, el género y el año de la canción que suena y de las que busca o mide en tu Biblioteca, y los nombres de lo que le pides afinar: una canción, un álbum, un artista, un género, una lista, una carpeta, un preset. De una canción que no está en tu Biblioteca, el título y el artista son los que da su reproductor, que pueden ser el título de una página o el nombre de un archivo, y recibe también si la reproduce el Karaoke u otro programa. Nunca el audio. Lo que haga con ellos queda bajo sus propios términos.',
   'terms.elsewhere.p12':

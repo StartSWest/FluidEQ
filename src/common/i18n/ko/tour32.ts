@@ -17,6 +17,8 @@ const tour32 = {
   'tour.v32.also': '3.2의 다른 새 기능',
   'tour.v32.also.engine':
     '설치되어 있어도 소리가 바뀌지 않던 PC에서도 FluidEQ 엔진이 시작됩니다. 이 버전의 엔진 업데이트가 필요합니다.',
+  'tour.v32.also.microphones':
+    'Windows에서 효과가 한 번도 없었던 마이크에서도 FluidEQ 엔진을 켤 수 있습니다.',
   'tour.v32.also.whole':
     'FluidEQ가 온전한 모습으로 열립니다. 시작할 때 덜 그려진 검은 창이 나타나지 않습니다.',
   'tour.v32.also.onePlayer':
@@ -28,6 +30,8 @@ const tour32 = {
   'tour.v32.also.presets':
     '프리셋은 사용하는 모든 필터를 타일과 설명에 표시합니다.',
   'tour.v32.also.disk': 'FluidEQ가 차지하는 디스크 공간이 약 200MB 줄었습니다.',
+  'tour.v32.also.newLooks':
+    'FluidEQ가 열려 있으면 새 룩이 재시작 없이 Plus에 나타납니다.',
   'tour.v32.also.plus':
     'Plus의 이름이 어디서나 같아졌고, 무료 1주일은 끝나도 요금이 청구되지 않는다고 알려 줍니다.',
 };

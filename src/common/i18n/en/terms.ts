@@ -95,6 +95,11 @@ const terms = {
     'When you create an account, sign in, confirm your address or reset your password',
   'terms.sent.signIn.who':
     'The sign-in service keeps your email and name, and the password only as a hash nobody can read.',
+  'terms.sent.appVersion.what':
+    'FluidEQ’s name and version, and whether it runs on Windows, macOS or Linux',
+  'terms.sent.appVersion.when': 'With requests to FluidEQ’s service',
+  'terms.sent.appVersion.who':
+    'FluidEQ’s maker, who sees the version beside your account. It is kept with the session of each signed-in computer and, the version alone, in daily totals that name nobody.',
   'terms.sent.subscription.what':
     'Your sign-in token and account id, to read whether your account has Plus, on which plan and until when',
   'terms.sent.subscription.when':
@@ -323,7 +328,7 @@ const terms = {
   'terms.elsewhere.p2':
     'Headphone presets: when FluidEQ opens, it checks GitHub for new headphone presets, and the Convolution tab downloads AutoEq files from GitHub when you open it or choose a headphone.',
   'terms.elsewhere.p10':
-    "Films in User guide and What's new: nothing is fetched until you press Play or Watch. Then the video and its timing or caption track stream from fluideq.com, FluidEQ’s own site. Requests carry no cookie and nothing about you or your account, and the site keeps no record of them. The walkthrough uses the older tutorial if its recording cannot load. If neither loads, Try again asks again; the written guide and the tour’s drawings remain available offline.",
+    "Films in User guide and What's new: nothing is fetched until you press Play or Watch. Then the video and its timing or caption track stream from fluideq.com, FluidEQ’s own site. Requests carry no cookie and nothing about you or your account, and the site keeps no record of them. The introduction plays an older film if its own cannot load. If neither loads, Try again asks again; the written guide and the tour’s drawings remain available offline.",
   'terms.elsewhere.p11':
     'Tune with AI: when you use it, the AI assistant you sign in to yourself — your own Claude Code, or another AI you connect with Use your own AI — receives what you write to it and any picture you add, numbers about your music, its levels per band and its loudness, the sound you have on — its output, its curve and its filters, with the names of the output device and of your headphones — with your presets and their names, the title, artist, album, genre and year of the song playing and of those it looks up or measures in your Library, and the names of what you ask it to tune: a song, an album, an artist, a genre, a playlist, a folder, a preset. For a song that is not in your Library, its title and artist are those its player gives, which can be the title of a page or the name of a file, and it also receives whether the Karaoke or another program plays it. Never the audio. What it does with them is under its own terms.',
   'terms.elsewhere.p12':
