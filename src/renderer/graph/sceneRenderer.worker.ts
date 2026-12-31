@@ -333,10 +333,10 @@ const retire = async () => {
  * all kept.
  *
  * Kept, because they are the picture: a window comes back on the last frame
- * its page painted, and a canvas whose context has gone is a white hole in it
- * (`docs/rules/ui-work.md`, "What nobody sees"). The scene is built again as
- * the window comes back, from what the card keeps compiled, and takes over
- * from that picture where it left off: its clock stood still.
+ * its page painted, and a canvas whose context has gone is a white hole in it.
+ * The scene is built again as the window comes back, from what the card keeps
+ * compiled, and takes over from that picture where it left off: its clock
+ * stood still.
  */
 let isPutAway = false;
 

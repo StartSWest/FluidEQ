@@ -97,7 +97,7 @@ export const waitingFile = async (
     return { ok: false, reason: 'server' };
   }
   try {
-    // Read whole rather than streamed: see `scripted-edits.md` on `pipeline`.
+    // Read whole rather than streamed: see `modelDownload.ts` on `pipeline`.
     const bytes = new Uint8Array(await response.arrayBuffer());
     return bytes.length <= maxBytes
       ? { ok: true, bytes }

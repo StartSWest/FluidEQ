@@ -244,7 +244,7 @@ pnpm docs:guide          # regenerates docs/USER-GUIDE.md and user-guide.html
   `typecheck`, `typecheck:scripts`, `build`, `test:unit --runInBand`,
   `test:music`, two of the native tests, `test:opra`. It does not run `lint`,
   `typecheck:e2e`, the cucumber suite, the rest of the native tests or
-  `package`. How a release reads it: `docs/rules/build-and-package.md`.
+  `package`.
 - Jest needs a build first (`check-build-exists.ts`), so any new CI job runs
   `pnpm build` before `pnpm test`.
 

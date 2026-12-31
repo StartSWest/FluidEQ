@@ -232,7 +232,7 @@ export const createSceneCatalog = ({
     let text: string;
     let scenes: ICatalogScene[] | undefined;
     try {
-      // Whole, never streamed: see `scripted-edits.md` on `pipeline`.
+      // Whole, never streamed: see `modelDownload.ts` on `pipeline`.
       const bytes = await response.arrayBuffer();
       if (bytes.byteLength > MAX_CATALOG_BYTES) {
         return false;

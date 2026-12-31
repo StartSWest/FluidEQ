@@ -10,10 +10,10 @@ import writeFileAtomically from '../atomicWrite';
  *
  * Kept in a file, not in memory alone: the conversation outlives main. In
  * development a change to FluidEQ's own code restarts main while the chat's
- * Claude Code answers on (`docs/rules/dev-runtime.md`), and a later start
- * goes on with the same conversation too. Held in memory, a reply that had
- * measured before a restart was refused its measured draft after it. Kept
- * apart from the tuning's folder, whose every file is a version of the chat.
+ * Claude Code answers on, and a later start goes on with the same
+ * conversation too. Held in memory, a reply that had measured before a
+ * restart was refused its measured draft after it. Kept apart from the
+ * tuning's folder, whose every file is a version of the chat.
  */
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);

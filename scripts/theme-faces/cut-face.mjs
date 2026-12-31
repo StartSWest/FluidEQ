@@ -11,8 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 //
 // It keeps the characters a theme writes with, and gives every digit one
 // width. Two of the faces have digits of different widths and no `tnum`, and
-// a gain counting from 1.1 to 8.8 shook its neighbours at every step
-// (`docs/rules/typography.md`).
+// a gain counting from 1.1 to 8.8 shook its neighbours at every step.
 //
 // What comes out is a modified version under the SIL Open Font License: it
 // stays under that licence, its author's copyright line goes in it, and it
