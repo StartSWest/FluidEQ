@@ -56,7 +56,7 @@ export const evaluateInChrome = async <T>(expression: string): Promise<T> => {
     [
       '--headless=new',
       // Headless still reaches the speakers; every launch here is muted
-      // (`devtoolbox.test.cjs` checks it).
+      // (`headlessMuted.test.ts` checks it).
       '--mute-audio',
       '--disable-gpu',
       '--no-first-run',

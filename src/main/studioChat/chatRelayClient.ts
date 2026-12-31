@@ -44,8 +44,8 @@ import { endProcessTreeById } from './endProcessTree';
  * keeps its chats as its own children (`directLauncher`).
  *
  * Holding the restart back instead was ruled out: a main process kept
- * running past a change is the stale-copy trap of
- * `docs/rules/dev-runtime.md` — a voicing profile refused by a main minutes out of date.
+ * running past a change is a stale copy: a voicing profile was once refused by
+ * a main minutes out of date.
  */
 
 type TAdopt = (adoption: IChatAdoption) => void;

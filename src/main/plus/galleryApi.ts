@@ -392,7 +392,7 @@ export const download = async (
     if (declared > maxBytes) {
       return undefined;
     }
-    // Read whole rather than streamed: see `scripted-edits.md` on `pipeline`.
+    // Read whole rather than streamed: see `modelDownload.ts` on `pipeline`.
     const bytes = new Uint8Array(await response.arrayBuffer());
     return bytes.length <= maxBytes ? bytes : undefined;
   } catch {

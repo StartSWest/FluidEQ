@@ -311,7 +311,7 @@ export const fetchSceneMedia = async (
     if (!response.ok) {
       return { kind: 'fallback' };
     }
-    // Read whole rather than streamed: see `scripted-edits.md` on `pipeline`.
+    // Read whole rather than streamed: see `modelDownload.ts` on `pipeline`.
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (
       bytes.length !== link.bytes ||

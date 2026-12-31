@@ -35,9 +35,8 @@ found a middle dot mangled inside a `title` attribute, so the tooltip on the
 karaoke text-size slider had been reading "Text size A. 120%" on screen.
 
 The rule is: files are UTF-8, without a BOM, and never double-encoded. Use the
-editing tools rather than a shell round-trip -- docs/rules/scripted-edits.md
-says the same about `$` and backslashes, and this is the same failure with a different
-trigger.
+editing tools rather than a shell round-trip: a shell also eats `$` and
+backslashes, the same failure with a different trigger.
 */
 
 import { execFileSync } from 'child_process';

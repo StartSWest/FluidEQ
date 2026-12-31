@@ -116,7 +116,7 @@ const cutBody = (
 ) => {
   if (finish.cut === 'strata') {
     // Ruled with relief: a dark line, and a light one a pixel under it, as
-    // the rules between the window's own sections are drawn (`ui-work.md`).
+    // the rules between the window's own sections are drawn.
     const origin = snapped(context, plot.left, base);
     const pitch = finish.cutSize;
     const pixel = 1 / Math.abs(origin.ratioY);

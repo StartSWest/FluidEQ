@@ -255,7 +255,7 @@ export const registerScenePacksIpc = ({
       return undefined;
     }
     try {
-      // Whole body, never streamed: see `scripted-edits.md` on `pipeline`
+      // Whole body, never streamed: see `modelDownload.ts` on `pipeline`
       // and Node's HTTP parser. A scene with artwork is about 11 MB; held, not piped.
       return JSON.parse(
         Buffer.from(await response.arrayBuffer()).toString('utf8'),
