@@ -226,8 +226,8 @@ const tour: Partial<Dictionary> = {
   'tour.studio.point3':
     'Kopieren Sie den KI-Prompt, und Ihr KI-Assistent kann Ihre Szene sehen und hören, wie sich der Song bewegt.',
   'tour.studio.how':
-    'Öffnen Sie den Shop, wählen Sie Szenen und drücken Sie Szene erstellen.',
-  'tour.studio.open': 'Shop öffnen',
+    'Öffnen Sie Plus, wählen Sie Szenen und drücken Sie Szene erstellen.',
+  'tour.studio.open': 'Plus öffnen',
   'tour.studio.imageAlt':
     'Das Studio mit Alpine auf der Bühne, ein See unter verschneiten Gipfeln und ein Polarlicht, darunter die drei Schritte, mit Ihrer KI eine Szene zu erstellen, und zwei Hinweise: kostenlos für jedes Konto, und eine veröffentlichte Szene läuft für ihren Macher kostenlos.',
   'tour.studio.earned': 'Veröffentlicht: läuft für Sie kostenlos',
@@ -298,14 +298,14 @@ const tour: Partial<Dictionary> = {
   'tour.plus.lead':
     'Ein ganzer Tab mit Extras, der FluidEQ wachsen lässt: Szenen, die auf Ihrer Grafikkarte gezeichnet werden, ein Studio für eigene Szenen, Desktop-Hintergründe und dynamische Beleuchtung. Eine Szene kostet einen Credit und bleibt Ihre, und der Equalizer, das Rack und die Player bleiben kostenlos, wie sie es immer waren.',
   'tour.plus.point1':
-    'Melden Sie sich im Shop an: Ein bestätigtes Konto erhält zum Start einen Credit gratis.',
+    'Melden Sie sich in Plus an: Ein bestätigtes Konto erhält zum Start einen Credit gratis.',
   'tour.plus.point2':
     'Credit-Pakete werden einmalig bezahlt, mit Bedingungen in klaren Worten vor der Zahlung. Nichts verlängert sich, und die App sieht Ihre Karte nie.',
   'tour.plus.point3':
     'Jede Szene lässt sich zuerst ansehen, und die geholten laufen auf jedem Computer, auf dem Sie sich anmelden.',
   'tour.plus.how':
-    'Öffnen Sie den Shop: Links untereinander stehen Szenen, die Looks und Dynamische Beleuchtung, und „Szene erstellen“ in Szenen öffnet das Studio.',
-  'tour.plus.open': 'Shop öffnen',
+    'Öffnen Sie Plus: Links untereinander stehen Szenen, die Looks und Dynamische Beleuchtung, und „Szene erstellen“ in Szenen öffnet das Studio.',
+  'tour.plus.open': 'Plus öffnen',
   'tour.plus.imageAlt':
     'Der Tab Szenen: Galerie, Studio und Dynamische Beleuchtung seitlich untereinander und die Galerie mit Chrom, Blüte, Aurora, Alpin und Neonstadt.',
   'tour.scene.alpine': 'Alpin',
@@ -326,7 +326,7 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.point3':
     'Lassen Sie Darstellungen automatisch wechseln, schalten Sie auf Vollbild und stellen Sie unter Ansicht Attack und Release einer Szene ein.',
   'tour.visualizers.how':
-    'Klicken Sie im Diagramm auf den Namen der Darstellung und wählen Sie unter Szenen eine aus – alle finden Sie unter Shop → Szenen.',
+    'Klicken Sie im Diagramm auf den Namen der Darstellung und wählen Sie unter Szenen eine aus – alle finden Sie unter Plus → Szenen.',
   'tour.visualizers.open': 'EQ öffnen',
   'tour.visualizers.imageAlt':
     'Alpin, eine Szene mit Bergen über einem See bei Nacht, läuft im Diagramm unter den EQ-Kurven, darunter vier weitere Szenen.',
@@ -343,8 +343,8 @@ const tour: Partial<Dictionary> = {
   'tour.lighting.point3':
     'Eine Live-Vorschau zeichnet Ihren eigenen Schreibtisch, während er leuchtet. Die Funktion ist in der Betaphase: Sagen Sie uns, wie sich Ihre Geräte verhalten.',
   'tour.lighting.how':
-    'Öffnen Sie Shop → Dynamische Beleuchtung und schalten Sie sie ein; lassen Sie dann eine Szene im Diagramm laufen.',
-  'tour.lighting.open': 'Shop öffnen',
+    'Öffnen Sie Plus → Dynamische Beleuchtung und schalten Sie sie ein; lassen Sie dann eine Szene im Diagramm laufen.',
+  'tour.lighting.open': 'Plus öffnen',
   'tour.lighting.imageAlt':
     'Eine Tastatur, eine Maus und ein Mauspad, beleuchtet im Pink, Violett und Cyan von Neonstadt.',
 
@@ -605,12 +605,12 @@ const tour: Partial<Dictionary> = {
     'Dann formen Sie sie. Teile legt fest, wie viele Balken es gibt, und auch Farben, Abstände und Bewegung bestimmen Sie.',
   'tour.film.looks.save':
     'Drücken Sie Speichern, um sie als eigene Darstellung zu behalten, oder teilen Sie sie als Datei.',
-  'tour.walkthrough.kicker': 'DER GANZE RUNDGANG',
-  'tour.walkthrough.title': 'Ganz FluidEQ in einem Video',
+  'tour.walkthrough.kicker': 'GEFÜHRTER RUNDGANG',
+  'tour.walkthrough.title': 'So funktioniert FluidEQ, in einem Video',
   'tour.walkthrough.subtitle': 'Von Anfang bis Ende ansehen',
   'tour.walkthrough.lead':
-    'Ein geführter Rundgang durch alles, was FluidEQ kann, vom ersten Band, das Sie ziehen, bis zu den Szenen, mit einer Stimme, die erklärt, wie Sie jeden Teil verwenden.',
-  'tour.film.walkthrough.intro': 'Ganz FluidEQ in einem Video',
+    'Ein geführter Rundgang dazu, wie FluidEQ funktioniert, ab dem ersten Band, das Sie ziehen, mit einer Stimme, die jeden Teil erklärt.',
+  'tour.film.walkthrough.intro': 'So funktioniert FluidEQ, in einem Video',
   'tour.film.engine.intro':
     'FluidEQ hat eine eigene Audio-Engine. Sie bringt Ihren EQ und das DSP-Rack zu allem, was der Computer abspielt.',
   'tour.film.engine.choose':
@@ -697,7 +697,7 @@ const tour: Partial<Dictionary> = {
     'Er läuft mit Claude Code auf diesem Computer, mit Ihrem eigenen Abo, und zeigt Ihre restlichen Limits.',
   'tour.chat.how':
     'Öffnen Sie {plus}, wählen Sie in der Leiste {studio}, wählen oder beginnen Sie eine Szene und schreiben Sie in das Feld neben der Bühne.',
-  'tour.chat.open': 'Shop öffnen',
+  'tour.chat.open': 'Plus öffnen',
   'tour.chat.imageAlt':
     'Die Bühne des Studios neben seinem Chat: die Bitte, das Bühnenlicht auf der Snare blitzen zu lassen, die Schritte der Antwort nacheinander abgehakt, Version 2 mit Zurückholen behalten, und das Licht der Bühne, das zu blitzen beginnt, sobald Version 2 spielt.',
   'tour.chat.ask': 'Lass das Bühnenlicht auf der Snare blitzen.',

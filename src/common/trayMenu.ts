@@ -47,7 +47,6 @@ export const TRAY_MENU_PAGE = {
 } as const;
 
 export const TRAY_MENU_COMMANDS = [
-  'power',
   'autoNormalize',
   'previous',
   'toggle',
@@ -241,6 +240,10 @@ export type TTrayMenuIcon =
 /** What a press in the menu asks for: the window's commands, and main's own. */
 export const TRAY_MENU_ACTS = [
   ...TRAY_MENU_COMMANDS,
+  // Main's own since the position is main's (`main/powerSwitch.ts`): it was
+  // a command for the window, and did nothing while the window could not
+  // answer.
+  'power',
   'open',
   'mode',
   'recover',

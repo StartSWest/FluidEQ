@@ -22,6 +22,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 @use 'motion' as *;
 @use 'spacing' as *;
 @use 'theme' as *;
+// Out of sight's sheet and rows, which no look draws with: with this one and
+// not in `cascade.ts`, as `FluidWallpapersPointers.scss` says.
+@use 'OutOfSight';
 
 // EVERY DIALOG'S CARD, ONE LOOK (`dialog.surface-look`): whatever its own
 // sheet paints, a card with a dialog's role stands on the menus' 95% floor

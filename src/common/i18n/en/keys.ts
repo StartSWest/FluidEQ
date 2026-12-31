@@ -132,6 +132,7 @@ const keys = {
   'keys.amp.grid': 'Grid',
   'keys.amp.home': 'A slider, back to its original value',
   'keys.plus.scene': 'Previous and next scene',
+  'keys.plus.look': 'Previous and next look, in Dress your FluidEQ',
   'keys.plus.send': 'Post what you have written',
 };
 

@@ -31,7 +31,8 @@ import type { TranslationKey } from './i18n/en';
  * Raising PLUS_TERMS_VERSION means adding its sentence here and to
  * `termsNotice.ts` in every language, and a test fails for a version that has
  * none: a notice with nothing to say about the change it announces is exactly
- * the notice this exists to replace.
+ * the notice this exists to replace. The one kind of gap is a number that is
+ * not this app's: FluidWallpapers shares the sequence, and 22 is its own.
  */
 export const PLUS_TERMS_CHANGES: Readonly<Record<number, TranslationKey>> = {
   2: 'termsNotice.change.2',
@@ -54,6 +55,7 @@ export const PLUS_TERMS_CHANGES: Readonly<Record<number, TranslationKey>> = {
   19: 'termsNotice.change.19',
   20: 'termsNotice.change.20',
   21: 'termsNotice.change.21',
+  23: 'termsNotice.change.23',
 };
 
 export interface IPlusTermsNoticeFacts {
@@ -114,13 +116,17 @@ export const shouldAskAgreedTerms = (facts: IPlusTermsNoticeFacts): boolean =>
  *
  * With nothing on record there is no older text to compare against, and a
  * history of every change since the first version would be noise: only the
- * newest is named, and the terms carry the rest.
+ * newest is named, and the terms carry the rest. A number without a sentence
+ * is the other app's (`PLUS_TERMS_CHANGES`): nothing in this one changed with
+ * it, and named here it was an empty line in the notice.
  */
 export const changedSince = (agreed: number, current: number): number[] => {
   const oldest = agreed > 0 ? agreed + 1 : current;
   const versions: number[] = [];
   for (let version = current; version >= oldest; version -= 1) {
-    versions.push(version);
+    if (PLUS_TERMS_CHANGES[version] !== undefined) {
+      versions.push(version);
+    }
   }
   return versions;
 };

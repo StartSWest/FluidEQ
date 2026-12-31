@@ -345,7 +345,14 @@ export const buildBugReport = (facts: IBugReportFacts): string => {
   ];
 
   if (engineReport.trim()) {
-    sections.push('', '### Outputs', '', '```', engineReport.trim(), '```');
+    sections.push(
+      '',
+      '### Outputs and microphones',
+      '',
+      '```',
+      engineReport.trim(),
+      '```',
+    );
   }
   sections.push('', `_Logs below: ${window}._`);
   if (sceneFailures?.trim()) {

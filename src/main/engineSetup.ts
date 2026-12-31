@@ -33,6 +33,7 @@ import { existsSync } from 'fs';
 import path from 'path';
 import log from 'electron-log';
 import { BESIDE_SETUP_REFUSAL, leavesEngineAlone } from './besideCopy';
+import { engineSetupRefusal } from './engineSetupSignature';
 import { startHelper } from './helperSpawn';
 import { IFluidEngineEndpoint } from '../common/audioEngine';
 import { runLinuxEngineSetup } from './linux/linuxEngineStatus';
@@ -242,9 +243,10 @@ export const parseEngineSetupOutput = (
 const MAX_OUTPUT_BYTES = 1024 * 1024;
 
 /**
- * Runs one setup command and resolves with what happened — never rejects.
+ * Starts the helper and reads what it says.
  *
- * `exePath` defaults to `getEngineSetupPath()` but stays a parameter so a
+ * `exePath` defaults to `getEngineSetupPath()` (`runEngineSetup`, below) but
+ * stays a parameter so a
  * test can point it at a path that does not exist, without a UAC prompt or a
  * real registry write ever becoming possible from the unit suite: the
  * `status` command is the only one this module has any business running
@@ -255,26 +257,12 @@ const MAX_OUTPUT_BYTES = 1024 * 1024;
  * below, which is what lets an `ENOENT` resolve as `ok: false` instead of
  * throwing out of an `await`.
  */
-const runHelper = (
+const startEngineSetup = (
   command: TEngineSetupCommand,
   args: string[],
   exePath: string,
 ): Promise<IEngineSetupResult> =>
   new Promise((resolve) => {
-    if (leavesEngineAlone()) {
-      // The engine, its outputs and Windows audio are the other copy's
-      // (`besideCopy.ts`): nothing here may prompt, attach or restart.
-      log.info(
-        `FluidEQ Engine Setup (${command}) not run: ${BESIDE_SETUP_REFUSAL}`,
-      );
-      resolve({
-        ok: false,
-        declined: false,
-        error: BESIDE_SETUP_REFUSAL,
-        endpoints: [],
-      });
-      return;
-    }
     let stdout = '';
     let stdoutBytes = 0;
     let stdoutOverflowed = false;
@@ -399,14 +387,46 @@ const runHelper = (
     });
   });
 
+/**
+ * Runs one setup command and resolves with what happened — never rejects.
+ *
+ * Not at all in a copy that leaves the engine to another, nor when the setup
+ * on disk is not the one FluidEQ came with (`engineSetupSignature.ts`). `settle`
+ * is not asked about: it is the one command that takes no administrator
+ * rights, and it runs between the tries of the others.
+ */
 export const runEngineSetup = (
   command: TEngineSetupCommand,
   args: string[],
-  exePath?: string,
-): Promise<IEngineSetupResult> =>
+  namedPath?: string,
+): Promise<IEngineSetupResult> => {
+  const refused = (error: string): IEngineSetupResult => ({
+    ok: false,
+    declined: false,
+    error,
+    endpoints: [],
+  });
+  if (leavesEngineAlone()) {
+    // The engine, its outputs and Windows audio are the other copy's
+    // (`besideCopy.ts`): nothing here may prompt, attach or restart.
+    log.info(
+      `FluidEQ Engine Setup (${command}) not run: ${BESIDE_SETUP_REFUSAL}`,
+    );
+    return Promise.resolve(refused(BESIDE_SETUP_REFUSAL));
+  }
   // Linux has no setup helper: nothing to install or attach, and "restart
   // Windows audio" restarts the engine (`linux/linuxEngineStatus.ts`). A
   // helper the caller names is always the one run.
-  process.platform === 'linux' && exePath === undefined
-    ? runLinuxEngineSetup(command)
-    : runHelper(command, args, exePath ?? getEngineSetupPath());
+  if (process.platform === 'linux' && namedPath === undefined) {
+    return runLinuxEngineSetup(command);
+  }
+  const exePath = namedPath ?? getEngineSetupPath();
+  const asked = command === 'settle' ? undefined : engineSetupRefusal(exePath);
+  return asked
+    ? asked.then((refusal) =>
+        refusal === undefined
+          ? startEngineSetup(command, args, exePath)
+          : refused(refusal),
+      )
+    : startEngineSetup(command, args, exePath);
+};

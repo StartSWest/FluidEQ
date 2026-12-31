@@ -63,7 +63,7 @@ const subscription = {
 
   'subscription.sheet.eyebrow': 'Scenes and looks',
   'subscription.sheet.description':
-    "Every scene in Scenes, FluidEQ's own and the community's, and the looks in the Store (window themes, DSP skins, knobs, sliders, graph styles, top waves and meters), each from its day in Plus.",
+    "Every scene in Scenes, FluidEQ's own and the community's, and the looks in Plus (window themes, DSP skins, knobs, sliders, graph styles, top waves and meters), each from its day in Plus.",
   'subscription.sheet.heading':
     'Every scene, and the looks in Plus, while you have it',
   'subscription.sheet.lead':
@@ -133,7 +133,7 @@ const subscription = {
     'One subscription, in FluidEQ and FluidWallpapers: every scene, new ones too, and the looks (window themes, DSP skins, knobs, sliders, graph styles, top waves and meters), each from its day in Plus.',
   'subscription.welcome.signIn': 'Sign in to get Plus',
   'subscription.welcome.trial':
-    'New to Plus? Try it free for {days} days, no card.',
+    'New to Plus? Try it free for {days} days: no card, and nothing is charged when they end.',
   'subscription.renew': 'Renew Plus',
   'subscription.pass.member': 'Member',
   'subscription.pass.ending': 'Cancelled · still yours until then',
@@ -145,7 +145,7 @@ const subscription = {
   'subscription.trial.dialFree': 'days free',
   'subscription.trial.title': 'Plus, free for {days} days',
   'subscription.trial.lead':
-    'Every scene and the looks in Plus, in FluidEQ and in FluidWallpapers, for a whole week.',
+    'Up to 40 scenes and 40 looks in Plus, in FluidEQ and in FluidWallpapers, for a whole week.',
   'subscription.trial.noCard': 'No card',
   'subscription.trial.noCardDetail': 'Nothing to enter and nothing is charged.',
   'subscription.trial.ends': 'It simply ends',
@@ -158,10 +158,10 @@ const subscription = {
   'subscription.trial.starting': 'Starting…',
   'subscription.trial.plans': 'See the plans instead',
   'subscription.trial.once':
-    'One free week per account. Starting it, you agree to the',
+    'One free week per person. Starting it, you agree to the',
   'subscription.trial.startedTitle': 'Your free week has started',
   'subscription.trial.startedBody':
-    'Every scene and the looks in Plus are yours until {date}. Nothing will be charged.',
+    'Up to 40 scenes and 40 looks in Plus are yours until {date}. Nothing will be charged.',
   'subscription.trial.explore': 'Explore scenes',
   'subscription.trial.daysLeft': 'Free week · {count} days left',
   'subscription.trial.lastDay': 'Free week · last day',
@@ -171,7 +171,7 @@ const subscription = {
     'You are in your free week. Choose a plan to keep Plus after {date}.',
   'subscription.trial.reminderTitle': 'Your free week ends {date}',
   'subscription.trial.reminderBody':
-    'Choose Plus to keep every scene and the looks in Plus. Otherwise it simply ends, and nothing is charged.',
+    'Choose Plus to have every scene and the looks in Plus. Otherwise it simply ends, and nothing is charged.',
   'subscription.trial.reminderDismiss': 'Put this away',
   'subscription.trial.endedTitle': 'Your free week has ended',
   'subscription.trial.endedBody':

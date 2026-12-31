@@ -1,6 +1,6 @@
 # The main EQ's layers: bands, presets, treble design, Tone, cuts, corrections, preamp
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **Your bands have their own Band Q, apart from the layers' group**
   (`mainBandQ`, `getMainBandQ` in `eqMode.ts`): changing how your bands widen

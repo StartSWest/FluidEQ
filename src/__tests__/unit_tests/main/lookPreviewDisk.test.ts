@@ -32,6 +32,7 @@ const WEBP = new Uint8Array([
 
 const store = (previewDisk: IDiskCache | undefined, asked: string[]) =>
   createLookStore({
+    appVersion: '3.2.0',
     config: {
       supabaseUrl: 'https://looks.test',
       supabaseAnonKey: 'anon',

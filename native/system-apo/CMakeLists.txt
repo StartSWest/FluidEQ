@@ -19,6 +19,13 @@ add_executable(fluideq-engine-config-test tests/config_test.cpp)
 target_link_libraries(fluideq-engine-config-test PRIVATE fluideq-engine-config feq_strict)
 add_test(NAME engine-config COMMAND fluideq-engine-config-test)
 
+# Whether the process holds an older C++ runtime than the voice library can
+# run on, brought there by another program's effect.
+add_executable(fluideq-engine-foreign-runtime-test
+  tests/foreign_runtime_test.cpp src/foreign_runtime.cpp)
+target_link_libraries(fluideq-engine-foreign-runtime-test PRIVATE feq_strict)
+add_test(NAME engine-foreign-runtime COMMAND fluideq-engine-foreign-runtime-test)
+
 add_executable(fluideq-engine-log-test tests/log_test.cpp src/log.cpp src/paths.cpp)
 target_link_libraries(fluideq-engine-log-test PRIVATE feq_strict ole32 shell32)
 add_test(NAME engine-log COMMAND fluideq-engine-log-test)
@@ -288,7 +295,7 @@ add_library(fluideq-engine SHARED
   src/apo.cpp src/apo_identity.cpp src/apo_endpoint.cpp
   src/apo_format.cpp src/apo_process.cpp
   src/watcher.cpp src/watcher_load.cpp src/watcher_log.cpp src/watcher_level.cpp
-  src/watcher_source.cpp
+  src/watcher_source.cpp src/foreign_runtime.cpp
   src/level_prediction.cpp src/level_quick_look.cpp src/owner_link.cpp src/config_file.cpp
   src/status_file.cpp src/status_json.cpp src/block_timing.cpp
   src/analysis_link.cpp src/analysis_snapshot.cpp src/channel_meter.cpp
@@ -445,17 +452,6 @@ add_library(fluideq-engine-setup-core STATIC
   setup/value_guard.cpp)
 target_link_libraries(fluideq-engine-setup-core PRIVATE feq_strict)
 
-# The same rules again, for the helper itself, with the C++ runtime inside.
-# The helper runs elevated out of the app's own folder, which anything the
-# user runs can write to, and Windows looks for a program's DLLs beside it
-# first: a runtime DLL put there ran with administrator rights behind
-# FluidEQ's name on the consent prompt, before a line of the helper had.
-get_target_property(FEQ_SETUP_CORE_SOURCES fluideq-engine-setup-core SOURCES)
-add_library(fluideq-engine-setup-core-static STATIC ${FEQ_SETUP_CORE_SOURCES})
-target_link_libraries(fluideq-engine-setup-core-static PRIVATE feq_strict)
-set_target_properties(fluideq-engine-setup-core-static PROPERTIES
-  MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-
 # An output's own effects taken off and put back (`output_effects.h`): the
 # plan in each generation the engine can sit in, what the writer's guard lets
 # it remove and what it refuses, and the way back after somebody else wrote
@@ -539,6 +535,18 @@ target_link_libraries(fluideq-engine-attach-outcome-test
 add_test(NAME engine-attach-outcome
   COMMAND fluideq-engine-attach-outcome-test)
 
+# The effects key made on a device that never had one, and taken away again
+# (`setup/effects_key.h`), in a key of the test's own that has the
+# permissions Windows gives a device's. What gets past those permissions is
+# only tested in an elevated run, as on GitHub.
+add_executable(fluideq-engine-effects-key-test tests/effects_key_test.cpp
+  setup/effects_key.cpp setup/privilege.cpp)
+target_include_directories(fluideq-engine-effects-key-test PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/setup")
+target_link_libraries(fluideq-engine-effects-key-test
+  PRIVATE feq_strict advapi32 ntdll)
+add_test(NAME engine-effects-key COMMAND fluideq-engine-effects-key-test)
+
 # Decoding the raw bytes of a registry string value, which is its own kind of
 # bug: a `REG_MULTI_SZ` whose last entry has no terminator, or whose byte count
 # is odd, is a heap over-read rather than a wrong effect list. Separate binary
@@ -577,7 +585,8 @@ add_executable(fluideq-engine-setup
   setup/com_registration.cpp setup/endpoints.cpp
   setup/elevate.cpp setup/services.cpp setup/acl.cpp setup/backup.cpp
   setup/slot_memory.cpp setup/digest.cpp setup/own_effects_commands.cpp
-  setup/output_effects_commands.cpp setup/fs.cpp setup/console.cpp setup/apo_lookup.cpp
+  setup/output_effects_commands.cpp setup/effects_key.cpp setup/privilege.cpp
+  setup/fs.cpp setup/console.cpp setup/apo_lookup.cpp
   # The version resource is what the consent prompt shows the user before
   # they decide whether to let this program change their machine.
   setup/setup.rc)
@@ -585,13 +594,14 @@ add_dependencies(fluideq-engine-setup fluideq-engine-shipped-dlls)
 target_include_directories(fluideq-engine-setup PRIVATE
   "${FEQ_SHIPPED_DLLS_DIR}")
 target_link_libraries(fluideq-engine-setup PRIVATE
-  fluideq-engine-setup-core-static feq_strict
+  fluideq-engine-setup-core feq_strict
   # advapi32: the registry, the service control manager and the security
   # descriptor. shell32: the known folders and the elevated relaunch. ole32:
   # the device enumerator. version: the installed DLL's version resource, and
   # every effect's the status names.
   # bcrypt: the digest every DLL is checked against before it is installed.
-  advapi32 shell32 ole32 version bcrypt)
+  # ntdll: `NtDeleteKey` (`effects_key.cpp`).
+  advapi32 shell32 ole32 version bcrypt ntdll)
 
 # The digests the helper was built with are the build's own: the engine it
 # shipped beside hashes to what it expects, a DLL it never shipped with has
@@ -605,7 +615,13 @@ add_test(NAME engine-digest
   COMMAND fluideq-engine-digest-test $<TARGET_FILE:fluideq-engine>)
 set_target_properties(fluideq-engine-setup PROPERTIES
   OUTPUT_NAME "FluidEQ-Engine-Setup"
-  MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
+  # The C library inside it too, and not only the C++ one every program here
+  # carries. The helper runs elevated out of the app's own folder, which
+  # anything the user runs can write to, and Windows looks for a program's
+  # DLLs beside it first: a runtime DLL put there ran with administrator
+  # rights behind FluidEQ's name on the consent prompt, before a line of the
+  # helper had.
+  FEQ_RUNTIME_WHOLE ON
   # The windows subsystem, so Windows never gives this program a console of
   # its own. The installer has to run it through StdUtils' `ExecShellWaitEx`
   # to read its exit code at all, and that call hard-codes `SW_SHOWNORMAL` —

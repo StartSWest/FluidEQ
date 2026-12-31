@@ -296,8 +296,8 @@ describe('a card read back after FluidEQ closed', () => {
             state: 'failed',
             reason: 'refused',
             said: 'Flagged.',
-            // A field no card has is not read back.
-            extra: 'dropped',
+            // A field FluidEQ does not know is the other app's, and stays.
+            extra: 'kept',
           } as IStudioChatStep['made'],
         },
         { ...make('odd'), made: { job: '../../x', state: 'done' } },
@@ -307,7 +307,13 @@ describe('a card read back after FluidEQ closed', () => {
     });
     expect(saved?.kind === 'claude' && saved.steps.map((s) => s.made)).toEqual([
       { job: JOB, state: 'done' },
-      { job: OTHER, state: 'failed', reason: 'refused', said: 'Flagged.' },
+      {
+        job: OTHER,
+        state: 'failed',
+        reason: 'refused',
+        said: 'Flagged.',
+        extra: 'kept',
+      },
       undefined,
       { job: JOB, state: 'failed', reason: 'unreadable' },
     ]);

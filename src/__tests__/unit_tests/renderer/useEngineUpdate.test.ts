@@ -10,8 +10,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * "ready" would bring back a notice somebody had just put off.
  */
 
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, fireEvent, renderHook, waitFor } from '@testing-library/react';
 import type { IAudioRestartOutcome } from 'common/audioEngine';
+import ChannelEnum from 'common/channels';
+import { DSP_OPEN_SECTION_KEY } from 'renderer/dsp/openSection';
+import { noteSoundRequest } from 'renderer/utils/soundAction';
 import { useEngineUpdate } from 'renderer/utils/useEngineUpdate';
 
 const outcome = (ok: boolean, declined = false): IAudioRestartOutcome => ({
@@ -123,5 +126,80 @@ describe('useEngineUpdate', () => {
     await waitFor(() => expect(result.current.isOpen).toBe(true));
     expect(result.current.phase).toBe('failed');
     expect(result.current.outcome).toEqual(outcome(false, true));
+  });
+
+  describe('after "Not now"', () => {
+    const pressed = (isActive: boolean) =>
+      Object.defineProperty(navigator, 'userActivation', {
+        configurable: true,
+        value: { isActive },
+      });
+    const change = (channel: ChannelEnum) =>
+      act(() => noteSoundRequest(channel));
+    const putOff = () => {
+      const mounted = mount(true);
+      act(() => mounted.result.current.close());
+      return mounted;
+    };
+
+    beforeEach(() => {
+      pressed(true);
+      window.localStorage.clear();
+    });
+
+    it('comes back when the sound is next changed', () => {
+      const { result } = putOff();
+      change(ChannelEnum.GET_STATE);
+      expect(result.current.isOpen).toBe(false);
+
+      change(ChannelEnum.SET_FILTER_GAIN);
+      expect(result.current.isOpen).toBe(true);
+    });
+
+    it('comes back once for each part of the sound, and once for each filter', () => {
+      const { result } = putOff();
+      const isBroughtBackBy = (channel: ChannelEnum) => {
+        change(channel);
+        const { isOpen } = result.current;
+        act(() => result.current.close());
+        return isOpen;
+      };
+      expect(isBroughtBackBy(ChannelEnum.SET_FILTER_GAIN)).toBe(true);
+      expect(isBroughtBackBy(ChannelEnum.SET_FILTER_QUALITY)).toBe(false);
+      expect(isBroughtBackBy(ChannelEnum.LOAD_PRESET)).toBe(true);
+
+      window.localStorage.setItem(DSP_OPEN_SECTION_KEY, 'room');
+      expect(isBroughtBackBy(ChannelEnum.SET_SYSTEM_DSP_CHAIN)).toBe(true);
+      expect(isBroughtBackBy(ChannelEnum.SET_SYSTEM_DSP_CHAIN)).toBe(false);
+      window.localStorage.setItem(DSP_OPEN_SECTION_KEY, 'dialogue');
+      expect(isBroughtBackBy(ChannelEnum.SET_SYSTEM_DSP_CHAIN)).toBe(true);
+    });
+
+    it('stays away while the app changes the sound by itself', () => {
+      const { result } = putOff();
+      pressed(false);
+      change(ChannelEnum.SET_SYSTEM_DSP_CHAIN);
+      expect(result.current.isOpen).toBe(false);
+    });
+
+    it('waits for the slider to be let go', () => {
+      const { result } = putOff();
+      fireEvent.pointerDown(document.body);
+      change(ChannelEnum.SET_FILTER_GAIN);
+      expect(result.current.isOpen).toBe(false);
+
+      fireEvent.pointerUp(document.body);
+      expect(result.current.isOpen).toBe(true);
+    });
+
+    it('says nothing once the engine is this version’s', () => {
+      const { result, rerender } = putOff();
+      fireEvent.keyDown(document.body, { code: 'ArrowUp' });
+      change(ChannelEnum.SET_FILTER_GAIN);
+      rerender({ ready: false });
+      fireEvent.keyUp(document.body, { code: 'ArrowUp' });
+      change(ChannelEnum.LOAD_PRESET);
+      expect(result.current.isOpen).toBe(false);
+    });
   });
 });

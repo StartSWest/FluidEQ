@@ -10,8 +10,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * put in front, and which programs are open.
  *
  * It runs only while there is something to match — the window says when —
- * and its input closing is what ends it, so quitting, a crash or the window
- * reloading ends it too. Nothing is left at logon and nothing polls.
+ * and its input closing is what ends it, so quitting or a crash of FluidEQ
+ * ends it too. The window's page going does not: with the page let go it is
+ * what wakes it for a game (`ipc/games.ts`). Nothing is left at logon and
+ * nothing polls.
  */
 
 import { spawn, type ChildProcessWithoutNullStreams } from 'child_process';

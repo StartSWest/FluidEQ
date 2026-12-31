@@ -36,13 +36,15 @@ const termsNotice = {
   'termsNotice.change.17':
     'FluidEQ non imposta più sfondi del desktop, quindi non ne ricorda nessuno sul tuo computer. Gli sfondi vivono in FluidWallpapers, con lo stesso account.',
   'termsNotice.change.18':
-    'Il Negozio vende look per FluidEQ, come skin DSP e temi della finestra, in cambio di crediti. Un look non cambia mai ciò che senti, e tutto ciò che FluidEQ aveva prima resta gratuito. Ogni look può anche entrare in Plus in una data indicata su di esso, e i look di un tema della finestra entrano con lui. Un look si può prendere prima del giorno in cui esce e arriva quel giorno; se viene ritirato prima, i crediti tornano.',
+    'La scheda Plus vende look per FluidEQ, come skin DSP e temi della finestra, in cambio di crediti. Un look non cambia mai ciò che senti, e tutto ciò che FluidEQ aveva prima resta gratuito. Ogni look può anche entrare in Plus in una data indicata su di esso, e i look di un tema della finestra entrano con lui. Un look si può prendere prima del giorno in cui esce e arriva quel giorno; se viene ritirato prima, i crediti tornano.',
   'termsNotice.change.19':
     'Regola con l’IA è tra ciò che lascia il tuo computer: l’assistente IA a cui accedi riceve numeri sulla tua musica e i nomi di ciò che gli chiedi di regolare, mai l’audio.',
   'termsNotice.change.20':
-    'Il servizio di FluidEQ ora conserva con il tuo account quali look indossi, quando e quante volte li metti, e in quale punto dell’app hai iniziato ogni acquisto o prova gratuita; lo vede solo il creatore di FluidEQ. Il Negozio conta anche, come totali giornalieri anonimi, quante volte ogni look e ogni scena viene aperto, visto in anteprima o portato a Compra o a Passa a Plus. Cosa ascolti, cosa cerchi e per quanto tempo usi FluidEQ non vengono mai conservati.',
+    'Il servizio di FluidEQ ora conserva con il tuo account quali look indossi, quando e quante volte li metti, e in quale punto dell’app hai iniziato ogni acquisto o prova gratuita; lo vede solo il creatore di FluidEQ. La scheda Plus conta anche, come totali giornalieri anonimi, quante volte ogni look e ogni scena viene aperto, visto in anteprima o portato a Compra o a Passa a Plus. Cosa ascolti, cosa cerchi e per quanto tempo usi FluidEQ non vengono mai conservati.',
   'termsNotice.change.21':
-    'Ora puoi mettere mi piace ai look del Negozio. Il tuo mi piace viene conservato con il tuo account finché non lo togli; chi ha effettuato l’accesso vede quanti mi piace ha un look, mai chi li ha messi.',
+    'Ora puoi mettere mi piace ai look della scheda Plus. Il tuo mi piace viene conservato con il tuo account finché non lo togli; chi ha effettuato l’accesso vede quanti mi piace ha un look, mai chi li ha messi.',
+  'termsNotice.change.23':
+    'Ora puoi chiedere email sulle novità di Plus: al massimo tre dopo la tua settimana gratis, solo se spunti la casella, e ognuna ha un link per non riceverne più. Uno stesso membro Plus fa guadagnare a un creatore al massimo 5 crediti in 30 giorni, e la settimana gratis è una a persona. I termini ora nominano anche i profili gaming che condividi con un link, la risposta che puoi dare quando finisce la settimana gratis e ciò che riceve l’IA a cui accedi. La settimana gratis porta fino a 40 scene e 40 look in tutto. Se un rinnovo non si può pagare, Plus continua per 7 giorni. E se un pacchetto viene rimborsato, o la sua contestazione viene persa, viene ripreso ciò che hai ottenuto con i suoi crediti, e anche la parte di chi l’ha creato. I termini dicono anche che cosa resta dopo l’eliminazione di un account: un registro dei suoi pagamenti, senza email né nome, e un’impronta dell’email perché la settimana gratis sia una a persona.',
 } as const;
 
 export default termsNotice;

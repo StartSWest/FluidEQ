@@ -139,6 +139,7 @@ const makeStore = ({
   defaultLook = undefined as Pick<IDefaultLook, 'has' | 'keep'> | undefined,
 } = {}) =>
   createLookStore({
+    appVersion: '3.2.0',
     config: {
       supabaseUrl: 'https://looks.test',
       supabaseAnonKey: 'anon',
@@ -175,7 +176,7 @@ const makeStore = ({
       }
       return String(url).endsWith('/rpc/look_packs')
         ? new Response(JSON.stringify(listingOf(looks)), { status: 200 })
-        : new Response('{}', { status: 404 });
+        : new Response('{"code":"PGRST202"}', { status: 404 });
     }) as typeof fetch,
   });
 

@@ -59,6 +59,8 @@ const PATHS: Record<string, string> = {
   // of its upper right and a round-ended handle to the lower left.
   wrench:
     'M17.44 4.44L15.29 6.59l2.12 2.12 2.15-2.15A4.5 4.5 0 0 1 13.66 12.61L7.13 19.13A1.6 1.6 0 0 1 4.87 16.87L11.4 10.35A4.5 4.5 0 0 1 17.44 4.44z',
+  // An eye struck through: the window out of sight, and what plays then.
+  away: 'M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6zM14.6 12a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0zM4.5 19.5l15-15',
   // A chip with its pins: what the computer is spending on the app.
   chip: 'M8 7h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3',
   // A keyboard, its keys as dots over the space bar: the list of keys.

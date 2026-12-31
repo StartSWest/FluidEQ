@@ -38,6 +38,7 @@ import {
   type TWindowMode,
 } from '../common/windowMode';
 import { peekScheduled, scheduleWrite } from './asyncWriter';
+import { isWindowPutAway } from './windowAway';
 import type { TWindowModes } from './windowMode';
 import { linuxWindowSizeOf } from './linux/linuxWindowSize';
 import { ZOOM_RULE, type TWindowZoom } from './windowZoom';
@@ -349,6 +350,7 @@ export const createWindowPlacement = ({
                 : contentHeight,
             }
           : undefined,
+      isPutAway: isLive ? isWindowPutAway(window) : false,
     };
   };
 

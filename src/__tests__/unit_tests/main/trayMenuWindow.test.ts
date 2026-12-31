@@ -136,6 +136,7 @@ const appWindow = {
 const fromApp = { sender: appContents, senderFrame: appFrame };
 
 const run = {
+  power: jest.fn(),
   open: jest.fn(),
   mode: jest.fn(),
   recover: jest.fn(),
@@ -223,6 +224,43 @@ describe('what the app says before there is a tray', () => {
     const [window] = mockWindows;
     window.pageHeard.get(TRAY_MENU_PAGE.ready)?.();
     expect(switches(lastModel(window).model)).toEqual([]);
+  });
+
+  // Linux's menu is the system's and wakes no page as it opens: a power
+  // switch pressed with the page let go stood there as it had been.
+  it('shows the power switch where main put it, with the window saying nothing', () => {
+    const { module } = load();
+    module.hearTrayMenuWindow(() => appWindow);
+    const told = jest.fn();
+    module.onTrayMenuSaid(told);
+    // Nothing said yet: there is no switch to move.
+    module.sayTrayMenuPower(false);
+    expect(told).not.toHaveBeenCalled();
+    mockHandlers.get(TRAY_MENU_STATE)?.(fromApp, STATE);
+    told.mockClear();
+    const isOn = () => {
+      const row = module
+        .trayMenuNow({
+          getMainWindow: () => appWindow,
+          facts: () => ({
+            locale: 'en',
+            canInstall: false,
+            canCheck: false,
+            canRecover: false,
+          }),
+          mode: () => 'app',
+          version: '3.2.0',
+        })
+        .rows.find((each) => each.kind === 'switch' && each.act === 'power');
+      return row?.kind === 'switch' ? row.on : undefined;
+    };
+    expect(isOn()).toBe(true);
+    module.sayTrayMenuPower(false);
+    expect(isOn()).toBe(false);
+    expect(told).toHaveBeenCalledTimes(1);
+    // Said again as it stands: the panel is handed no second menu.
+    module.sayTrayMenuPower(false);
+    expect(told).toHaveBeenCalledTimes(1);
   });
 
   it('believes only the app window itself', () => {
@@ -355,8 +393,20 @@ describe('what is pressed in the menu', () => {
 
   it('sends a switch to the app window and stays open', () => {
     const window = shown();
+    window.pageHeard.get(TRAY_MENU_PAGE.act)?.({}, 'autoNormalize');
+    expect(appSent).toContainEqual([TRAY_MENU_COMMAND, 'autoNormalize']);
+    expect(window.destroyed).toBe(false);
+    expect(window.visible).toBe(true);
+  });
+
+  it("presses main's own power switch, with nothing sent to the window, and stays open", () => {
+    const window = shown();
     window.pageHeard.get(TRAY_MENU_PAGE.act)?.({}, 'power');
-    expect(appSent).toContainEqual([TRAY_MENU_COMMAND, 'power']);
+    expect(run.power).toHaveBeenCalledTimes(1);
+    // The window is not asked to press it: it may not be there to answer.
+    expect(
+      appSent.filter(([channel]) => channel === TRAY_MENU_COMMAND),
+    ).toEqual([]);
     expect(window.destroyed).toBe(false);
     expect(window.visible).toBe(true);
   });

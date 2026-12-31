@@ -24,11 +24,14 @@ export const CLAUDE_CODE_INSTALL_URL = 'https://code.claude.com/docs/en/setup';
 export default function StudioChatSetup({
   availability,
   missingTitle,
+  missingBody,
   fine,
 }: {
   availability: Exclude<TStudioChatAvailability, { state: 'ready' }>;
   /** What the chat is for, where it is not the Studio's (the sound chat). */
   missingTitle?: string;
+  /** What chats through Claude Code there, in place of the Studio's. */
+  missingBody?: string;
   /** The small print under the buttons, in place of the Studio's. */
   fine?: string;
 }) {
@@ -58,7 +61,11 @@ export default function StudioChatSetup({
           ? (missingTitle ?? t('studioChat.missingTitle'))
           : t('studioChat.signInTitle')}
       </h3>
-      <p>{t(missing ? 'studioChat.missingBody' : 'studioChat.signInBody')}</p>
+      <p>
+        {missing
+          ? (missingBody ?? t('studioChat.missingBody'))
+          : t('studioChat.signInBody')}
+      </p>
       <div className="studio-chat__setup-actions">
         {missing ? (
           <button

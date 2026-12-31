@@ -18,6 +18,7 @@ import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import {
   EXECUTABLE_ROLES,
+  isAwayCardPage,
   isGameCardPage,
   isTrayMenuPage,
   isOwnTool,
@@ -128,6 +129,22 @@ describe('the Processes list and the programs the app ships', () => {
       isGameCardPage('https://example.com/watch?next=/game-toast.html'),
     ).toBe(false);
     expect(isGameCardPage('not a url')).toBe(false);
+  });
+
+  it('knows the out-of-sight question’s page, and only it', () => {
+    expect(
+      isAwayCardPage(
+        'file:///C:/Program%20Files/FluidEQ/resources/assets/away-card.html',
+      ),
+    ).toBe(true);
+    // The control: the game card, a page carrying the name in its query, the
+    // app's own window and no address.
+    expect(isAwayCardPage('file:///C:/FluidEQ/game-toast.html')).toBe(false);
+    expect(
+      isAwayCardPage('https://example.com/watch?next=/away-card.html'),
+    ).toBe(false);
+    expect(isAwayCardPage('http://localhost:1212/index.html')).toBe(false);
+    expect(isAwayCardPage('not a url')).toBe(false);
   });
 
   it('knows the tray menu’s page, and only it', () => {

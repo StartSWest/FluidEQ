@@ -6,11 +6,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { IBassForgePresetSettings } from '../../common/dsp/bassForgePresets';
 import type { IBassPunchPresetSettings } from '../../common/dsp/bassPunchPresets';
+import {
+  dialogueHeadroomDb,
+  dialogueRoomDb,
+  type IDialogueSettings,
+} from '../../common/dsp/dialogueStage';
 import type { TDeEsserMode } from '../../common/dsp/deEsser';
 import type { IDeEsserPresetSettings } from '../../common/dsp/deEsserPresets';
 import type { IDenoisePresetSettings } from '../../common/dsp/denoisePresets';
 import type { IDimensionPresetSettings } from '../../common/dsp/dimensionPresets';
+import type { IDynamicsPresetSettings } from '../../common/dsp/dynamicsPresets';
 import type { IExciterPresetSettings } from '../../common/dsp/exciterProfile';
+import type { IKnobEqPresetSettings } from '../../common/dsp/knobEqPresets';
+import { KNOB_EQ_RANGES } from '../../common/dsp/knobEqStage';
 import type { IMasterPresetSettings } from '../../common/dsp/masterPresets';
 import type { IMaximizerPresetSettings } from '../../common/dsp/maximizerPresets';
 import type { Translate } from '../../common/i18n';
@@ -186,4 +194,51 @@ export const exciterFigures = (
     parts.push(t('dsp.exciter.align'));
   }
   return parts.join(' · ');
+};
+
+/**
+ * Dialogue's two figures: how far the rest steps back while a voice speaks,
+ * then how far over the voices the loud moments may stand.
+ */
+export const dialogueFigures = (
+  settings: Pick<IDialogueSettings, 'clarity' | 'guard' | 'ai'>,
+): string =>
+  [
+    `−${dialogueRoomDb(settings.clarity, settings.ai).toFixed(1)} dB`,
+    `+${dialogueHeadroomDb(settings.guard).toFixed(1)} dB`,
+  ].join(' · ');
+
+/**
+ * A figure to one decimal at most, and none where there is nothing after the
+ * point: a dial turned by hand rests anywhere, where a profile is written in
+ * round numbers.
+ */
+const brief = (value: number): string => String(Number(value.toFixed(1)));
+
+/** The knob EQ's gains, low to high, then how much texture. */
+export const knobEqFigures = (settings: IKnobEqPresetSettings): string => {
+  const gains = KNOB_EQ_RANGES.map((range) => {
+    const gain = brief(settings[range].gainDb);
+    return Number(gain) > 0 ? `+${gain}` : gain;
+  }).join(' / ');
+  return `${gains} dB · ${Math.round(settings.texture * 100)} %`;
+};
+
+/**
+ * Dynamics: the largest lift any band takes and the strongest hold, then the
+ * timing.
+ */
+export const dynamicsFigures = (settings: IDynamicsPresetSettings): string => {
+  const { bands, attackMs, releaseMs } = settings;
+  const lift = Math.max(
+    ...bands.map((band) => (band.upRatio > 1 ? band.upMaxDb : 0)),
+  );
+  const hold = Math.max(...bands.map((band) => band.downRatio));
+  return [
+    lift > 0 ? `↑ ${brief(lift)} dB` : '',
+    hold > 1 ? `↓ ${brief(hold)}:1` : '',
+    `${brief(attackMs)}/${brief(releaseMs)} ms`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 };

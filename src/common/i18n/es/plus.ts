@@ -198,13 +198,13 @@ const plus = {
   'plus.welcome.scene.reefLight': 'Luz de arrecife',
   'plus.welcome.scene.lanternLake': 'Lago de farolillos',
   'plus.welcome.scene.prismBloom': 'Flor de prisma',
-  'plus.welcome.look.jadeTemple': 'Templo de jade',
-  'plus.welcome.look.walnutValves': 'Nogal y válvulas',
-  'plus.welcome.look.chronograph': 'Cronógrafo',
-  'plus.welcome.look.jadeHandle': 'Jade',
-  'plus.welcome.look.sakura': 'Sakura',
-  'plus.welcome.look.aurora': 'Aurora',
-  'plus.welcome.look.studioLed': 'LED de estudio',
+  'plus.welcome.look.cardTable': 'Mesa de juego',
+  'plus.welcome.look.lapisGold': 'Lapislázuli y oro',
+  'plus.welcome.look.jukebox': 'Rocola',
+  'plus.welcome.look.springGarden': 'Jardín de primavera',
+  'plus.welcome.look.kintsugi': 'Kintsugi',
+  'plus.welcome.look.arcade': 'Arcade',
+  'plus.welcome.look.cathedral': 'Catedral',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': 'Escenas y looks para tu FluidEQ.',
@@ -215,7 +215,7 @@ const plus = {
     'El ecualizador, los efectos de audio, la reproducción de música y los estilos estándar de la gráfica de FluidEQ. Úsalos sin registrarte nunca.',
   'plus.signedOut.account.title': 'Con una cuenta gratis',
   'plus.signedOut.account.body':
-    'Consigue escenas y looks de la Tienda, la primera escena gratis, y crea tus propias escenas en el Estudio.',
+    'Consigue escenas y looks de Plus, la primera escena gratis, y crea tus propias escenas en el Estudio.',
   'plus.signedOut.create': 'Crea tu cuenta gratis',
   'plus.signedOut.createSub.one': 'y consigue {count} escena',
   'plus.signedOut.createSub.few': 'y consigue {count} escenas',
@@ -223,10 +223,10 @@ const plus = {
   'plus.signedOut.createSub.other': 'y consigue {count} escenas',
   'plus.signedOut.haveAccount': '¿Ya tienes una cuenta?',
   'plus.signedOut.sceneGet': '{name}: crea una cuenta para conseguirla',
-  'plus.signedOut.storeKinds': 'Todo en la Tienda',
+  'plus.signedOut.storeKinds': 'Todo en Plus',
   'plus.signedOut.gallery.title': 'Hechas por FluidEQ y sus creadores',
   'plus.signedOut.gallery.body':
-    'Escenas nuevas cada semana, y temas, pieles, controles, ondas y medidores nuevos en la Tienda.',
+    'Escenas nuevas cada semana, y temas, pieles, controles, ondas y medidores nuevos en Plus.',
   'plus.signedOut.studio.title': 'Crea la tuya en el Estudio',
   'plus.signedOut.studio.body':
     'Publícala y gana medio crédito cada vez que alguien la consiga con un crédito pagado, hasta 3 créditos por escena mientras no abra el mercado.',

@@ -34,8 +34,8 @@ Any other assistant can read `skills/<name>/SKILL.md` directly.
 | Building | `installer` |
 | Keeping all this true | `update-devtoolbox` |
 
-The project's rules are not here: they are in `CLAUDE.md` (what every turn
-needs) and `docs/rules/` (one file per area). The skills are procedures, and
+The project's rules are not here: they are in `docs/rules/` (one file per
+area, listed in its README). The skills are procedures, and
 point at those.
 
 ## The doorman

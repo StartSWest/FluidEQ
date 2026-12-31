@@ -233,3 +233,18 @@ describe.each(['studio', 'graph', 'player'] as const)(
     });
   },
 );
+
+it('judges no frame by a scene that is still being built again', async () => {
+  await renderLoaded('graph');
+  const answer = (over: Partial<ISceneDrawn>) => {
+    mockDraw.mockClear();
+    mockFrameCallback?.(16);
+    const shown = mockDraw.mock.calls[0]?.[6] as (drawn: ISceneDrawn) => void;
+    mockLadderFrame.mockClear();
+    shown({ accent: 0, cost: { behind: 0 }, skipped: true, ...over });
+    return mockLadderFrame.mock.calls.length;
+  };
+  expect(answer({ unbuilt: true })).toBe(0);
+  // The control: one the graphics card made wait is judged as ever.
+  expect(answer({})).toBe(1);
+});

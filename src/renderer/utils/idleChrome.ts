@@ -56,6 +56,22 @@ import { useSyncExternalStore } from 'react';
 export const CHROME_IDLE_MS = 3000;
 
 /**
+ * And in a pane, once the pointer has left the options row (Ivan, 2026-12-26,
+ * of the bar at the graph's foot: "this bar needs to hide faster").
+ *
+ * There the row lies over a picture somebody is working beside, not watching,
+ * and three seconds of stillness never came: every move of the pointer, over
+ * the bands or the panel, began them again, so the bar stood over the graph
+ * for as long as the mouse was in use. So in a pane a move away from the row
+ * begins nothing: the row goes this long after the pointer was last on it, and
+ * never while it is on it (Ivan, 2026-12-27: "one second after I leave the
+ * bar"; it was 0.6, which left little time to slip off an arrow and back).
+ * A key keeps the three seconds: stepping through the looks with Space is read
+ * on this bar.
+ */
+export const PANE_IDLE_MS = 1000;
+
+/**
  * What counts as being here.
  *
  * Pointer movement is the obvious one. Keys matter as well: every one of these
@@ -80,17 +96,41 @@ const ACTIVITY_EVENTS = [
 // microphone, a film's captions, the look picker's Auto). Each holds the row
 // up while it is in use.
 const TOP_CHROME_SELECTOR = '.view-bar, .graph-look-menu, [data-anchored-menu]';
+const topChromeOf = (target: EventTarget | null): Element | null =>
+  target instanceof Element ? target.closest(TOP_CHROME_SELECTOR) : null;
 const isTopChrome = (target: EventTarget | null): boolean =>
-  target instanceof Element && target.closest(TOP_CHROME_SELECTOR) !== null;
-let topPointerTarget: Element | null = null;
+  topChromeOf(target) !== null;
+// THE ROW THE POINTER IS ON, NOT WHAT IS UNDER IT THERE. Remembered as the
+// element under the pointer, it was forgotten the moment that element was
+// replaced (a step to another look puts a new picture under the arrow just
+// pressed), and a pointer that has not moved sends nothing to say it is still
+// there, so the bar went from under it (Ivan, 2026-12-27). The row outlives
+// what it holds; a menu that closes takes itself out of the page and lets go
+// that way.
+let topPointerRow: Element | null = null;
 // The keyboard's place counts as using the row only while the keyboard is
 // what is being used: a button keeps the focus after a click, and as a hold
 // that kept the row up after every press on it, until a press somewhere else
 // took the focus away.
 let isKeyboardInput = false;
 const isUsingTopChrome = () =>
-  !!topPointerTarget?.isConnected ||
+  !!topPointerRow?.isConnected ||
   (isKeyboardInput && isTopChrome(document.activeElement));
+
+// Where the pointer last was, for the one question asked of it (below).
+let pointerAt: { x: number; y: number } | null = null;
+
+/**
+ * The row under the pointer's place now, asked in the moment before it goes.
+ * The pointer's own events cannot always say: a move onto a faded row is aimed
+ * at the picture behind it, a faded row taking no presses, and a key, or a
+ * menu closing, brings the row under a pointer that sends nothing at all (Ivan,
+ * 2026-12-27: "while I am over it, it must not hide").
+ */
+const rowUnderPointer = (): Element | null =>
+  pointerAt
+    ? topChromeOf(document.elementFromPoint(pointerAt.x, pointerAt.y))
+    : null;
 
 let isIdle = false;
 let isWatching = false;
@@ -142,7 +182,7 @@ const clearTimer = () => {
   }
 };
 
-const startIdleClock = () => {
+const startIdleClock = (stillFor = CHROME_IDLE_MS) => {
   clearTimer();
   let lastActiveAt = performance.now();
   const tick = (now: number) => {
@@ -151,17 +191,22 @@ const startIdleClock = () => {
     if (isKeptUp() || isUsingTopChrome() || isUsingSideChrome()) {
       lastActiveAt = now;
     }
-    if (now - lastActiveAt >= CHROME_IDLE_MS) {
-      idleFrame = undefined;
-      // The side tabs otherwise have no way back down: they follow the
-      // pointer, and a pointer that has left for a second monitor sends no
-      // more moves. Five still seconds is what takes the rest of the chrome
-      // away, and a handle left glowing at the edge of an unattended picture
-      // is the one thing it must not leave behind. Any movement in the band
-      // brings it straight back.
-      setNearSide(false);
-      setIdle(true);
-      return;
+    if (now - lastActiveAt >= stillFor) {
+      // Never from under the pointer: held from here as if it had moved there.
+      topPointerRow = rowUnderPointer();
+      if (!topPointerRow) {
+        idleFrame = undefined;
+        // The side tabs otherwise have no way back down: they follow the
+        // pointer, and a pointer that has left for a second monitor sends no
+        // more moves. Five still seconds is what takes the rest of the chrome
+        // away, and a handle left glowing at the edge of an unattended picture
+        // is the one thing it must not leave behind. Any movement in the band
+        // brings it straight back.
+        setNearSide(false);
+        setIdle(true);
+        return;
+      }
+      lastActiveAt = now;
     }
     idleFrame = window.requestAnimationFrame(tick);
   };
@@ -260,7 +305,8 @@ const TOOLBAR_APPROACH_PX = 24;
  * window; in its pane the strip lies halfway down, so hovering exactly where
  * the controls had been brought nothing back — and while faded the strip is
  * transparent to the pointer, so the target test in `isTopChrome` cannot see
- * it either. Measured only while the chrome is away, on a move.
+ * it either. Measured on a move, while the chrome is away and for the moment
+ * it takes to go.
  */
 // Every page's row of options fades with the chrome (`ViewBar`), and each
 // is found the same way.
@@ -274,7 +320,7 @@ const TOOLBAR_APPROACH_PX = 24;
 // without it.
 const FADING_STRIPS = '.view-bar';
 
-const isOverFadedToolbar = (event: PointerEvent): boolean =>
+const isOverToolbar = (event: PointerEvent): boolean =>
   !isAppFullScreen() &&
   Array.from(document.querySelectorAll(FADING_STRIPS)).some((strip) =>
     isOverStrip(strip, event),
@@ -321,13 +367,15 @@ export const SIDE_WAKE_EDGE_PX = 64;
 const SIDE_CHROME_SELECTOR =
   '.side-bar-toggle, .is-app-full > .side-bar, .is-app-full > .right-content';
 
-const isSideChrome = (target: EventTarget | null): boolean =>
-  target instanceof Element && target.closest(SIDE_CHROME_SELECTOR) !== null;
+// The tab or panel itself, never what is under the pointer in it, for the
+// reason the row above is remembered and not its contents.
+const sideChromeOf = (target: EventTarget | null): Element | null =>
+  target instanceof Element ? target.closest(SIDE_CHROME_SELECTOR) : null;
 
 const isInSideWakeZone = (event: PointerEvent): boolean =>
   event.clientX <= SIDE_WAKE_EDGE_PX ||
   event.clientX >= window.innerWidth - SIDE_WAKE_EDGE_PX ||
-  isSideChrome(event.target);
+  sideChromeOf(event.target) !== null;
 
 /**
  * The tab or panel the pointer is actually resting on, if any.
@@ -367,15 +415,21 @@ export const useIsPointerNearSideChrome = () =>
     () => false,
   );
 
+/** How long what has just happened keeps the chrome out. */
+const stillnessFor = (event: Event | undefined): number =>
+  isAppFullScreen() || event?.type === 'keydown'
+    ? CHROME_IDLE_MS
+    : PANE_IDLE_MS;
+
 const handleActivity = (event?: Event) => {
   // Before every early return below: the side tabs answer the pointer's
   // position and nothing else, so they must be updated on a move that the
   // horizontal chrome ignores — including a move made while the chrome is
   // already idle, which is the state they are meant to appear out of.
   if (event?.type === 'pointermove') {
-    sidePointerTarget = isSideChrome(event.target)
-      ? (event.target as Element)
-      : null;
+    const { clientX, clientY } = event as PointerEvent;
+    pointerAt = { x: clientX, y: clientY };
+    sidePointerTarget = sideChromeOf(event.target);
     setNearSide(isInSideWakeZone(event as PointerEvent));
   }
   if (event?.type === 'keydown') {
@@ -386,10 +440,9 @@ const handleActivity = (event?: Event) => {
   if (event?.type === 'pointerdown' && !isTopChrome(event.target)) {
     return;
   }
+  const wasOnRow = topPointerRow !== null;
   if (event?.type === 'pointermove' || event?.type === 'pointerdown') {
-    topPointerTarget = isTopChrome(event.target)
-      ? (event.target as Element)
-      : null;
+    topPointerRow = topChromeOf(event.target);
   }
   // Using a page's options row keeps the row, and whatever else is out,
   // where it is. The row is only out with the rest of the chrome, so nothing
@@ -398,7 +451,7 @@ const handleActivity = (event?: Event) => {
   // it, so reaching a button never moves it.
   if (isUsingTopChrome()) {
     setIdle(false);
-    startIdleClock();
+    startIdleClock(stillnessFor(event));
     return;
   }
   let isInBottomSurface = false;
@@ -420,7 +473,7 @@ const handleActivity = (event?: Event) => {
     isIdle &&
     event?.type === 'pointermove' &&
     !isInWakeZone(event as PointerEvent) &&
-    !isOverFadedToolbar(event as PointerEvent)
+    !isOverToolbar(event as PointerEvent)
   ) {
     // A side edge reached while the chrome is already away is the ordinary
     // way to summon a drawer tab, and it must not bring the two bars back
@@ -458,8 +511,39 @@ const handleActivity = (event?: Event) => {
     clearTimer();
     return;
   }
+  // In a pane, a move somewhere else is somebody getting on with the page: the
+  // clock that began as the pointer left the row runs on. It begins there, a
+  // second long, even where a key had left a longer one running.
+  if (
+    event?.type === 'pointermove' &&
+    !isIdle &&
+    idleFrame !== undefined &&
+    !isAppFullScreen() &&
+    !isInWakeZone(event as PointerEvent) &&
+    !isOverToolbar(event as PointerEvent)
+  ) {
+    if (wasOnRow) {
+      startIdleClock(PANE_IDLE_MS);
+    }
+    return;
+  }
   setIdle(false);
-  startIdleClock();
+  startIdleClock(stillnessFor(event));
+};
+
+/**
+ * Out of the window altogether, no move says the pointer has left the row, and
+ * the row is still there to hold on to: a pointer flicked off the window from
+ * the bar kept it up for good. A finger lifting is not a pointer gone, there
+ * being nothing it could have hovered.
+ */
+const handlePointerGone = (event?: Event) => {
+  if ((event as PointerEvent | undefined)?.pointerType === 'touch') {
+    return;
+  }
+  topPointerRow = null;
+  sidePointerTarget = null;
+  pointerAt = null;
 };
 
 /**
@@ -540,6 +624,10 @@ export const watchChromeIdle = (next: boolean) => {
     ACTIVITY_EVENTS.forEach((event) =>
       window.addEventListener(event, handleActivity, { passive: true }),
     );
+    document.documentElement.addEventListener(
+      'pointerleave',
+      handlePointerGone,
+    );
     // Started as present, and on the clock. Entering the mode is itself a
     // gesture, and the chrome vanishing the instant it opens would look like it
     // had failed to draw.
@@ -550,6 +638,10 @@ export const watchChromeIdle = (next: boolean) => {
   ACTIVITY_EVENTS.forEach((event) =>
     window.removeEventListener(event, handleActivity),
   );
+  document.documentElement.removeEventListener(
+    'pointerleave',
+    handlePointerGone,
+  );
   clearTimer();
   setNearSide(false);
   // A dismissal belongs to the mode it was made in. Carrying it out would mean
@@ -558,8 +650,7 @@ export const watchChromeIdle = (next: boolean) => {
   // same reason: whatever was asking for it is gone with the mode.
   holders.clear();
   isKeyboardInput = false;
-  topPointerTarget = null;
-  sidePointerTarget = null;
+  handlePointerGone();
   setIdle(false);
 };
 

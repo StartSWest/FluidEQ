@@ -196,10 +196,12 @@ const app = {
   // qualifies, so a narrow window says less rather than saying it badly.
   'tabs.mediaShort': 'Media',
   'tabs.karaoke': 'Karaoke',
-  'tabs.plus': 'Store',
+  'tabs.plus': 'Plus',
   // The tab's own name on the title bar (Ivan, 2026-12-13: "rename store to
-  // plus", "solo hala mejor"): the brand, the same in every language. What
-  // the tab opens is still the Store, by the name above.
+  // plus", "solo hala mejor"): the brand, the same in every language. The
+  // place it opens kept the name Store over its rail until 3.2 (Ivan,
+  // 2026-12-26: "cambia Store por Plus en todos los idiomas"). In the terms
+  // Plus alone is the subscription, so there the place is "the Plus tab".
   'tabs.plusTab': 'Plus',
   'tabs.scrollBack': 'Scroll tabs back',
   'tabs.scrollForward': 'Scroll tabs forward',

@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import { FLUIDWALLPAPERS_DOWNLOAD } from 'common/fluidWallpapers';
+import type { ITrialState } from 'common/plusTrial';
 import type { ISubscriptionState } from 'common/subscription';
 import {
   ManagePlusButton,
@@ -14,9 +15,39 @@ import {
 import PlusMark from '../plus/PlusMark';
 import { plusOnSale, usePlusSubscription } from '../plus/plusSubscriptionStore';
 import { planName, plusDate } from '../plus/plusWords';
+import { usePlusTrial } from '../plus/plusTrialStore';
 import SaleFrom from '../plus/saleFrom';
 import Glyph from '../community/Glyph';
 import { useTranslation } from '../utils/I18nContext';
+
+/** The pass's stub: the mark and the name. */
+function PassStub() {
+  const { t } = useTranslation();
+  return (
+    <span className="plus-pass__stub">
+      <PlusMark className="plus-pass__mark" />
+      <span className="plus-pass__brand">{t('subscription.name')}</span>
+    </span>
+  );
+}
+
+/** The way to make scenes in FluidWallpapers, on every pass. */
+function PassScenesLink() {
+  const { t } = useTranslation();
+  return (
+    <a
+      className="plus-pass__fw"
+      href={FLUIDWALLPAPERS_DOWNLOAD}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {t('subscription.makeScenes')}
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M6 3h7v7M13 3 5 11" />
+      </svg>
+    </a>
+  );
+}
 
 /**
  * A member's Plus as a pass worth having (Ivan, 2026-11-28: "make it
@@ -58,10 +89,7 @@ function PlusPass({ plus }: { plus: ISubscriptionState }) {
       className={`plus-pass${ending ? ' is-ending' : ''}`}
       aria-labelledby="plus-pass-title"
     >
-      <span className="plus-pass__stub">
-        <PlusMark className="plus-pass__mark" />
-        <span className="plus-pass__brand">{t('subscription.name')}</span>
-      </span>
+      <PassStub />
       <span className="plus-pass__words">
         <span className="plus-pass__eyebrow">{eyebrow}</span>
         <span id="plus-pass-title" className="plus-pass__title">
@@ -78,19 +106,45 @@ function PlusPass({ plus }: { plus: ISubscriptionState }) {
             })}
           </span>
         )}
-        <a
-          className="plus-pass__fw"
-          href={FLUIDWALLPAPERS_DOWNLOAD}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {t('subscription.makeScenes')}
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M6 3h7v7M13 3 5 11" />
-          </svg>
-        </a>
+        <PassScenesLink />
       </span>
       <ManagePlusButton plus={plus} className="button plus-pass__action" />
+    </section>
+  );
+}
+
+/**
+ * The free week as its own pass: the days left, and what it brings with its
+ * total. The member's pass says that every scene and look is theirs, which
+ * the week is not.
+ */
+function WeekPass({
+  active,
+  days,
+}: {
+  active: NonNullable<ITrialState['active']>;
+  days: number;
+}) {
+  const { t, locale } = useTranslation();
+  return (
+    <section className="plus-pass" aria-labelledby="plus-pass-title">
+      <PassStub />
+      <span className="plus-pass__words">
+        <span className="plus-pass__eyebrow">
+          {active.daysLeft > 1
+            ? t('subscription.trial.daysLeft', { count: active.daysLeft })
+            : t('subscription.trial.lastDay')}
+        </span>
+        <span id="plus-pass-title" className="plus-pass__title">
+          {t('subscription.trial.title', { days })}
+        </span>
+        <span className="plus-pass__line">
+          {t('subscription.trial.startedBody', {
+            date: plusDate(active.endsAt, locale),
+          })}
+        </span>
+        <PassScenesLink />
+      </span>
     </section>
   );
 }
@@ -134,11 +188,15 @@ function EveryScene({ plus }: { plus: ISubscriptionState }) {
  */
 export default function AccountPlusCard() {
   const plus = usePlusSubscription();
+  const trial = usePlusTrial();
   if (!plus) {
     return null;
   }
   if (plus.everyScene) {
     return <EveryScene plus={plus} />;
+  }
+  if (plus.subscribed && plus.trial && trial?.active) {
+    return <WeekPass active={trial.active} days={trial.days} />;
   }
   if (plus.subscribed) {
     return <PlusPass plus={plus} />;

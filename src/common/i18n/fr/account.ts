@@ -29,8 +29,7 @@ const account = {
   'account.suspended.asked':
     'Remboursement demandé : {amount}. Vous le recevrez le {date}, lors de la suppression du compte.',
   'account.suspended.ask': 'Demander le remboursement',
-  'account.suspended.maker':
-    'Vos scènes ne sont plus dans la galerie, et ce qui vous restait à percevoir a été annulé.',
+  'account.suspended.maker': 'Vos scènes ne sont plus dans la galerie.',
   'account.suspended.paid': 'Payé pendant ces jours',
   'account.suspended.bodyAsked':
     'Votre compte est suspendu pour avoir enfreint les règles. Vous ne pouvez plus l’utiliser ni acheter.',

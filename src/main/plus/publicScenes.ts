@@ -51,7 +51,7 @@ const fetchBounded = async (
       await response.body?.cancel();
       return undefined;
     }
-    // Whole, never streamed: see CLAUDE.md on `pipeline`.
+    // Whole, never streamed: see `scripted-edits.md` on `pipeline`.
     const bytes = new Uint8Array(await response.arrayBuffer());
     return bytes.byteLength > 0 && bytes.byteLength <= maxBytes
       ? bytes

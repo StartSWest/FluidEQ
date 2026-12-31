@@ -27,6 +27,8 @@ import type { ISubscriptionRecords } from './subscriptionRecord';
  * - their downloads are deleted from this computer: the ones it added
  *   through Plus (`subscriptionRecord.ts`), less every one the account owns
  *   now (got with a credit since, or its own). Nothing else is touched;
+ * - the gallery's own copies of the scenes it looked at go with them
+ *   (`ownedSceneCache.ts`);
  * - an offer lists them (keep one with a credit, or Plus again) until it is
  *   put away or the account has Plus again;
  * - the log says what stopped and what was deleted.
@@ -56,6 +58,8 @@ export interface ISubscriptionLapseDeps {
    * and names each one deleted.
    */
   remove: (lookIds: readonly string[]) => ILapsedScene[];
+  /** Deletes the scene files the gallery's previews kept. Never throws. */
+  dropPreviews: () => void;
   records: ISubscriptionRecords;
   now?: () => number;
   newId?: () => string;
@@ -67,6 +71,7 @@ export const createSubscriptionLapse = ({
   ownership,
   subscription,
   remove,
+  dropPreviews,
   records,
   now = Date.now,
   newId = randomUUID,
@@ -103,6 +108,7 @@ export const createSubscriptionLapse = ({
     );
     const kept = downloads.length - stopped.length;
     const deleted = stopped.length > 0 ? remove(stopped) : [];
+    dropPreviews();
     records.dropDownloads(accountId, downloads);
     if (deleted.length > 0) {
       const shown = records.lapse(accountId)?.scenes ?? [];

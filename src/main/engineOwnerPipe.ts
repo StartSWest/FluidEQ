@@ -19,6 +19,12 @@ it under the terms of the GNU General Public License version 3 or later.
  * until FluidEQ is back.
  *
  * Nothing is sent either way. The connection existing is the whole message.
+ *
+ * On Windows the sound core holds the line in this process's place, from the
+ * same moment of the launch (`soundCore/`, `native/core`), and takes the EQ
+ * off every output itself when this process ends without doing so. This
+ * module serves the line only where the core does not run: where it could
+ * not be started, or once it has been lost.
  */
 
 import fs from 'fs';
@@ -69,6 +75,32 @@ const wakeEngine = (configDir: string): void => {
       '',
     ].join('\r\n'),
   ).catch(() => undefined); // The writer logs its own failures.
+};
+
+/**
+ * Said each time the engine's line starts being held for this FluidEQ, by
+ * this process or by the sound core for it (`soundCore/`): the marker that
+ * makes the engine look for the line.
+ *
+ * And once per launch, not waited for: temporary files an earlier run was
+ * killed in the middle of writing collect in the engine's folder —
+ * twenty-five of them in a week on one machine — and the engine opens what
+ * is in that folder every time anything there changes.
+ */
+export const announceEngineOwner = (
+  configDir: string = getFluidEngineConfigDir(),
+): void => {
+  sweepAbandonedWrites(configDir)
+    .then((swept) => {
+      if (swept > 0) {
+        log.info(
+          `Swept ${swept} unfinished engine write(s) left by an earlier run.`,
+        );
+      }
+      return swept;
+    })
+    .catch(() => undefined);
+  wakeEngine(configDir);
 };
 
 /** Whether somebody else's pipe stood there until now, or never answered. */
@@ -184,21 +216,7 @@ export const startEngineOwnerPipe = (
       });
       server.listen(pipePath, () => {
         endCurrent = () => closeServer(server);
-        // Once per launch, and not waited for: temporary files an earlier run
-        // was killed in the middle of writing collect in the engine's folder —
-        // twenty-five of them in a week on one machine — and the engine opens
-        // what is in that folder every time anything there changes.
-        sweepAbandonedWrites(configDir)
-          .then((swept) => {
-            if (swept > 0) {
-              log.info(
-                `Swept ${swept} unfinished engine write(s) left by an earlier run.`,
-              );
-            }
-            return swept;
-          })
-          .catch(() => undefined);
-        wakeEngine(configDir);
+        announceEngineOwner(configDir);
         if (isTakeOver) {
           onTakenOver();
         }

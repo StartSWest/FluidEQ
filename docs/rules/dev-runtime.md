@@ -1,6 +1,6 @@
 # How pnpm dev runs, and what reaches the running window
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **The dev binary's name is stamped by `.erb/scripts/name-dev-electron.ts`.**
   It edits the version resource of `node_modules/electron/dist/electron.exe`

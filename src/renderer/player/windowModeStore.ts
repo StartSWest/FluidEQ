@@ -12,6 +12,7 @@ import {
   WINDOW_HIDE_FOR_SWITCH_CHANNEL,
   WINDOW_MODE_PARAM,
   WINDOW_REVEAL_CHANNEL,
+  WINDOW_SWITCH_CHANNEL,
 } from 'common/windowMode';
 import type { IWindowState, TWindowMode } from 'common/windowMode';
 import { runsOnLinux } from '../utils/platform';
@@ -119,9 +120,20 @@ const subscribe = (listener: () => void) => {
   if (!stopListening) {
     const bridge = window.electron?.ipcRenderer;
     if (bridge) {
-      stopListening = bridge.on('window-state-changed', (...args: unknown[]) =>
-        publish(args[0] as Partial<IWindowState> | undefined),
-      );
+      const stops = [
+        bridge.on('window-state-changed', (...args: unknown[]) =>
+          publish(args[0] as Partial<IWindowState> | undefined),
+        ),
+        // Asked for in the tray's menu, and made as the switch in the
+        // titlebar makes it.
+        bridge.on(WINDOW_SWITCH_CHANNEL, (mode: unknown) => {
+          if (mode === 'app' || mode === 'player') {
+            // eslint-disable-next-line @typescript-eslint/no-use-before-define -- runs on a message, long after the module has loaded
+            setWindowMode(mode).catch(() => undefined);
+          }
+        }),
+      ];
+      stopListening = () => stops.forEach((stop) => stop());
       bridge
         .getWindowState()
         .then(publish)
@@ -283,15 +295,27 @@ const rise = async () => {
   markSwitching(false);
 };
 
+/**
+ * The page has drawn the new mode at the window's new size, so the first frame
+ * to show is that one and not the stretched one before it. As the player, what
+ * the app it was let go of is collected first, in the one moment nobody is
+ * looking (`main/pageSweep.ts`): the page draws nothing while it is.
+ */
+const untilReadyToShow = async () => {
+  await untilViewportIsWindow();
+  await afterNextFrame();
+  if (snapshot.mode === 'player') {
+    // A main from before it, or one that could not: only memory is owed.
+    await window.electron?.ipcRenderer?.sweepWindowPage?.().catch(() => false);
+  }
+};
+
 const fadeIn = async () => {
   if (!canHold()) {
     markWindowHidden(false);
     return;
   }
-  // Only once the page has drawn the new mode at the window's new size, so
-  // the first frame to show is that one and not the stretched one before it.
-  await untilViewportIsWindow();
-  await afterNextFrame();
+  await untilReadyToShow();
   // The amp opens with the rise rather than after it.
   markWindowHidden(false);
   await rise();
@@ -333,8 +357,7 @@ export const setWindowMode = async (mode: TWindowMode): Promise<void> => {
   } finally {
     linuxModeSwitching = false;
     if (isHidden) {
-      await untilViewportIsWindow();
-      await afterNextFrame();
+      await untilReadyToShow();
       window.electron.ipcRenderer.sendMessage(WINDOW_REVEAL_CHANNEL, []);
       markWindowHidden(false);
     } else {

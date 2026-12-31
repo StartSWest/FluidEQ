@@ -128,6 +128,12 @@ interface IChatSessionsDeps {
   closedOf?: (projectId: string) =>
     | {
         closed: { tools: string; allowed: readonly string[] };
+        /**
+         * What Claude Code is not to have, turned into a note on its way
+         * there and back again on its way here (`soundSongNotes.ts`): the
+         * chat itself never meets a note.
+         */
+        notes: { hide(text: string): string; show(text: string): string };
         address(at?: {
           port: number;
           key: string;
@@ -214,9 +220,18 @@ const createChatSessions = ({
   const nothingRunning = new AbortController();
   nothingRunning.abort();
 
+  /** A chat's process, written to in what its Claude Code may have. */
+  const guarded = (projectId: string, process: IChatProcess): IChatProcess => {
+    const notes = closedOf?.(projectId)?.notes;
+    return notes
+      ? { ...process, write: (text) => process.write(notes.hide(text)) }
+      : process;
+  };
+
   /** What a project's Claude Code says, into its chat. */
-  const follow = (projectId: string, sessionOf: () => IChatSession) =>
-    claudeCodeEvents(
+  const follow = (projectId: string, sessionOf: () => IChatSession) => {
+    const notes = closedOf?.(projectId)?.notes;
+    const events = claudeCodeEvents(
       (event) => {
         const session = sessionOf();
         if (event.type === 'gone') {
@@ -356,6 +371,10 @@ const createChatSessions = ({
       },
       (servers) => pictures.noteServers(servers),
     );
+    return notes
+      ? { ...events, line: (line: string) => events.line(notes.show(line)) }
+      : events;
+  };
 
   const start = (
     projectId: string,
@@ -389,10 +408,13 @@ const createChatSessions = ({
     // Its events reach the session only once it exists: a process reports
     // nothing from inside its own start.
     const session: IChatSession = {
-      process: launcher.start(
+      process: guarded(
         projectId,
-        command,
-        follow(projectId, () => session),
+        launcher.start(
+          projectId,
+          command,
+          follow(projectId, () => session),
+        ),
       ),
       folder,
       ...(tools ? { door: tools } : {}),
@@ -494,7 +516,7 @@ const createChatSessions = ({
       );
     }
     const session: IChatSession = {
-      process,
+      process: guarded(projectId, process),
       folder,
       ...(one.door ? { door: one.door } : {}),
       model: one.model,

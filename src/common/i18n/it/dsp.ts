@@ -351,9 +351,9 @@ const dsp = {
   'dsp.eqPreset.export': 'Esporta',
   'dsp.chainSave.title': 'Salva catena DSP',
   'dsp.chainSave.hint':
-    'Salva tutti i filtri e il loro stato in un unico preset.',
+    'Salva i filtri, attivi o no, e la Curva in un unico preset. Normalizzatore, Master e Dissolvenza incrociata non vengono salvati.',
   'dsp.chainShare.hint':
-    'Salva l’intera catena di filtri in un file condivisibile.',
+    'Salva i filtri e la Curva in un file condivisibile, senza Normalizzatore, Master né Dissolvenza incrociata.',
   'dsp.chainImport.title': 'Importa una catena DSP',
   'dsp.chainImport.hint':
     'Incolla un preset di catena DSP FluidEQ oppure scegli il relativo file JSON.',

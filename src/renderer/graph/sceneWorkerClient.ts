@@ -7,6 +7,7 @@ import type { ISceneCostReading } from './sceneHealth';
 import type { TSceneProbeRect } from './sceneInk';
 import { sceneProgramKey, takeLinkTurn } from './sceneLinkTurns';
 import { createSceneCanvasHold, type ISceneBox } from './sceneCanvasHold';
+import { isWindowPutAway, watchWindowPutAway } from '../shell/windowAway';
 import { reportError } from '../utils/logger';
 import type {
   ISceneDrawSize,
@@ -26,6 +27,8 @@ export interface ISceneDrawn {
   cost: ISceneCostReading;
   /** The GPU already held two frames; nothing was drawn this time. */
   skipped: boolean;
+  /** Nothing to draw with yet: no frame's cost, and nothing to judge. */
+  unbuilt?: boolean;
   /**
    * The interval the worker is drawing frames at, on the display's beat at
    * the listener's pace: what a frame's cost is judged against. Absent until
@@ -325,6 +328,17 @@ export const createSceneWorkerClient = (
   let probeId = 0;
   const loads = new Map<number, (result: TSceneBuildResult) => void>();
   const send = (request: TSceneWorkerRequest) => worker.postMessage(request);
+  // The scene's hold on the card goes with the window put away, and comes back
+  // with it. Said at once to a worker begun meanwhile.
+  const followWindow = (isAway: boolean) => {
+    if (!lost && !retiring) {
+      send({ kind: isAway ? 'put-away' : 'come-back' });
+    }
+  };
+  const unfollowWindow = watchWindowPutAway(followWindow);
+  if (isWindowPutAway()) {
+    followWindow(true);
+  }
   // A look's texture travels once per key (`textureOnce.ts`).
   const withTextureOnce = createTextureOnce();
   const cancelLoads = () => {
@@ -396,6 +410,7 @@ export const createSceneWorkerClient = (
     }
     lost = true;
     shown = undefined;
+    unfollowWindow();
     cancelLoads();
     letTurnsGo();
     releaseFrame(true);
@@ -445,6 +460,7 @@ export const createSceneWorkerClient = (
         accent: data.accent,
         cost: data.cost,
         skipped: data.skipped,
+        unbuilt: data.unbuilt,
         intervalMs: data.intervalMs,
         shown: data.shown,
       });
@@ -595,6 +611,7 @@ export const createSceneWorkerClient = (
     whenShown: () => fullyShown,
     dispose: () => {
       disposed = true;
+      unfollowWindow();
       shownFully();
       shown = undefined;
       probed = undefined;

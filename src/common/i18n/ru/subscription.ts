@@ -56,7 +56,7 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.sheet.eyebrow': 'Сцены и стили',
   'subscription.sheet.description':
-    'Все сцены раздела «Сцены», от FluidEQ и от сообщества, и стили Магазина (темы окна, скины DSP, регуляторы, ползунки, стили графика, верхние волны и индикаторы уровня), каждый — с его дня в Plus.',
+    'Все сцены раздела «Сцены», от FluidEQ и от сообщества, и стили из Plus (темы окна, скины DSP, регуляторы, ползунки, стили графика, верхние волны и индикаторы уровня), каждый — с его дня в Plus.',
   'subscription.sheet.heading': 'Все сцены и стили из Plus, пока он у вас есть',
   'subscription.sheet.lead':
     'Сцены играют здесь на вашем графике и подсветке, а на рабочем столе — в FluidWallpapers; стили оформляют сам FluidEQ. На каждом компьютере, где вы входите в аккаунт.',
@@ -127,7 +127,7 @@ const subscription: Partial<Dictionary> = {
     'Одна подписка, в FluidEQ и FluidWallpapers: все сцены, и новые тоже, и стили (темы окна, скины DSP, регуляторы, ползунки, стили графика, верхние волны и индикаторы уровня), каждый — с его дня в Plus.',
   'subscription.welcome.signIn': 'Войдите, чтобы оформить Plus',
   'subscription.welcome.trial':
-    'Ещё не пробовали Plus? {days} дней бесплатно, без карты.',
+    'Ещё не пробовали Plus? {days} дней бесплатно: без карты, и в конце ничего не спишется.',
   'subscription.renew': 'Продлить Plus',
   'subscription.pass.member': 'Участник',
   'subscription.pass.ending': 'Отменено · действует до этой даты',
@@ -139,7 +139,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.dialFree': 'дн. бесплатно',
   'subscription.trial.title': 'Plus бесплатно на {days} дн.',
   'subscription.trial.lead':
-    'Все сцены и стили из Plus, в FluidEQ и в FluidWallpapers, целую неделю.',
+    'До 40 сцен и 40 стилей из Plus, в FluidEQ и в FluidWallpapers, целую неделю.',
   'subscription.trial.noCard': 'Без карты',
   'subscription.trial.noCardDetail':
     'Ничего не нужно вводить, ничего не списывается.',
@@ -152,10 +152,10 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.starting': 'Запуск…',
   'subscription.trial.plans': 'Посмотреть тарифы',
   'subscription.trial.once':
-    'Одна бесплатная неделя на аккаунт. Начиная её, вы принимаете',
+    'Одна бесплатная неделя на человека. Начиная её, вы принимаете',
   'subscription.trial.startedTitle': 'Ваша бесплатная неделя началась',
   'subscription.trial.startedBody':
-    'Все сцены и стили из Plus доступны вам до {date}. Ничего не будет списано.',
+    'До 40 сцен и 40 стилей из Plus доступны вам до {date}. Ничего не будет списано.',
   'subscription.trial.explore': 'Смотреть сцены',
   'subscription.trial.daysLeft': 'Бесплатная неделя · осталось дней: {count}',
   'subscription.trial.lastDay': 'Бесплатная неделя · последний день',
@@ -166,7 +166,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.reminderTitle':
     'Ваша бесплатная неделя закончится {date}',
   'subscription.trial.reminderBody':
-    'Выберите Plus, чтобы оставить все сцены и стили из Plus. Иначе он просто закончится, и ничего не будет списано.',
+    'Выберите Plus, чтобы получить все сцены и стили из Plus. Иначе он просто закончится, и ничего не будет списано.',
   'subscription.trial.reminderDismiss': 'Скрыть',
   'subscription.trial.endedTitle': 'Ваша бесплатная неделя закончилась',
   'subscription.trial.endedBody':

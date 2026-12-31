@@ -329,9 +329,9 @@ const dsp = {
   'dsp.eqPreset.export': '내보내기',
   'dsp.chainSave.title': 'DSP 체인 저장',
   'dsp.chainSave.hint':
-    '모든 필터와 활성화된 상태를 하나의 프리셋으로 저장합니다.',
+    '필터(켜짐·꺼짐)와 커브를 하나의 프리셋으로 저장합니다. 노멀라이저, 마스터, 크로스페이드는 저장되지 않습니다.',
   'dsp.chainShare.hint':
-    '전체 필터 체인을 다른 사람이 열 수 있는 파일로 저장합니다.',
+    '필터와 커브를 다른 사람이 열 수 있는 파일로 저장합니다. 노멀라이저, 마스터, 크로스페이드는 포함되지 않습니다.',
   'dsp.chainImport.title': 'DSP 체인 가져오기',
   'dsp.chainImport.hint':
     'FluidEQ DSP 체인 프리셋을 붙여넣거나 해당 JSON 파일을 선택하세요.',

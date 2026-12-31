@@ -11,7 +11,6 @@ import PointerSparksSwitch from '../graph/PointerSparksSwitch';
 import SceneDaylightSlider from '../graph/SceneDaylightSlider';
 import SeasonLightsSwitch from '../graph/SeasonLightsSwitch';
 import ThemeHandSwitch from '../themeHand/ThemeHandSwitch';
-import SceneWindowColours from '../graph/SceneWindowColours';
 import WindowBrightnessSlider from '../graph/WindowBrightnessSlider';
 import WindowColourChoice from '../graph/WindowColourChoice';
 import WindowTintSlider from '../graph/WindowTintSlider';
@@ -30,11 +29,10 @@ import useIsSceneLook from '../utils/useIsSceneLook';
  *
  * With a Plus visualizer: the window's colours (Original, Colours or
  * Ambient), Brightness, the app's own colour while the window is Original,
- * the scene's time of day and what it follows, and the switches;
- * under them, while the window wears the scene's colours, those three
- * colours themselves. What the scene itself is drawn in is Edit look's, on
- * the graph, and no longer here too (Ivan, 2026-12-11: "only keep color for
- * the app since we have wave colors in edit look"). With a standard look, which has no colours or picture
+ * the scene's time of day and what it follows, and the switches. The three
+ * colours a scene lends the window are Edit look's, on the graph, with the
+ * ones it is drawn in, and not here too (Ivan, 2026-12-11 and 2026-12-27:
+ * "remove this section from the main menu"). With a standard look, which has no colours or picture
  * of its own: Brightness, the colour and its second one, and the icon.
  *
  * While the Studio colours the window with the scene on its bench (Colours
@@ -105,11 +103,6 @@ const WindowLookSection = () => {
         {/* The window's size, the same zoom Ctrl and +, − and 0 move. */}
         <WindowZoomChoice />
       </div>
-      {isSceneLook && mode !== 'off' && (
-        <div className={heldClass} inert={isHeldByStudio}>
-          <SceneWindowColours />
-        </div>
-      )}
     </>
   );
 };

@@ -55,7 +55,7 @@ const subscription = {
 
   'subscription.sheet.eyebrow': '場景和外觀',
   'subscription.sheet.description':
-    '「場景」中的所有場景，包括 FluidEQ 自己的和社群的，以及商店中的外觀（視窗主題、DSP 外觀、旋鈕、滑桿、圖表樣式、頂部波形和音量表），每個從其加入 Plus 的那天起。',
+    '「場景」中的所有場景，包括 FluidEQ 自己的和社群的，以及 Plus 中的外觀（視窗主題、DSP 外觀、旋鈕、滑桿、圖表樣式、頂部波形和音量表），每個從其加入 Plus 的那天起。',
   'subscription.sheet.heading': '只要你有 Plus，所有場景和 Plus 中的外觀都歸你',
   'subscription.sheet.lead':
     '場景在這裡的圖形和燈光上播放，也在 FluidWallpapers 的桌面上播放；外觀裝扮 FluidEQ 本身。在你登入的每台電腦上都可以。',
@@ -117,7 +117,7 @@ const subscription = {
     '一個訂閱，適用於 FluidEQ 和 FluidWallpapers：所有場景，包括新場景，以及各種外觀（視窗主題、DSP 外觀、旋鈕、滑桿、圖表樣式、頂部波形和音量表），每個從其加入 Plus 的那天起。',
   'subscription.welcome.signIn': '登入以開通 Plus',
   'subscription.welcome.trial':
-    '第一次用 Plus？免費試用 {days} 天，無需信用卡。',
+    '第一次用 Plus？免費試用 {days} 天：不需信用卡，到期也不收取任何費用。',
   'subscription.renew': '續訂 Plus',
   'subscription.pass.member': '會員',
   'subscription.pass.ending': '已取消 · 到期前仍可使用',
@@ -129,7 +129,7 @@ const subscription = {
   'subscription.trial.dialFree': '天免費',
   'subscription.trial.title': 'Plus 免費 {days} 天',
   'subscription.trial.lead':
-    '所有場景和 Plus 中的外觀，在 FluidEQ 和 FluidWallpapers 中，整整一週。',
+    '最多 40 個 Plus 場景和 40 個 Plus 外觀，在 FluidEQ 和 FluidWallpapers 中，整整一週。',
   'subscription.trial.noCard': '不需信用卡',
   'subscription.trial.noCardDetail': '不需填寫，不會扣款。',
   'subscription.trial.ends': '到期就結束',
@@ -139,10 +139,10 @@ const subscription = {
   'subscription.trial.start': '開始免費一週',
   'subscription.trial.starting': '正在開始…',
   'subscription.trial.plans': '改為查看方案',
-  'subscription.trial.once': '每個帳戶可免費試用一週。開始即表示你同意',
+  'subscription.trial.once': '每人可免費試用一週。開始即表示你同意',
   'subscription.trial.startedTitle': '你的免費一週已開始',
   'subscription.trial.startedBody':
-    '在 {date} 前，所有場景和 Plus 中的外觀都歸你。不會收取任何費用。',
+    '在 {date} 前，你可以使用最多 40 個 Plus 場景和 40 個 Plus 外觀。不會收取任何費用。',
   'subscription.trial.explore': '瀏覽場景',
   'subscription.trial.daysLeft': '免費試用 · 還剩 {count} 天',
   'subscription.trial.lastDay': '免費試用 · 最後一天',
@@ -152,7 +152,7 @@ const subscription = {
     '你正在免費試用中。選擇一個方案，{date} 之後繼續使用 Plus。',
   'subscription.trial.reminderTitle': '你的免費一週將於 {date} 結束',
   'subscription.trial.reminderBody':
-    '選擇 Plus 即可保留所有場景和 Plus 中的外觀。否則它會直接結束，不會收取任何費用。',
+    '選擇 Plus 即可使用所有場景和 Plus 中的外觀。否則它會直接結束，不會收取任何費用。',
   'subscription.trial.reminderDismiss': '收起',
   'subscription.trial.endedTitle': '你的免費一週已結束',
   'subscription.trial.endedBody':

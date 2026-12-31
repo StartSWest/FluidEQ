@@ -19,7 +19,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · AI で調整',
   'tour.v27.tune.title': '音を伝えるだけで、そのためのプロファイルが聞ける',
   'tour.v27.tune.lead':
-    '曲、アルバム、アーティスト、あるいはどう鳴らしたいかを伝えるだけ。アシスタントがカーブとフィルターを決めます。無料で、ご自身の Claude Code でも、Codex や Copilot などいつもの AI からでも動きます。',
+    '曲、アルバム、アーティスト、あるいはどう鳴らしたいかを伝えるだけ。アシスタントがカーブとフィルターを決めます。ご自身の有料の Claude プランでも、Codex や Copilot などいつもの AI からでも動きます。FluidEQ の料金はかかりません。',
   'tour.v27.tune.point1':
     'DSP ページで「AI で調整」を押すと、ページの隣にチャットが開きます。',
   'tour.v27.tune.point2':
@@ -360,7 +360,7 @@ const tour27 = {
     '同じ Plus が FluidEQ でも FluidWallpapers でも、サインインしたどのコンピューターでも使えます。',
   'tour.v27.getPlus.joins': '日付が来たら Plus に追加',
   'tour.v27.getPlus.trial':
-    'Plus は初めてですか？{days} 日間無料、カード不要。',
+    'Plus は初めてですか？{days} 日間無料で試せます。カード不要で、終了後も請求はありません。',
   'tour.v27.getPlus.credits':
     'クレジットならシーンやルックを 1 つずっと残せます。',
 } as const;

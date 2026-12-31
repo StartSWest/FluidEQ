@@ -69,11 +69,13 @@ import {
 } from './fetch-equalizer-apo';
 import { SUBJECT_VARIABLE } from './lighting-identity';
 import { readMandatoryUpdateArgs } from './mandatory-update';
+import { readReleaseFiles, releaseFileProblems } from './release-files';
 import {
   commonNameOf,
   IPackagedEngine,
   packagedEngineProblems,
   readAuthenticode,
+  sha256Hex,
   signEngineBeforePackaging,
   signEngineDll,
 } from './sign-engine';
@@ -291,7 +293,13 @@ export const readPackagedEngine = (resources: string): IPackagedEngine => {
           /\.dll$/i.test(entry.name) &&
           entry.name.toLowerCase() !== 'fluideq-engine.dll',
       )
-      .map((entry) => signatureOf(path.join(native, entry.name))),
+      .map((entry) => {
+        const file = path.join(native, entry.name);
+        return {
+          ...signatureOf(file),
+          digest: sha256Hex(fs.readFileSync(file)),
+        };
+      }),
     engine: fs.readFileSync(engine),
     engineSignature: readAuthenticode(engine),
     helper: fs.readFileSync(
@@ -583,6 +591,29 @@ if (require.main === module) {
         `Verified: the engine is signed by "${release.signing.publisherName}", ` +
           'its helper was built for it, and the Equalizer APO installer is ' +
           'the upstream file.',
+      );
+
+      let fileProblems: string[];
+      try {
+        fileProblems = releaseFileProblems(
+          readReleaseFiles(path.dirname(PACKAGED_RESOURCES)),
+          release.signing.publisherName,
+        );
+      } catch (error) {
+        fileProblems = [(error as Error).message];
+      }
+      if (fileProblems.length > 0) {
+        console.error(
+          `\nThe app holds program files nobody answers for:\n\n` +
+            fileProblems.map((line) => `  - ${line}`).join('\n\n') +
+            '\n\nDo not ship this build.',
+        );
+        process.exit(1);
+        return;
+      }
+      console.log(
+        'Verified: every program file in the app is signed by us or by its ' +
+          'maker, or is a known one, byte for byte.',
       );
       process.exit(signReleaseFeed({ feedPath: SIGNED_FEED_YML }) ? 0 : 1);
     });

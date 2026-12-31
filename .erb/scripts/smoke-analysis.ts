@@ -30,6 +30,7 @@ import { NATIVE_DSP_PARAMETERS } from '../../src/common/dsp/nativeParameters';
 import { DSP_DEFAULTS, IEqSettings } from '../../src/common/dsp/chain';
 import { FilterTypeEnum } from '../../src/common/constants';
 import { encodeChainSettings } from '../../src/common/dsp/chainWire';
+import { checkDuckAsHitsLand } from './punch-duck-check';
 
 let failures = 0;
 const check = (condition: boolean, what: string) => {
@@ -37,6 +38,16 @@ const check = (condition: boolean, what: string) => {
   if (!condition) {
     failures += 1;
   }
+};
+
+const finish = (): never => {
+  if (failures > 0) {
+    console.error(`\n${failures} check(s) failed`);
+    process.exit(1);
+  }
+  console.log('\nall checks passed');
+  // The supervisor's stdio handles outlive `stop()`; see `smoke-playback.ts`.
+  process.exit(0);
 };
 
 const sleep = (ms: number) =>
@@ -89,6 +100,9 @@ const main = async (): Promise<void> => {
   }
 
   const scratch = mkdtempSync(path.join(tmpdir(), 'fluideq-analysis-'));
+  // First, and on a signal of its own: it runs where there is no music.
+  await checkDuckAsHitsLand(executablePath, scratch, check);
+
   const source = path.resolve(__dirname, '../..', 'karaoke_instrumental.mp3');
   const decoded = path.join(scratch, 'music.wav');
   const rendered = path.join(scratch, 'out.wav');
@@ -117,9 +131,13 @@ const main = async (): Promise<void> => {
     { windowsHide: true },
   );
   if (ffmpeg.status !== 0 || !existsSync(decoded)) {
-    console.log('analysis smoke: no ffmpeg to decode the fixture, skipped');
+    // The song is not in git, so a clean checkout stops here with or without
+    // ffmpeg.
+    console.log(
+      'analysis smoke: no ffmpeg or no karaoke_instrumental.mp3, the music measurements are skipped',
+    );
     rmSync(scratch, { recursive: true, force: true });
-    process.exit(0);
+    finish();
   }
 
   const frames: IHostAnalysis[] = [];
@@ -334,13 +352,14 @@ const main = async (): Promise<void> => {
   check(forgeGap > 1, 'and the forged run stands above it where it generated');
 
   /**
-   * Each lane on its own, because a maximum across the three hides a dead one.
+   * Each lane on its own, because a maximum across them hides a dead one.
    *
    * That is not a hypothetical either. The transient is a few milliseconds
    * wide and the frames arrive about a quarter as often as the blocks that
    * measure it, so a stored reading came through at exactly 0.0 dB in every
    * frame of a run where the same signal read 7.6 dB per block — and a check
    * on the maximum passed anyway, on the strength of the sustain beside it.
+   * The third, the duck, is read only as a hit lands (`punch-duck-check.ts`).
    */
   const punchReach = frames.reduce(
     (best, frame) => ({
@@ -349,21 +368,18 @@ const main = async (): Promise<void> => {
         Math.abs(frame.bassPunch.transientGainDb),
       ),
       sustain: Math.max(best.sustain, Math.abs(frame.bassPunch.sustainGainDb)),
-      duck: Math.max(best.duck, Math.abs(frame.bassPunch.duckGainDb)),
     }),
-    { transient: 0, sustain: 0, duck: 0 },
+    { transient: 0, sustain: 0 },
   );
   console.log(
     `       punch reached transient ${punchReach.transient.toFixed(2)}, ` +
-      `sustain ${punchReach.sustain.toFixed(2)}, ` +
-      `duck ${punchReach.duck.toFixed(2)} dB`,
+      `sustain ${punchReach.sustain.toFixed(2)} dB`,
   );
   check(
     punchReach.transient > 0.1,
     'the attack lane survives being sampled at the frame rate',
   );
-  check(punchReach.sustain > 0.1, 'the sustain lane reports its own gain');
-  check(punchReach.duck > 0.1, 'and the duck lane reports what it pulled down');
+  check(punchReach.sustain > 0.1, 'and the sustain lane reports its own gain');
 
   /**
    * The positive control, and the reason every threshold above means anything.
@@ -414,14 +430,7 @@ const main = async (): Promise<void> => {
 
   await host.stop();
   rmSync(scratch, { recursive: true, force: true });
-
-  if (failures > 0) {
-    console.error(`\n${failures} check(s) failed`);
-    process.exit(1);
-  }
-  console.log('\nall checks passed');
-  // The supervisor's stdio handles outlive `stop()`; see `smoke-playback.ts`.
-  process.exit(0);
+  finish();
 };
 
 main().catch((error: unknown) => {

@@ -446,7 +446,7 @@
   display: grid;
   margin: 0;
   padding: 0;
-  gap: calc(var(--tour-unit) * 0.7);
+  gap: calc(var(--tour-unit) * 0.6);
   grid-template-columns: repeat(
     auto-fill,
     minmax(min(100%, calc(var(--tour-unit) * 15)), 1fr)
@@ -456,13 +456,14 @@
   li {
     display: grid;
     align-content: start;
-    // Twelve of them, in German, stood 2px past the stage at 0.9 all round.
+    // Four rows of them, in German, stood 2px past the stage at 0.9 all round,
+    // and 3.2's, whose lines are longer, 9px at 0.7 between and 0.55 within.
     padding: calc(var(--tour-unit) * 0.8) calc(var(--tour-unit) * 0.9);
     color: $text-muted;
     border-radius: $radius-m;
     background: color-mix(in srgb, $secondary-default 7%, transparent);
     font-size: calc(var(--tour-unit) * 0.95);
-    gap: calc(var(--tour-unit) * 0.55);
+    gap: calc(var(--tour-unit) * 0.4);
     line-height: 1.45;
     text-wrap: pretty;
   }

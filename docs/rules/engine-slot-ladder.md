@@ -1,6 +1,6 @@
 # An engine Windows never creates: the slot ladder, enhancements, repairs
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **Installed, attached, and never once created by Windows is its own state,
   and the app repairs it.** Two machine-wide things decide whether

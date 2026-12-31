@@ -1,6 +1,6 @@
 ---
 name: update-devtoolbox
-description: "Recording a new area, way of working, rule or trap in CLAUDE.md, docs/rules or these skills."
+description: "Recording a new area, way of working, rule or trap in docs/rules or these skills."
 ---
 
 # Keeping the rules and skills true
@@ -24,7 +24,7 @@ history already says. When in doubt, no.
 
 ## Ask first, always
 
-Never edit CLAUDE.md, `docs/rules/` or `devtoolbox/` on your own idea. At the
+Never edit `docs/rules/` or `devtoolbox/` on your own idea. At the
 END of the job, never in the middle of it, ask one question in the user's
 language and in terms of the app, covering everything worth keeping:
 
@@ -42,11 +42,11 @@ A no is final: do not ask that one again. No answer is not a yes.
 
 | It is | It goes in |
 |---|---|
-| needed by every turn of every session | `CLAUDE.md` (a test caps it at 16 KB: something else moves out) |
-| a rule or a lesson about one area | `docs/rules/<area>` (a new file also gets its row in CLAUDE.md's table) |
+| how somebody works with their assistant, or needed by every turn | their own `CLAUDE.local.md`, which git ignores: never this repository |
+| a rule or a lesson about one area | `docs/rules/<area>` (a new file also gets its row in `docs/rules/README.md`) |
 | how to do a recurring job | that job's skill here, or a new one |
 | where a feature lives | `app-map`'s feature table |
-| about one person's machine, accounts, plans or money | nowhere in this repository: it is public |
+| about one person's machine, accounts, plans or money, or a past fault that would alarm users | nowhere in this repository: it is public |
 
 It goes in the same commit as the code that taught it.
 

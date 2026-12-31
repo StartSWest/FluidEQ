@@ -85,8 +85,9 @@ const installMain = (bypassed: TApoLayer[]) => {
           );
         },
         on: subscribe,
-        onOutputMirrorsReset: (listener: () => void) =>
-          subscribe('output-mirrors-reset', listener),
+        getSecondOutputs: async () => undefined,
+        onSecondOutputs: (listener: () => void) =>
+          subscribe('second-outputs-state', listener),
         removeListener: () => {},
         getWindowState: async () => ({
           mode: 'app',

@@ -9,9 +9,9 @@ type TSceneFrame = Pick<ILiveFrame, 'points' | 'waveform'>;
  * somewhere else, never with a frame of it: the frames are a store. They were
  * two values of this context, so each one, thirty a second, had React go
  * through the whole window looking for a scene to tell - with none open, and
- * into the pages asleep behind the compact player, whose graph it drew again
- * for nobody (measured 2026-12-22: 61 changes a second there, 30 of them
- * this).
+ * into the pages that then slept behind the compact player, whose graph it
+ * drew again for nobody (measured 2026-12-22: 61 changes a second there, 30
+ * of them this).
  */
 export interface ISceneAudio {
   /** The frames as they are published, for when `readFrame` has none. */

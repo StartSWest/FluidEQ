@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** The Store's looks; see `../en/lookStore.ts`. */
 const lookStore = {
   'lookStore.place.featured': '精選',
-  'lookStore.place.featured.blurb': '商店新品',
+  'lookStore.place.featured.blurb': 'Plus 新品',
   'lookStore.place.scenes': '場景',
   'lookStore.place.graphs': '圖表樣式',
   'lookStore.place.graphs.blurb': '圖表的繪製樣式',
@@ -77,7 +77,7 @@ const lookStore = {
   'lookStore.plus.soonIn.other':
     '現在取得就永遠屬於你，或者 {count} 天後它會加入 Plus。',
   'lookStore.page.plusNote':
-    '它已在 Plus 中：有 Plus 或它的免費一週，你現在就能用。用點數取得則永遠屬於你。',
+    '它已在 Plus 中：有 Plus，你現在就能用。用點數取得則永遠屬於你。',
   'lookStore.band.eyebrow': '視窗主題 · Plus',
   'lookStore.band.title': '所有主題，盡在 Plus',
   'lookStore.band.body':
@@ -103,7 +103,7 @@ const lookStore = {
   'lookStore.band.previous': '上一個主題',
   'lookStore.band.next': '下一個主題',
   'lookStore.arrival.title': '正在使用 {name}',
-  'lookStore.arrival.back': '返回商店',
+  'lookStore.arrival.back': '返回 Plus',
   'lookStore.soon.title': '即將推出',
   'lookStore.soon.on': '{date} 推出',
   'lookStore.soon.yours': '已屬於你 · {date} 送達',
@@ -121,21 +121,21 @@ const lookStore = {
   'lookStore.shelfParade.body.scene':
     '來自 FluidEQ 和社群的最新場景，最新的在前。',
   'lookStore.new': '新',
-  'lookStore.notice.title': '商店新品：{name}',
+  'lookStore.notice.title': 'Plus 新品：{name}',
   'lookStore.notice.yours': '它在你的 Plus 中：現在就用吧。',
   'lookStore.notice.see': '查看',
-  'lookStore.notice.manyTitle': '商店新品（{count}）',
+  'lookStore.notice.manyTitle': 'Plus 新品（{count}）',
   'lookStore.notice.manyMore': '{names} 等 {count} 個',
   'lookStore.notice.seeAll': '查看',
   'lookStore.open': '查看 {name}',
   'lookStore.kind.scene': '場景',
   'lookStore.featured.seeAll': '查看全部',
   'lookStore.coming.title': '外觀即將推出',
-  'lookStore.coming.body': '商店一開放，這個貨架就會擺滿。場景現在就有。',
+  'lookStore.coming.body': 'Plus 一開放這個貨架，它就會擺滿。場景現在就有。',
   'lookStore.coming.scenes': '查看場景',
   'lookStore.search': '依名稱搜尋',
   'lookStore.search.clear': '清除搜尋',
-  'lookStore.failed': '無法連線到商店。請檢查網路後再試一次。',
+  'lookStore.failed': '無法連線到 Plus。請檢查網路後再試一次。',
   'lookStore.retry': '重試',
   'lookStore.worn.title': '外觀',
   'lookStore.worn.own': 'FluidEQ 原本的',

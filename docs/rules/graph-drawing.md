@@ -1,6 +1,6 @@
 # Drawing the graph: band labels, slider frames, scales, the analyser
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **A band's label stays where it was put, above or below its dot, never
   beside it** (`bandLabelLayout.ts`). Each label remembers its home (where

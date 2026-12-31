@@ -55,7 +55,7 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.sheet.eyebrow': '场景和外观',
   'subscription.sheet.description':
-    '“场景”中的所有场景，包括 FluidEQ 自己的和社区的，以及商店中的外观（窗口主题、DSP 皮肤、旋钮、滑块、图表样式、顶部波形和电平表），每个从其加入 Plus 的那天起。',
+    '“场景”中的所有场景，包括 FluidEQ 自己的和社区的，以及 Plus 中的外观（窗口主题、DSP 皮肤、旋钮、滑块、图表样式、顶部波形和电平表），每个从其加入 Plus 的那天起。',
   'subscription.sheet.heading': '只要你有 Plus，所有场景和 Plus 中的外观都归你',
   'subscription.sheet.lead':
     '场景在这里的图形和灯光上播放，也在 FluidWallpapers 的桌面上播放；外观装扮 FluidEQ 本身。在你登录的每台电脑上都可以。',
@@ -117,7 +117,7 @@ const subscription: Partial<Dictionary> = {
     '一个订阅，适用于 FluidEQ 和 FluidWallpapers：所有场景，包括新场景，以及各种外观（窗口主题、DSP 皮肤、旋钮、滑块、图表样式、顶部波形和电平表），每个从其加入 Plus 的那天起。',
   'subscription.welcome.signIn': '登录以开通 Plus',
   'subscription.welcome.trial':
-    '第一次用 Plus？免费试用 {days} 天，无需银行卡。',
+    '第一次用 Plus？免费试用 {days} 天：无需银行卡，到期也不收取任何费用。',
   'subscription.renew': '续订 Plus',
   'subscription.pass.member': '会员',
   'subscription.pass.ending': '已取消 · 到期前仍可使用',
@@ -129,7 +129,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.dialFree': '天免费',
   'subscription.trial.title': 'Plus 免费 {days} 天',
   'subscription.trial.lead':
-    '所有场景和 Plus 中的外观，在 FluidEQ 和 FluidWallpapers 中，整整一周。',
+    '最多 40 个 Plus 场景和 40 个 Plus 外观，在 FluidEQ 和 FluidWallpapers 中，整整一周。',
   'subscription.trial.noCard': '无需银行卡',
   'subscription.trial.noCardDetail': '无需填写，不会扣费。',
   'subscription.trial.ends': '到期即结束',
@@ -139,10 +139,10 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.start': '开始免费一周',
   'subscription.trial.starting': '正在开始…',
   'subscription.trial.plans': '改为查看方案',
-  'subscription.trial.once': '每个账户可免费试用一周。开始即表示你同意',
+  'subscription.trial.once': '每人可免费试用一周。开始即表示你同意',
   'subscription.trial.startedTitle': '你的免费一周已开始',
   'subscription.trial.startedBody':
-    '在 {date} 前，所有场景和 Plus 中的外观都归你。不会收取任何费用。',
+    '在 {date} 前，你可以使用最多 40 个 Plus 场景和 40 个 Plus 外观。不会收取任何费用。',
   'subscription.trial.explore': '浏览场景',
   'subscription.trial.daysLeft': '免费试用 · 还剩 {count} 天',
   'subscription.trial.lastDay': '免费试用 · 最后一天',
@@ -152,7 +152,7 @@ const subscription: Partial<Dictionary> = {
     '你正在免费试用中。选择一个方案，{date} 之后继续使用 Plus。',
   'subscription.trial.reminderTitle': '你的免费一周将于 {date} 结束',
   'subscription.trial.reminderBody':
-    '选择 Plus 即可保留所有场景和 Plus 中的外观。否则它会直接结束，不会收取任何费用。',
+    '选择 Plus 即可使用所有场景和 Plus 中的外观。否则它会直接结束，不会收取任何费用。',
   'subscription.trial.reminderDismiss': '收起',
   'subscription.trial.endedTitle': '你的免费一周已结束',
   'subscription.trial.endedBody':

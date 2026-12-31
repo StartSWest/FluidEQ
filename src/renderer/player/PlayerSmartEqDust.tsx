@@ -28,7 +28,7 @@ const SONG_GAP = 4;
  * we do for full app"). The graph's own drawing (`SmartEqDust`), fed by the
  * same store, so the amp shows the points gathering while the song is heard,
  * closing into the line once it is held, the light running along it and the
- * line fading out — the graph sleeps behind the amp and could not show it.
+ * line fading out — the graph is not there behind the amp to show it.
  *
  * In the band of picture above the song, never over it. Across the whole
  * panel its 0 dB fell on the song's source line and the title under it

@@ -55,6 +55,8 @@ jest.mock('../../../main/remoteAudioCredentials', () => ({
 }));
 jest.mock('../../../main/ipc/dspHost', () => ({
   setDspHostRawSharing: jest.fn().mockResolvedValue(undefined),
+  followLibraryAsleep: jest.fn(),
+  isLibraryPlayingOn: () => false,
 }));
 
 // eslint-disable-next-line import/first -- the mocks above must be in place first
@@ -68,6 +70,8 @@ beforeEach(() => {
 
 it('builds no LAN link while nothing has asked for one, not even to quit', () => {
   const stopAll = registerRemoteAudioIpc({
+    isSinglePlayer: () => false,
+    pausePlayersHere: async () => undefined,
     getMainWindow: () => null,
     userDataDir: 'C:\\FluidEQ-test',
   });
@@ -82,6 +86,8 @@ it('builds no LAN link while nothing has asked for one, not even to quit', () =>
 
 it('builds it once, for the first thing that needs it, and keeps it', async () => {
   const stopAll = registerRemoteAudioIpc({
+    isSinglePlayer: () => false,
+    pausePlayersHere: async () => undefined,
     getMainWindow: () => null,
     userDataDir: 'C:\\FluidEQ-test',
   });

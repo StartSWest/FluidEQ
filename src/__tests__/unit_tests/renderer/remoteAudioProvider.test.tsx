@@ -13,10 +13,12 @@
 
 import { act, render } from '@testing-library/react';
 import type { ILanRemoteAudioSignal } from 'common/remoteAudio';
+import { WINDOW_HOLD_CHANNEL } from 'common/windowHold';
 import { readRackGate, resetRackGate } from 'renderer/dsp/rackPlacement';
 import {
   isTransportPlaying,
   resetTransportSource,
+  setTransportSource,
   useTransportSources,
 } from 'renderer/audio/transportSource';
 import RemoteAudioProvider from 'renderer/remoteAudio/RemoteAudioContext';
@@ -25,6 +27,10 @@ import {
   useRemoteAudio,
   useRemoteAudioReceiving,
 } from 'renderer/remoteAudio/remoteAudioValueContext';
+import {
+  announceWindowHolds,
+  resetWindowHolds,
+} from 'renderer/shell/useWindowHold';
 import {
   isSinglePlayerEnabled,
   setSinglePlayer,
@@ -405,5 +411,129 @@ describe('while this computer sends its sound', () => {
     expect(value().sending).toBe(true);
     act(() => listeners.sending.forEach((listener) => listener(false)));
     expect(readRackGate().sendingRawAudio).toBe(false);
+  });
+});
+
+describe('the window put away with a computer linked', () => {
+  const READY: ILanRemoteAudioSignal = {
+    peerId: 'peer',
+    signal: { kind: 'peer-ready', deviceName: 'YOGA', computerId: 'y' },
+  };
+  const theirs = (isPlaying: boolean): ILanRemoteAudioSignal => ({
+    peerId: 'peer',
+    signal: {
+      kind: 'now-playing',
+      playing: {
+        title: 'Their song',
+        isPlaying,
+        positionMs: 0,
+        durationMs: 1000,
+        canNext: false,
+        canPrevious: false,
+        canStep: false,
+        canStop: true,
+      },
+    },
+  });
+  const holds = () =>
+    bridge.sendMessage.mock.calls
+      .filter(([channel]) => channel === WINDOW_HOLD_CHANNEL)
+      .map(([, [held]]) => held);
+  /** The links as main tells them to a page that has just loaded. */
+  const load = async (over: object = {}) => {
+    resetWindowHolds();
+    bridge.hasSavedRemoteAudioLan.mockResolvedValue(true);
+    bridge.startRemoteAudioLan.mockResolvedValue({
+      ...STARTED,
+      links: [READY],
+      ...over,
+    });
+    await renderProvider();
+    await act(async () => announceWindowHolds());
+  };
+
+  it('keeps the page while the other computer’s song plays here, and not for a link that is only there', async () => {
+    await load();
+    expect(holds()).toEqual([[]]);
+    await act(async () => emit(theirs(true)));
+    await act(async () => emit(theirs(false)));
+    expect(holds()).toEqual([[], ['share-audio'], []]);
+  });
+
+  it('keeps it where the sound goes through the page, which is off Windows', async () => {
+    Object.assign(window, {
+      electron: { platform: 'darwin', ipcRenderer: bridge },
+    });
+    await load();
+    expect(holds()).toEqual([['share-audio']]);
+  });
+
+  it('keeps it while the network is lost, which this page goes back on', async () => {
+    await load({ failed: true });
+    expect(value().phase).toBe('error');
+    expect(holds()).toEqual([['share-audio']]);
+  });
+
+  it('hears what woke it once it has heard of the link it names', async () => {
+    let answer: (started: object) => void = () => undefined;
+    bridge.hasSavedRemoteAudioLan.mockResolvedValue(true);
+    bridge.startRemoteAudioLan.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    await renderProvider();
+    // Main's word that another computer changed the switch, the page still
+    // asking which computers are linked.
+    act(() => setSinglePlayer(true));
+    emit({
+      peerId: 'peer',
+      signal: { kind: 'now-playing', singlePlayer: false },
+    });
+    expect(isSinglePlayerEnabled()).toBe(true);
+    await act(async () => answer({ ...STARTED, links: [READY] }));
+    await settle();
+    expect(isSinglePlayerEnabled()).toBe(false);
+  });
+});
+
+describe('a page loaded with a song playing here already', () => {
+  const song: Parameters<typeof setTransportSource>[0] = {
+    owner: 'system',
+    title: 'A song',
+    isPlaying: true,
+    positionMs: 0,
+    durationMs: 1000,
+    toggle: () => undefined,
+  };
+  const pressesTold = () =>
+    bridge.sendRemoteAudioLanSignal.mock.calls.filter(
+      ([{ signal }]) => signal.kind === 'now-playing' && signal.started,
+    ).length;
+  const loadWith = async (isPlayingHere: boolean) => {
+    bridge.hasSavedRemoteAudioLan.mockResolvedValue(true);
+    bridge.startRemoteAudioLan.mockResolvedValue({
+      ...STARTED,
+      links: [
+        {
+          peerId: 'peer',
+          signal: { kind: 'peer-ready', deviceName: 'YOGA', computerId: 'y' },
+        },
+      ],
+      isPlayingHere,
+    });
+    await renderProvider();
+    await act(async () => setTransportSource(song));
+    act(() => resetTransportSource());
+  };
+
+  it('does not tell the other computer that somebody pressed play', async () => {
+    await loadWith(true);
+    expect(pressesTold()).toBe(0);
+  });
+
+  it('CONTROL: does for one that starts after it', async () => {
+    await loadWith(false);
+    expect(pressesTold()).toBe(1);
   });
 });

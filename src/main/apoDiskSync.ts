@@ -40,7 +40,6 @@ import { ISessionHeadroom } from './deviceProfiles';
 import { flushDeviceProfiles } from './deviceProfileFlush';
 import { CONFIG_FILENAME, save, savePreset, stateToApoFiles } from './flush';
 import type { IMainSession } from './mainSession';
-import { forgetApoInstall } from './registry';
 
 type TApoAdoption = ReturnType<typeof createApoAdoption>;
 
@@ -301,9 +300,6 @@ const createApoDiskSync = ({
         apoConfigWatcher = undefined;
         watchedApoConfigPath = '';
         configInclude.forget();
-        // A folder that cannot be watched any more is usually a folder that is
-        // gone, and the registry is what says where Equalizer APO's is now.
-        forgetApoInstall();
       });
     } catch (error) {
       apoConfigWatcher = undefined;

@@ -157,7 +157,7 @@ describe('App', () => {
     });
     jest.restoreAllMocks();
   });
-  const outputMirrorResetListeners = new Set<() => void>();
+  const secondOutputListeners = new Set<(state: unknown) => void>();
   const setWindowFullScreen = jest.fn(async (next: boolean) => next);
   /** What the window says on start-up, and the way to make it say more. */
   let windowStateOnLoad = { isMaximized: false, isFullScreen: false };
@@ -165,7 +165,7 @@ describe('App', () => {
   const sendMediaTransport = jest.fn(async (_action: string) => undefined);
 
   beforeEach(() => {
-    outputMirrorResetListeners.clear();
+    secondOutputListeners.clear();
     setWindowFullScreen.mockClear();
     sendMediaTransport.mockClear();
     windowStateOnLoad = { isMaximized: false, isFullScreen: false };
@@ -231,10 +231,11 @@ describe('App', () => {
           getWindowState: async () => windowStateOnLoad,
           setWindowFullScreen,
           sendMediaTransport,
-          onOutputMirrorsReset: (listener: () => void) => {
-            outputMirrorResetListeners.add(listener);
+          getSecondOutputs: async () => undefined,
+          onSecondOutputs: (listener: (state: unknown) => void) => {
+            secondOutputListeners.add(listener);
             return () => {
-              outputMirrorResetListeners.delete(listener);
+              secondOutputListeners.delete(listener);
             };
           },
           releaseKaraokeSeparationModel: jest.fn(),
@@ -250,17 +251,26 @@ describe('App', () => {
     });
   });
 
-  it('should render and release its native mirror reset subscriptions on unmount', async () => {
+  it('should render, hear main about the second outputs, and stop listening on unmount', async () => {
     const app = render(<App />);
     await act(async () => Promise.resolve());
-    expect(outputMirrorResetListeners.size).toBeGreaterThan(0);
+    expect(secondOutputListeners.size).toBeGreaterThan(0);
     await act(async () => {
-      outputMirrorResetListeners.forEach((listener) => listener());
+      secondOutputListeners.forEach((listener) =>
+        listener({
+          isKept: true,
+          guids: [],
+          volumes: {},
+          running: [],
+          failed: [],
+          delays: {},
+        }),
+      );
     });
     await act(async () => {
       app.unmount();
     });
-    expect(outputMirrorResetListeners.size).toBe(0);
+    expect(secondOutputListeners.size).toBe(0);
   });
 
   it('keeps the official website in a fixed right-pane footer', async () => {

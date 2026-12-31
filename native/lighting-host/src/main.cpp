@@ -33,6 +33,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <cwchar>
 #include <string>
 
+#include "../../common/inherited_pipes.h"
 #include "event_sink.h"
 #include "identity.h"
 #include "json_text.h"
@@ -125,6 +126,7 @@ int serve() {
 }  // namespace
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
+  feq::close_inherited_pipes();
   int argc = 0;
   LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
   if (argv == nullptr) {

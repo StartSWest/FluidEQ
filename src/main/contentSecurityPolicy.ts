@@ -16,7 +16,17 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { createHash } from 'crypto';
 import { OFFICIAL_SITE_URL } from '../common/branding';
+import { REST_PICTURE_SCRIPT } from '../common/restPicture';
+
+/**
+ * A script written into a page, as a policy names the one it lets run: by
+ * the sha256 of its exact letters. Any other, and that one with a letter
+ * changed, is refused.
+ */
+export const scriptSourceOf = (script: string): string =>
+  `'sha256-${createHash('sha256').update(script).digest('base64')}'`;
 
 /**
  * Where the on-demand models are fetched from, by their workers.
@@ -86,6 +96,10 @@ const GITHUB_IMAGE_HOSTS = 'https://github.com https://*.githubusercontent.com';
  *
  *  - `'wasm-unsafe-eval'` — WebAssembly compiled in the window, which the
  *    old meta tag always allowed; it permits compiling a module, not eval.
+ *  - one script written into the page, by the sha256 of its letters — the
+ *    picture a window that was put away comes back behind, which has to be
+ *    up before the app's own script has been read (`common/restPicture.ts`).
+ *    It names that script and no other: inline script stays refused.
  *  - `'unsafe-eval'` in development only. Webpack's hot reload compiles modules
  *    with eval; a packaged build has no dev server and no reason to permit it.
  *  - `style-src 'unsafe-inline'` — React style props are inline styles, and a
@@ -96,9 +110,9 @@ const GITHUB_IMAGE_HOSTS = 'https://github.com https://*.githubusercontent.com';
  *  - the model hosts in connect-src, because that is where the speech and
  *    vocal separation models come from, including the redirect targets their
  *    large files are actually served by.
- *  - FluidEQ's own site in media-src, and nowhere else, because Help's
- *    first-steps film is streamed from it when the reader presses play
- *    (`helpChapters/start.ts`) rather than shipped in every installer.
+ *  - FluidEQ's own site in media-src, and nowhere else, because the films of
+ *    Help and What's New are streamed from it when the reader presses play
+ *    (`featureTour/featureFilms.ts`) rather than shipped in every installer.
  *  - `fluideq-media:` in img-src and media-src, because the library serves
  *    local audio, video and cached covers over its own scheme — resolved by
  *    id against the index in Task 6 and Task 8, never by a path the document
@@ -115,8 +129,8 @@ const contentSecurityPolicy = (isDebug: boolean): string =>
   [
     "default-src 'self'",
     isDebug
-      ? "script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'"
-      : "script-src 'self' 'wasm-unsafe-eval'",
+      ? `script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' ${scriptSourceOf(REST_PICTURE_SCRIPT)}`
+      : `script-src 'self' 'wasm-unsafe-eval' ${scriptSourceOf(REST_PICTURE_SCRIPT)}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: fluideq-media: ${GITHUB_IMAGE_HOSTS}`,
     `media-src 'self' blob: data: file: fluideq-media: ${OFFICIAL_SITE_URL}`,

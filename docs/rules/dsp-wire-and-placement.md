@@ -1,6 +1,6 @@
 # The chain wire, where the rack runs, and each output's sound
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **`fluideq-dsp.txt` is the chain wire between the app and the engine.**
   `native/system-apo/tests/dsp_chain_test.cpp` freezes a reference line

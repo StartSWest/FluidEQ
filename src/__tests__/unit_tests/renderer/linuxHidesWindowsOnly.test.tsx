@@ -18,6 +18,7 @@ import type { IAudioEngineStatus } from 'common/audioEngine';
 import en from 'common/i18n/en';
 import AudioEngineDialog from 'renderer/components/AudioEngineDialog';
 import AudioTroubleshooter from 'renderer/components/AudioTroubleshooter';
+import { MoreSlide32 } from 'renderer/components/featureTour/release32';
 import { featureTourFor } from 'renderer/components/featureTour/slides';
 import shownHelpChapters from 'renderer/help/shownHelpChapters';
 
@@ -106,6 +107,17 @@ describe.each([
     expect(chapterIds().includes('lighting')).toBe(showsWindowsOnly);
     expect(chapterIds().includes('desktop')).toBe(showsWindowsOnly);
     expect(chapterIds()).toContain('engine');
+  });
+
+  it("tells of what 3.2 mended in Windows' engine only on Windows", () => {
+    render(<MoreSlide32 />);
+    expect(screen.queryByText(en['tour.v32.also.engine']) !== null).toBe(
+      showsWindowsOnly,
+    );
+    expect(screen.queryByText(en['tour.v32.also.microphones']) !== null).toBe(
+      showsWindowsOnly,
+    );
+    expect(screen.getByText(en['tour.v32.also.whole'])).toBeInTheDocument();
   });
 
   // The tray slide draws Windows' taskbar and says "sign in to Windows"; the

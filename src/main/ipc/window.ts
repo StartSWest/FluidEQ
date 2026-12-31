@@ -29,6 +29,7 @@ import {
   WINDOW_HIDE_FOR_SWITCH_CHANNEL,
   WINDOW_REVEAL_CHANNEL,
   WINDOW_SEEN_CHANNEL,
+  WINDOW_SWEEP_CHANNEL,
   type IWindowState,
 } from '../../common/windowMode';
 import {
@@ -37,12 +38,13 @@ import {
   trafficLightHeight,
   trafficLightPlacement,
 } from '../macWindowChrome';
+import sweepPage from '../pageSweep';
 import raiseAboveNormal from '../processPriority';
 import { setTrayLocale } from '../tray';
 import { OUTSIDE_ORNAMENTS_CHANNEL } from '../../common/lookPackOrnaments';
 import { createOutsideOrnaments } from '../outsideOrnaments';
 import { setWindowFloor } from '../windowBackdrop';
-import { setWindowCloaked } from '../windowDwm';
+import { cloakWindow, isWindowCloaked, watchWindowCloak } from '../windowCloak';
 import type { TWindowModes } from '../windowMode';
 import { releaseLinuxWindowSize } from '../linux/linuxWindowSize';
 import setLinuxDesktopColour from '../linux/linuxDesktopColour';
@@ -71,6 +73,16 @@ export interface IWindowIpcDeps {
   windowModes: TWindowModes;
 }
 
+export interface IWindowIpc {
+  /**
+   * The window off the screen until its page asks for it back, for a switch
+   * that starts with it out of sight (`windowSwitch.ts`).
+   */
+  hideForSwitch: () => void;
+  /** Settled once the page's next switch has given the window its size. */
+  nextSwitch: () => Promise<void>;
+}
+
 /**
  * The titlebar's buttons.
  *
@@ -82,7 +94,7 @@ export const registerWindowIpc = ({
   sendWindowState,
   getWindowState,
   windowModes,
-}: IWindowIpcDeps) => {
+}: IWindowIpcDeps): IWindowIpc => {
   ipcMain.handle('window-minimize', () => {
     getMainWindow()?.minimize();
   });
@@ -184,20 +196,31 @@ export const registerWindowIpc = ({
    * and answers once the window has that mode's size, so the page draws the
    * player into a player-sized window and not into the app's.
    */
-  ipcMain.handle('window-set-mode', (_event, next: unknown) => {
+  const awaitingSwitch: (() => void)[] = [];
+  ipcMain.handle('window-set-mode', async (_event, next: unknown) => {
     const mainWindow = getMainWindow();
     if (!mainWindow || (next !== 'app' && next !== 'player')) {
       return windowModes.mode();
     }
-    return windowModes.setMode(mainWindow, next);
+    try {
+      return await windowModes.setMode(mainWindow, next);
+    } finally {
+      awaitingSwitch.splice(0).forEach((settle) => settle());
+    }
   });
 
   /** What a worn theme hangs outside the window, which only main can draw. */
   let isCloaked = false;
   const outside = createOutsideOrnaments(getMainWindow, {
     isApp: () => windowModes.mode() === 'app',
-    isAway: () => isCloaked,
+    // For a switch, or on its way back from being put away
+    // (`windowCloak.ts`): what stands round it is not seen without it.
+    isAway: () => {
+      const mainWindow = getMainWindow();
+      return mainWindow !== null && isWindowCloaked(mainWindow);
+    },
   });
+  watchWindowCloak(() => outside.place());
   onWindowMessage(OUTSIDE_ORNAMENTS_CHANNEL, (event, arg: unknown) => {
     // Only Windows' own windows have been seen to carry them.
     if (
@@ -345,7 +368,7 @@ export const registerWindowIpc = ({
    * 2026-09-22: "first we hide the mini app completely then we show the full
    * ui"). The page asks for the window to go before it asks for the other
    * mode, and for it back once it has drawn that mode at the new size; in
-   * between, the window changes size cloaked (`setWindowCloaked`). Changing
+   * between, the window changes size cloaked (`windowCloak.ts`). Changing
    * size in view, it showed the old view stretched, then faded in its
    * corner, then Windows' maximise growing out of a picture of it.
    *
@@ -362,18 +385,18 @@ export const registerWindowIpc = ({
     stopWatching = undefined;
     const mainWindow = getMainWindow();
     if (isCloaked && mainWindow && !mainWindow.isDestroyed()) {
-      setWindowCloaked(mainWindow, false);
+      cloakWindow(mainWindow, 'switch', false);
     }
     isCloaked = false;
     // What stands outside it comes back with it.
     outside.place();
   };
-  onWindowMessage(WINDOW_HIDE_FOR_SWITCH_CHANNEL, (event) => {
+  const hideForSwitch = () => {
     const mainWindow = getMainWindow();
-    if (!mainWindow || event.sender !== mainWindow.webContents || isCloaked) {
+    if (!mainWindow || mainWindow.isDestroyed() || isCloaked) {
       return;
     }
-    isCloaked = setWindowCloaked(mainWindow, true);
+    isCloaked = cloakWindow(mainWindow, 'switch', true);
     if (!isCloaked) {
       return;
     }
@@ -390,6 +413,16 @@ export const registerWindowIpc = ({
         reveal();
       }
     };
+    // Hidden while minimised, it is about to be restored for the switch:
+    // that restore is the switch's, and only one after it is the listener's.
+    let isOpening = mainWindow.isMinimized();
+    const onRestore = () => {
+      if (isOpening) {
+        isOpening = false;
+        return;
+      }
+      reveal();
+    };
     let hasLeft = false;
     const onBlur = () => {
       hasLeft = true;
@@ -401,16 +434,21 @@ export const registerWindowIpc = ({
     };
     contents.on('did-start-navigation', onNavigation);
     contents.on('render-process-gone', reveal);
-    mainWindow.on('restore', reveal);
+    mainWindow.on('restore', onRestore);
     mainWindow.on('blur', onBlur);
     mainWindow.on('focus', onFocus);
     stopWatching = () => {
       contents.removeListener('did-start-navigation', onNavigation);
       contents.removeListener('render-process-gone', reveal);
-      mainWindow.removeListener('restore', reveal);
+      mainWindow.removeListener('restore', onRestore);
       mainWindow.removeListener('blur', onBlur);
       mainWindow.removeListener('focus', onFocus);
     };
+  };
+  onWindowMessage(WINDOW_HIDE_FOR_SWITCH_CHANNEL, (event) => {
+    if (event.sender === getMainWindow()?.webContents) {
+      hideForSwitch();
+    }
   });
   onWindowMessage(WINDOW_REVEAL_CHANNEL, (event) => {
     const mainWindow = getMainWindow();
@@ -422,6 +460,12 @@ export const registerWindowIpc = ({
     }
     reveal();
   });
+
+  ipcMain.handle(WINDOW_SWEEP_CHANNEL, (event) =>
+    event.sender === getMainWindow()?.webContents
+      ? sweepPage(event.sender)
+      : false,
+  );
 
   onWindowMessage(WINDOW_SEEN_CHANNEL, (event) => {
     if (event.sender === getMainWindow()?.webContents) {
@@ -473,4 +517,12 @@ export const registerWindowIpc = ({
     // go back on — with the bounds it left from — after it shrinks.
     return windowModes.setFullScreen(mainWindow, !!next);
   });
+
+  return {
+    hideForSwitch,
+    nextSwitch: () =>
+      new Promise((resolve) => {
+        awaitingSwitch.push(resolve);
+      }),
+  };
 };

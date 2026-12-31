@@ -200,13 +200,13 @@ const plus = {
   'plus.welcome.scene.reefLight': 'Reef Light',
   'plus.welcome.scene.lanternLake': 'Lantern Lake',
   'plus.welcome.scene.prismBloom': 'Prism Bloom',
-  'plus.welcome.look.jadeTemple': 'Jade temple',
-  'plus.welcome.look.walnutValves': 'Walnut and valves',
-  'plus.welcome.look.chronograph': 'Chronograph',
-  'plus.welcome.look.jadeHandle': 'Jade',
-  'plus.welcome.look.sakura': 'Cherry blossom',
-  'plus.welcome.look.aurora': 'Aurora',
-  'plus.welcome.look.studioLed': 'Studio LED',
+  'plus.welcome.look.cardTable': 'Card table',
+  'plus.welcome.look.lapisGold': 'Lapis and gold',
+  'plus.welcome.look.jukebox': 'Jukebox',
+  'plus.welcome.look.springGarden': 'Spring garden',
+  'plus.welcome.look.kintsugi': 'Kintsugi',
+  'plus.welcome.look.arcade': 'Arcade',
+  'plus.welcome.look.cathedral': 'Cathedral',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': 'Scenes and looks for your FluidEQ.',
@@ -217,7 +217,7 @@ const plus = {
     'FluidEQ’s equaliser, audio effects, music playback and the graph’s standard looks. Use them without ever signing up.',
   'plus.signedOut.account.title': 'With a free account',
   'plus.signedOut.account.body':
-    'Get scenes and looks from the Store, your first scene free, and make your own scenes in the Studio.',
+    'Get scenes and looks from Plus, your first scene free, and make your own scenes in the Studio.',
   'plus.signedOut.create': 'Create your free account',
   'plus.signedOut.createSub.one': 'and get {count} scene',
   'plus.signedOut.createSub.few': 'and get {count} scenes',
@@ -225,10 +225,10 @@ const plus = {
   'plus.signedOut.createSub.other': 'and get {count} scenes',
   'plus.signedOut.haveAccount': 'Already have an account?',
   'plus.signedOut.sceneGet': '{name}: create an account to get it',
-  'plus.signedOut.storeKinds': 'Everything in the Store',
+  'plus.signedOut.storeKinds': 'Everything in Plus',
   'plus.signedOut.gallery.title': 'Made by FluidEQ and its makers',
   'plus.signedOut.gallery.body':
-    'New scenes every week, and new themes, skins, controls, waves and meters in the Store.',
+    'New scenes every week, and new themes, skins, controls, waves and meters in Plus.',
   'plus.signedOut.studio.title': 'Make your own in the Studio',
   'plus.signedOut.studio.body':
     'Publish it, and earn half a credit each time someone gets it with a paid credit, up to 3 credits per scene until the marketplace opens.',

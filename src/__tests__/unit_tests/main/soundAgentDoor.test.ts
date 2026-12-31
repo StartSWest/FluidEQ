@@ -15,11 +15,16 @@ import path from 'path';
 import { createSoundAgentDoor } from 'main/soundChat/soundAgentDoor';
 import type { IStudioAgentDoor } from 'common/studioAgent';
 import type { TSoundAgentChange } from 'common/soundChat/soundAgentActivity';
+import { createSoundSongNotes } from 'main/soundChat/soundSongNotes';
+import { hexPinId } from 'common/soundChat/soundPins';
 import { createSoundAgentLog } from 'main/soundChat/soundAgentLog';
 import { createAgentRegistry } from 'main/soundChat/agentProviders/agentRegistry';
 import type { IAgentProvider } from 'main/soundChat/agentProviders/agentProvider';
 
 type TListener = (arg: unknown) => unknown;
+
+/** A song of another player, as FluidEQ knows it. */
+const SONG_ID = hexPinId('karaoke:a song-1-2\u001fA Song\u001f');
 
 const open = async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feq-sound-door-'));
@@ -27,6 +32,7 @@ const open = async () => {
   const changes: TSoundAgentChange[] = [];
   // One AI assistant on the computer, which says what FluidEQ asked of it.
   const asked: string[] = [];
+  const called: Record<string, unknown>[] = [];
   const assistant: IAgentProvider = {
     id: 'codex',
     installed: () => true,
@@ -42,6 +48,7 @@ const open = async () => {
   const door = createSoundAgentDoor({
     userDataDir: dir,
     version: '0.0.0',
+    notes: createSoundSongNotes(dir),
     log: createSoundAgentLog((change) => changes.push(change)),
     about: () => ({}),
     registry: createAgentRegistry({
@@ -56,6 +63,16 @@ const open = async () => {
         inputSchema: { type: 'object', properties: {} },
         call: async () => ({ content: [{ type: 'text', text: '{"ok":1}' }] }),
       },
+      {
+        name: 'measure_track',
+        title: 'Measure a song',
+        description: 'Measures a song.',
+        inputSchema: { type: 'object', properties: {} },
+        call: async (args) => {
+          called.push(args);
+          return { content: [{ type: 'text', text: `{"id":"${SONG_ID}"}` }] };
+        },
+      },
     ],
     handle: (channel, _refused, listener) => {
       handlers.set(channel, listener as TListener);
@@ -63,7 +80,7 @@ const open = async () => {
   });
   const call = (channel: string, arg?: unknown) =>
     handlers.get(channel)?.(arg) as Promise<IStudioAgentDoor>;
-  return { dir, door, call, changes, asked };
+  return { dir, door, call, changes, asked, called };
 };
 
 const rpc = (url: string, key: string, body: unknown) =>
@@ -122,7 +139,10 @@ describe("the sound door for the member's own AI", () => {
     const tools = (await listed.json()) as {
       result: { tools: { name: string }[] };
     };
-    expect(tools.result.tools.map((tool) => tool.name)).toEqual(['read_sound']);
+    expect(tools.result.tools.map((tool) => tool.name)).toEqual([
+      'read_sound',
+      'measure_track',
+    ]);
 
     // The control: the same request with another key gets nothing.
     const refused = await rpc(url, `${key.slice(0, -1)}_`, hello);
@@ -183,6 +203,30 @@ describe("the sound door for the member's own AI", () => {
       'step',
       'step',
     ]);
+    await door.dispose();
+  });
+
+  it('names a song of another player by a note, and the window by its id', async () => {
+    const { door, call, called } = await open();
+    const { url = '', key = '' } = await call('sound-agent-door-set', true);
+    const measure = async (track: string) =>
+      (
+        await rpc(url, key, {
+          jsonrpc: '2.0',
+          id: 2,
+          method: 'tools/call',
+          params: { name: 'measure_track', arguments: { track } },
+        })
+      ).text();
+    const said = await measure('any');
+    const note = /song-[0-9a-f]{24}/.exec(said)?.[0] ?? 'none';
+    expect(said).not.toContain(SONG_ID);
+    expect(await measure(note)).toContain(note);
+    expect(called[1]).toEqual({ track: SONG_ID });
+    const activity = (await call('sound-agent-activity')) as unknown as {
+      steps: { answer?: string }[];
+    };
+    expect(activity.steps[0].answer).toContain(SONG_ID);
     await door.dispose();
   });
 

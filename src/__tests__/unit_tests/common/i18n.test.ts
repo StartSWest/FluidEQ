@@ -63,6 +63,31 @@ describe('i18n', () => {
     });
   });
 
+  // A maker is given credits and never paid money, so a suspended one is told
+  // about their scenes alone: every language used to add that what was waiting
+  // to be paid had been cancelled.
+  it('never tells a suspended maker about money waiting to be paid', () => {
+    const MONEY =
+      /paid|cobrar|auszahlung|percevoir|ricevere|receber|выплат|भुगतान|受け取り|지급|支付/i;
+    [
+      'and what you had waiting to be paid was cancelled.',
+      'y se canceló lo que tenías pendiente de cobrar.',
+      'und was noch auf Auszahlung wartete, wurde storniert.',
+      'et ce qui vous restait à percevoir a été annulé.',
+      'e ciò che dovevi ancora ricevere è stato annullato.',
+      'e o que você tinha a receber foi cancelado.',
+      'а ожидавшие выплаты средства отменены.',
+      'और जो भुगतान आपको मिलना बाकी था वह रद्द कर दिया गया।',
+      '受け取り待ちだった分は取り消されました。',
+      '지급 대기 중이던 금액은 취소되었습니다.',
+      '待支付给你的款项已取消。',
+      '待支付給你的款項已取消。',
+    ].forEach((said) => expect(said).toMatch(MONEY));
+    LOCALES.forEach(({ code }) => {
+      expect(translate(code, 'account.suspended.maker')).not.toMatch(MONEY);
+    });
+  });
+
   it('names each language in its own language', () => {
     // A user hunting for their language scans for the word they know, which
     // is never the English one.

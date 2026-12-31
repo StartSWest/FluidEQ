@@ -20,7 +20,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · RÉGLER AVEC L’IA',
   'tour.v27.tune.title': 'Nommez un son et écoutez un profil fait pour lui',
   'tour.v27.tune.lead':
-    'Nommez un morceau, un album ou un artiste, ou dites le son voulu. L’assistant règle la courbe et les filtres, gratuitement, avec votre propre Claude Code ou depuis l’IA que vous utilisez déjà, comme Codex ou Copilot.',
+    'Nommez un morceau, un album ou un artiste, ou dites le son voulu. L’assistant règle la courbe et les filtres, avec votre propre forfait Claude payant ou depuis l’IA que vous utilisez déjà, comme Codex ou Copilot. FluidEQ ne facture rien.',
   'tour.v27.tune.point1':
     'Sur la page DSP, appuyez sur Régler avec l’IA. Son chat s’ouvre à côté de la page.',
   'tour.v27.tune.point2':
@@ -363,7 +363,7 @@ const tour27 = {
     'Le même Plus joue dans FluidEQ et FluidWallpapers, sur chaque ordinateur où vous vous connectez.',
   'tour.v27.getPlus.joins': 'Rejoint Plus à sa date',
   'tour.v27.getPlus.trial':
-    'Nouveau sur Plus ? Essayez-le gratuitement {days} jours, sans carte.',
+    'Nouveau sur Plus ? Essayez-le gratuitement {days} jours : sans carte, et rien n’est débité à la fin.',
   'tour.v27.getPlus.credits':
     'Les crédits gardent une scène ou un look pour de bon.',
 } as const;

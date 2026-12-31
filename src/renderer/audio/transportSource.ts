@@ -287,6 +287,12 @@ let lastOwner: TPlaybackOwner | undefined = ownOwner;
 let lastPlayingOwner: TPlaybackOwner | undefined;
 let lastPlayingKey: string | undefined;
 
+/**
+ * Whose play began last, of every source there is, whoever has gone on
+ * playing under it since. See `useLastStarted`.
+ */
+let lastStarted: TPlaybackOwner | undefined;
+
 const publish = (next: Partial<Record<TPlaybackOwner, ITransportSource>>) => {
   sources = next;
   listeners.forEach((listener) => listener());
@@ -359,6 +365,9 @@ export const setTransportSource = (next: ITransportSource): void => {
         retainWhenHidden: next.retainWhenHidden,
       },
     };
+  }
+  if (next.isPlaying && currentIdentity?.isPlaying !== true) {
+    lastStarted = next.owner;
   }
   if (next.isPlaying) {
     lastPlayingOwner = next.owner;
@@ -490,6 +499,22 @@ export const useLastTransportOwner = (): TPlaybackOwner | undefined =>
   useSyncExternalStore(
     subscribe,
     () => lastOwner,
+    () => undefined,
+  );
+
+/**
+ * What was put on last, while it still plays: a player of ours that has gone
+ * quiet and is not this one has been succeeded by it. A site quiet between
+ * two videos has not, whatever else was already playing beside it: it is the
+ * start that says somebody chose another thing.
+ */
+export const useLastStarted = (): TPlaybackOwner | undefined =>
+  useSyncExternalStore(
+    subscribe,
+    () =>
+      lastStarted !== undefined && sources[lastStarted]?.isPlaying === true
+        ? lastStarted
+        : undefined,
     () => undefined,
   );
 

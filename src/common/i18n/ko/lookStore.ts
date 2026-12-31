@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** The Store's looks; see `../en/lookStore.ts`. */
 const lookStore = {
   'lookStore.place.featured': '추천',
-  'lookStore.place.featured.blurb': '스토어의 새 항목',
+  'lookStore.place.featured.blurb': 'Plus의 새 항목',
   'lookStore.place.scenes': '장면',
   'lookStore.place.graphs': '그래프 스타일',
   'lookStore.place.graphs.blurb': '그래프를 그리는 스타일',
@@ -79,7 +79,7 @@ const lookStore = {
   'lookStore.plus.soonIn.other':
     '지금 얻으면 영원히 내 것이 되고, {count}일 후에는 Plus에도 추가됩니다.',
   'lookStore.page.plusNote':
-    'Plus에 포함되어 있습니다. Plus나 무료 1주일로 바로 사용할 수 있습니다. 크레딧으로 얻으면 영원히 내 것입니다.',
+    'Plus에 포함되어 있습니다. Plus로 바로 사용할 수 있습니다. 크레딧으로 얻으면 영원히 내 것입니다.',
   'lookStore.band.eyebrow': '창 테마 · Plus',
   'lookStore.band.title': '모든 테마를 Plus로',
   'lookStore.band.body':
@@ -106,7 +106,7 @@ const lookStore = {
   'lookStore.band.previous': '이전 테마',
   'lookStore.band.next': '다음 테마',
   'lookStore.arrival.title': '{name} 사용 중',
-  'lookStore.arrival.back': '스토어로 돌아가기',
+  'lookStore.arrival.back': 'Plus로 돌아가기',
   'lookStore.soon.title': '곧 출시',
   'lookStore.soon.on': '{date} 출시',
   'lookStore.soon.yours': '내 것 · {date}에 도착',
@@ -126,11 +126,11 @@ const lookStore = {
   'lookStore.shelfParade.body.scene':
     'FluidEQ와 커뮤니티의 최신 장면을 최신순으로 보여 줍니다.',
   'lookStore.new': '새 항목',
-  'lookStore.notice.title': '스토어 신규: {name}',
+  'lookStore.notice.title': 'Plus 신규: {name}',
   'lookStore.notice.yours':
     '내 Plus에 포함되어 있습니다. 지금 바로 사용하세요.',
   'lookStore.notice.see': '보기',
-  'lookStore.notice.manyTitle': '스토어 신규 ({count})',
+  'lookStore.notice.manyTitle': 'Plus 신규 ({count})',
   'lookStore.notice.manyMore': '{names} 외 {count}개',
   'lookStore.notice.seeAll': '보기',
   'lookStore.open': '{name} 보기',
@@ -138,12 +138,12 @@ const lookStore = {
   'lookStore.featured.seeAll': '모두 보기',
   'lookStore.coming.title': '룩이 곧 도착합니다',
   'lookStore.coming.body':
-    '이 선반은 스토어가 여는 대로 채워집니다. 장면은 이미 준비되어 있습니다.',
+    '이 선반은 Plus가 여는 대로 채워집니다. 장면은 이미 준비되어 있습니다.',
   'lookStore.coming.scenes': '장면 보기',
   'lookStore.search': '이름으로 검색',
   'lookStore.search.clear': '검색 지우기',
   'lookStore.failed':
-    '스토어에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.',
+    'Plus에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.',
   'lookStore.retry': '다시 시도',
   'lookStore.worn.title': '모양',
   'lookStore.worn.own': 'FluidEQ 기본',

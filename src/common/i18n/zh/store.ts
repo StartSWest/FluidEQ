@@ -26,7 +26,7 @@ const store: Partial<Dictionary> = {
   'store.credits.getFree': '领取免费点数',
   'store.error.offline': '无法连接到 FluidEQ。请检查网络连接后重试。',
   'store.error.signedOut': '请重新登录以使用你的点数。',
-  'store.error.unavailable': '场景商店尚未开放。请稍后再试。',
+  'store.error.unavailable': '场景尚未开放。请稍后再试。',
   'store.error.server': '我们这边出了问题。没有扣除任何点数；请稍后重试。',
   'store.error.unconfirmed': '请先确认你的电子邮箱。验证码在你的收件箱里。',
   'store.error.notOnSale': '该点数包目前不出售。请选择其他点数包。',

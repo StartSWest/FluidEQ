@@ -112,6 +112,24 @@ describe('createComeBackWatch', () => {
     );
   });
 
+  it('says the window is off the screen when it hides, and not when it is minimised', () => {
+    const onWindowHidden = jest.fn();
+    const watch = createComeBackWatch({
+      powerMonitor: new EventEmitter(),
+      accountSteps: [],
+      getActiveAutoUpdater: () => undefined,
+      applyUpdateIfUnattended: jest.fn(),
+      onWindowHidden,
+      logger: { info: jest.fn(), warn: jest.fn() },
+    });
+    const window = new EventEmitter();
+    watch.watchWindow(window);
+    window.emit('minimize');
+    expect(onWindowHidden).not.toHaveBeenCalled();
+    window.emit('hide');
+    expect(onWindowHidden).toHaveBeenCalledTimes(1);
+  });
+
   it('asks for the updater when an event fires, not when the window is wired', () => {
     // The updater comes up after the window exists, and a setup that fails
     // closed takes it away again.
@@ -200,6 +218,7 @@ describe('accountComeBackSteps', () => {
     const refreshers = {
       entitlement: { checkIfDue: jest.fn(record('membership')) },
       sceneStore: { refreshIfDue: jest.fn(record('owned scenes')) },
+      serverListings: { refreshIfDue: jest.fn(record("server's lists")) },
       scenePacks: { refreshIfDue: jest.fn(record('FluidEQ scenes')) },
       memberSharing: { refreshIfDue: jest.fn(record('block list')) },
       plusGallery: { refreshIfDue: jest.fn(record('gallery scenes')) },
@@ -244,6 +263,7 @@ describe('accountComeBackSteps', () => {
     expect(calls).toEqual([
       'membership',
       'owned scenes',
+      "server's lists",
       'FluidEQ scenes',
       'block list',
       'gallery scenes',
@@ -295,6 +315,7 @@ describe('accountComeBackSteps', () => {
     expect(calls).toEqual([
       'membership',
       'owned scenes',
+      "server's lists",
       'block list',
       'scene reviews',
       'Plus terms notice',

@@ -148,13 +148,6 @@ export default function SkinReel({
   );
 }
 
-/** The reel where nothing else shows its photos: beside the DSP's own looks. */
-export function SkinReelAlone({ look }: { look: ILookListing }) {
-  const [shown, setShown] = useState(0);
-  const hold = useReelHold();
-  return <SkinReel look={look} shown={shown} onShow={setShown} hold={hold} />;
-}
-
 /**
  * The photos in a skin's card while it is pointed at, each a moment, with its
  * filter named: the card's one turn to play (`onePlaying.ts`), from the first

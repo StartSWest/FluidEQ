@@ -1,6 +1,6 @@
 # What a bug report carries
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **A bug report carries everything since the previous one, never a tail.**
   A user's report held a hundred and twenty lines of the playback host and
@@ -24,8 +24,10 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   attached a hundred and twenty lines of whatever had happened last. The
   report now carries an Outputs section built from all three sources
   (`common/engineReport.ts`: Windows' device list, the setup helper, the
-  engine's statuses) and the tail of the engine's own `engine.log`, and main
-  logs every engine status change, every helper command and result, the
-  automatic enable and the automatic restart. Anything added to that section
-  is somebody's machine in a public issue: keep it to what a diagnosis needs,
-  and it goes through `redact` like the logs.
+  engine's statuses), the microphones beside them — each with its id, which is
+  all the setup log names a device by, and whether Windows has an effects key
+  for it (issue 114 came with none of that) — and the tail of the engine's own
+  `engine.log`, and main logs every engine status change, every helper
+  command and result, the automatic enable and the automatic restart. Anything
+  added to that section is somebody's machine in a public issue: keep it to
+  what a diagnosis needs, and it goes through `redact` like the logs.

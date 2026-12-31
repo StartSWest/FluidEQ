@@ -341,7 +341,7 @@ export default function StoreLooks({ place }: { place: TStoreLookPlace }) {
         <button
           type="button"
           className="button small subtle"
-          onClick={() => refreshLookStore().catch(() => undefined)}
+          onClick={() => refreshLookStore(true).catch(() => undefined)}
         >
           {t('lookStore.retry')}
         </button>

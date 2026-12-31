@@ -13,7 +13,7 @@ import { useLiveAudioControl } from './LiveAudioContext';
  *
  * The capture exists while something claims it and closes the moment nothing
  * does (`useLiveAudioCapture`). Going into the amp, everything behind it
- * sleeps (`<Activity>` in `App.tsx`) and lets go of its claim while the amp's
+ * is taken down (`isAmp` in `App.tsx`) and lets go of its claim while the amp's
  * decks take theirs, and coming back is the same the other way round — all in
  * one commit, in which React runs every effect clean-up before any effect. So
  * the claims touched zero in between: the loopback closed and a new one was

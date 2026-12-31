@@ -243,6 +243,24 @@ export const advanceQueue = (
 };
 
 /**
+ * The songs that play after the current one, in the order they do, as far as
+ * `limit`: what `advanceQueue` answers step by step as each one ends. None
+ * for repeat one, whose song is followed by itself.
+ */
+export const songsAhead = (queue: ILibraryQueue, limit: number): string[] => {
+  const { order, position, repeat, trackIds } = queue;
+  if (repeat === 'one' || order.length === 0) {
+    return [];
+  }
+  const count =
+    repeat === 'all' ? limit : Math.min(limit, order.length - 1 - position);
+  return Array.from(
+    { length: Math.max(0, count) },
+    (_, step) => trackIds[order[(position + 1 + step) % order.length]],
+  );
+};
+
+/**
  * Drops `trackId` from the queue, wherever it sits. Removing the track
  * that is currently playing lands on whatever now occupies its old slot in
  * `order`; removing the last track leaves `currentTrackId` undefined

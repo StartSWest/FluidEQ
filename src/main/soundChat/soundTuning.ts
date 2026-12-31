@@ -17,6 +17,7 @@ import type createSoundLibrary from './soundLibrary';
 import createSoundTools from './soundTools';
 import type { TOutputLock } from './outputLock';
 import createSoundFacts from './soundFacts';
+import type { TSoundSongNotes } from './soundSongNotes';
 
 /**
  * ONE RECORD'S TUNING (`soundChatKeys.ts`): what a single sound chat used to
@@ -55,6 +56,8 @@ export interface ISoundTuningDeps {
   /** Work the window does for this tuning. */
   ask(what: TSoundAskWhat): Promise<TSoundAnswer>;
   songs: ReturnType<typeof createSoundLibrary>;
+  /** What an assistant knows other players' songs by. */
+  notes: TSoundSongNotes;
   output: TOutputLock;
   /** The signal of the reply running in this tuning's chat. */
   replySignal(): AbortSignal | undefined;
@@ -70,6 +73,7 @@ export const createSoundTuning = ({
   factsFile,
   ask,
   songs,
+  notes,
   output,
   replySignal,
   progress,
@@ -144,7 +148,7 @@ export const createSoundTuning = ({
     server =
       server ??
       createChatServer({
-        tools,
+        tools: notes.tools(tools),
         version,
         about: {
           name: 'fluideq-sound-chat',
@@ -161,7 +165,9 @@ export const createSoundTuning = ({
     key,
     /** Where its Claude Code works, and all a version of it holds. */
     folder,
+    /** As FluidEQ calls them; an assistant's go through `notes`. */
     tools,
+    notes,
     kept,
     /** What its Claude Code is started with, in place of a scene chat's. */
     closed: {

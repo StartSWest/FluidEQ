@@ -10,12 +10,9 @@ import type { IOutputEditor } from '../../common/outputSettings';
 import { TSongSoundLanded, toSongSound } from '../../common/songSound';
 import {
   type ISongSoundMatch,
-  albumKeyForSound,
   canKeepSongSound,
   forgetSongSound,
   libraryTrackIdOf,
-  lookupAlbumSound,
-  lookupSongSound,
   nameSongSound,
   resolveStoredSound,
   saveSongSound,
@@ -31,6 +28,7 @@ import {
 } from '../songSoundLoan';
 import { storedSoundIdentity } from '../songMemoryNames';
 import type { ISongSoundHolder } from '../songSoundHolder';
+import { keptForSong } from '../songSoundLookup';
 import {
   isIdentity,
   replyInvalidParameter,
@@ -136,32 +134,19 @@ const registerSongSoundIpc = ({
       replySuccess<ISongSoundMatch>(event, channel, {});
       return;
     }
-    const scope = soundScopeOf(identity.source);
-    const stored = storedSoundIdentity(identity);
     const trackId = libraryTrackIdOf(identity);
     if (trackId !== undefined) {
       // A song kept before Auto EQ, known from now on by its track id.
-      holder.write(nameSongSound(holder.read(), stored.key, trackId));
+      holder.write(
+        nameSongSound(
+          holder.read(),
+          storedSoundIdentity(identity).key,
+          trackId,
+        ),
+      );
     }
     const settings = holder.read();
-    // A linked computer's Library song plays as the same song from this
-    // Library would (`remoteSongIdentity`): a sound saved while it played
-    // here first, as for any remote song, then this Library's song sound,
-    // found by name — the Library's alias, as a file moved on disk is found.
-    const entry =
-      lookupSongSound(settings, stored, scope) ??
-      (identity.fromLinkedLibrary === true
-        ? lookupSongSound(
-            settings,
-            storedSoundIdentity({ ...identity, source: 'library' }),
-            'library',
-          )
-        : undefined);
-    // Albums are the Library's alone, a linked computer's Library song's
-    // included.
-    const albumKey = albumKeyForSound(identity);
-    const album =
-      albumKey === undefined ? undefined : lookupAlbumSound(settings, albumKey);
+    const { entry, album } = keptForSong(settings, identity);
     // A saved EQ is answered with its sound as it is now, and named, so the
     // window plays what the EQ holds and says which one it is.
     const song = entry && resolveStoredSound(settings, entry.sound);

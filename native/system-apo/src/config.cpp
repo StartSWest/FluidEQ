@@ -151,6 +151,20 @@ bool has_drive_or_unc_prefix(const std::wstring& path) {
   return false;
 }
 
+// "C:\\folder\\file.wav": a whole path on a drive of this computer. The one
+// absolute form a `Convolution:` may name, for a file somebody pointed at in
+// a configuration of their own. The folder these files are read from can be
+// written by every account of the computer, and the audio service opens what
+// they name, so a server's share ("\\\\server\\file") or a device is refused:
+// opening one is a connection made in the service's name.
+bool is_on_a_drive(const std::wstring& path) {
+  const wchar_t letter = path.empty() ? L'\0' : path[0];
+  return path.size() > 3 &&
+         ((letter >= L'A' && letter <= L'Z') ||
+          (letter >= L'a' && letter <= L'z')) &&
+         path[1] == L':' && (path[2] == L'\\' || path[2] == L'/');
+}
+
 // Joins `body` under `config_dir`, refusing anything that would land outside
 // it. Used for `Include:` always, and for `Convolution:` when its body is
 // not already absolute.
@@ -402,7 +416,7 @@ Chain resolve_chain(const std::wstring& config_dir, const Endpoint& endpoint,
     if (detail::iequals(line.command, "Convolution")) {
       const std::wstring wide_body = utf8_to_wide(line.body);
       const std::optional<std::wstring> resolved =
-          has_drive_or_unc_prefix(wide_body)
+          is_on_a_drive(wide_body)
               ? std::optional<std::wstring>(wide_body)
               : resolve_relative(config_dir, wide_body);
       if (resolved) {

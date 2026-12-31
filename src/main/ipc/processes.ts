@@ -45,6 +45,7 @@ import type { IProcessMeter } from '../processMeter';
 import {
   IAppProcess,
   byRole,
+  isAwayCardPage,
   isGameCardPage,
   isOrnamentsPage,
   isTrayMenuPage,
@@ -141,12 +142,14 @@ export const registerProcessIpc = (
   // in, measured by the caller.
   const collect = (systemEngines: readonly IEngineProcessStats[]) => {
     const window = deps.getMainWindow();
-    // One reading of the pages for both: the game card while one is on the
-    // desktop, the tray's menu while its window exists.
+    // One reading of the pages for all of them: the game card and the
+    // out-of-sight question while one is on the desktop, the tray's menu
+    // while its window exists, a theme's ornaments outside the window.
     const pages = allWebContents.getAllWebContents();
     const context = {
       appWindowPid: processIdOf(window?.webContents),
       gameCardPids: pidsOf(pages, isGameCardPage),
+      awayCardPids: pidsOf(pages, isAwayCardPage),
       trayMenuPids: pidsOf(pages, isTrayMenuPage),
       ornamentPids: pidsOf(pages, isOrnamentsPage),
     };

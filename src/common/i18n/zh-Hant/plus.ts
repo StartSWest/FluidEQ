@@ -178,13 +178,13 @@ const plus = {
   'plus.welcome.scene.reefLight': '礁光',
   'plus.welcome.scene.lanternLake': '燈籠湖',
   'plus.welcome.scene.prismBloom': '稜鏡綻放',
-  'plus.welcome.look.jadeTemple': '翡翠殿',
-  'plus.welcome.look.walnutValves': '胡桃木與真空管',
-  'plus.welcome.look.chronograph': '計時碼錶',
-  'plus.welcome.look.jadeHandle': '翡翠',
-  'plus.welcome.look.sakura': '櫻花',
-  'plus.welcome.look.aurora': '極光',
-  'plus.welcome.look.studioLed': '錄音室 LED',
+  'plus.welcome.look.cardTable': '牌桌',
+  'plus.welcome.look.lapisGold': '青金石與金',
+  'plus.welcome.look.jukebox': '點唱機',
+  'plus.welcome.look.springGarden': '春日庭園',
+  'plus.welcome.look.kintsugi': '金繕',
+  'plus.welcome.look.arcade': '街機廳',
+  'plus.welcome.look.cathedral': '大教堂',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': '為你的 FluidEQ 準備的場景和外觀。',
@@ -195,7 +195,7 @@ const plus = {
     'FluidEQ 的等化器、音訊效果、音樂播放和圖表的標準樣式。無需註冊即可使用。',
   'plus.signedOut.account.title': '有了免費帳戶',
   'plus.signedOut.account.body':
-    '從商店取得場景和外觀（第一個場景免費），並在「工作室」中製作自己的場景。',
+    '從 Plus 取得場景和外觀（第一個場景免費），並在「工作室」中製作自己的場景。',
   'plus.signedOut.create': '建立免費帳戶',
   'plus.signedOut.createSub.one': '並取得 {count} 個場景',
   'plus.signedOut.createSub.few': '並取得 {count} 個場景',
@@ -203,10 +203,10 @@ const plus = {
   'plus.signedOut.createSub.other': '並取得 {count} 個場景',
   'plus.signedOut.haveAccount': '已經有帳戶？',
   'plus.signedOut.sceneGet': '{name}：建立帳戶即可取得',
-  'plus.signedOut.storeKinds': '商店裡的一切',
+  'plus.signedOut.storeKinds': 'Plus 裡的一切',
   'plus.signedOut.gallery.title': '由 FluidEQ 及其創作者製作',
   'plus.signedOut.gallery.body':
-    '每週都有新場景，商店裡還有新的主題、外觀、控制項、波形和音量表。',
+    '每週都有新場景，Plus 裡還有新的主題、外觀、控制項、波形和音量表。',
   'plus.signedOut.studio.title': '在工作室製作你自己的',
   'plus.signedOut.studio.body':
     '發布後，每當有人用付費點數取得它，你就能賺到半個點數；在市集開放之前，每個場景最多 3 個點數。',

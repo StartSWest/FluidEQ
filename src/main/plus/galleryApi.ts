@@ -101,11 +101,13 @@ type TListOutcome =
 const serversWithoutKinds = new Set<string>();
 
 /**
- * Whether a refusal is PostgREST finding no `gallery_scenes` that takes the
- * arguments sent (PGRST202), which is what a server from before the type
- * answers to `p_kind`.
+ * Whether a refusal is PostgREST finding no function that takes the arguments
+ * sent (PGRST202): what a server from before the type answers to
+ * `gallery_scenes` with `p_kind`, or from before a function to its name.
  */
-const refusesArguments = async (response: Response): Promise<boolean> => {
+export const refusesArguments = async (
+  response: Response,
+): Promise<boolean> => {
   if (response.status !== 404) {
     return false;
   }
@@ -390,7 +392,7 @@ export const download = async (
     if (declared > maxBytes) {
       return undefined;
     }
-    // Read whole rather than streamed: see CLAUDE.md on `pipeline`.
+    // Read whole rather than streamed: see `scripted-edits.md` on `pipeline`.
     const bytes = new Uint8Array(await response.arrayBuffer());
     return bytes.length <= maxBytes ? bytes : undefined;
   } catch {

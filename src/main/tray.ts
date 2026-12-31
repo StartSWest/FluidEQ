@@ -25,6 +25,7 @@ import { DEFAULT_LOCALE, LocaleCode, translate } from '../common/i18n';
 import type { ITaskbarIconImage } from '../common/taskbarIcon';
 import type { TWindowMode } from '../common/windowMode';
 import { linuxTrayShown, linuxTrayTemplate } from './linux/linuxTrayMenu';
+import type { TSwitchWindow } from './windowSwitch';
 import {
   createTrayMenu,
   onTrayMenuSaid,
@@ -33,6 +34,7 @@ import {
   type ITrayMenu,
   type ITrayMenuDeps,
 } from './trayMenu';
+import { aboutToOpen } from './windowReturn';
 
 /**
  * The notification-area icon, and the window closing into it.
@@ -416,8 +418,11 @@ export interface ITrayDeps {
    * the other systems, the tray keeps the menu the system draws.
    */
   drawnMenu?: {
+    /** The menu's power switch, pressed (`powerSwitch.ts`). */
+    power: () => void;
     mode: () => TWindowMode;
-    setMode: (mode: TWindowMode) => Promise<unknown>;
+    /** The window forward, by the way given, as the mode given. */
+    switchTo: TSwitchWindow;
     version: string;
   };
 }
@@ -432,6 +437,8 @@ const revealWindow = (getMainWindow: () => BrowserWindow | null) => {
   // before it was hidden stays minimised through `show()` unless it is
   // restored first — which is the case that reads as the tray icon doing
   // nothing at all.
+  // Unseen until it is whole, where its page was let go (`windowReturn.ts`).
+  aboutToOpen(mainWindow);
   if (mainWindow.isMinimized()) {
     mainWindow.restore();
   }
@@ -650,7 +657,7 @@ type TMenuSource = Omit<ITrayMenuDeps, 'onFailed'>;
 
 const menuSource = (
   getMainWindow: () => BrowserWindow | null,
-  { mode, setMode, version }: NonNullable<ITrayDeps['drawnMenu']>,
+  { power, mode, switchTo, version }: NonNullable<ITrayDeps['drawnMenu']>,
 ): TMenuSource => ({
   getMainWindow,
   mode,
@@ -673,10 +680,12 @@ const menuSource = (
     };
   },
   run: {
+    power,
     open: () => revealWindow(getMainWindow),
     mode: () => {
-      revealWindow(getMainWindow);
-      setMode(mode() === 'player' ? 'app' : 'player').catch((error) =>
+      switchTo(mode() === 'player' ? 'app' : 'player', () =>
+        revealWindow(getMainWindow),
+      ).catch((error) =>
         log.warn('The tray menu could not switch the window', error),
       );
     },
@@ -691,12 +700,7 @@ const menuSource = (
       app.quit();
     },
   },
-  showApp: async () => {
-    revealWindow(getMainWindow);
-    if (mode() === 'player') {
-      await setMode('app');
-    }
-  },
+  showApp: () => switchTo('app', () => revealWindow(getMainWindow)),
 });
 
 /**

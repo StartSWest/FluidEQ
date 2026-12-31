@@ -19,7 +19,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 /*
  * @jest-environment node
  */
-// This is necessary so that jest and regedit works correctly in the test environment
+// This is necessary so that jest works correctly in the test environment
 // Specifically, functions getRandomValues and setImmediate become well defined.
 
 import { loadFeature, defineFeature } from 'jest-cucumber';

@@ -25,18 +25,19 @@ it('opens on other things each time, and never on one thing twice', () => {
 
 it('gives one place its next at a time, all of them in one round', () => {
   OPENINGS.forEach((at) => {
-    let wall = openingWall(() => at);
-    const first = ids(wall);
+    const walls = [openingWall(() => at)];
     for (let turn = 0; turn < 60; turn += 1) {
-      const next = nextWall(wall, turn);
-      const changed = next.filter((each, place) => each.id !== wall[place].id);
+      walls.push(nextWall(walls[turn], turn));
+    }
+    walls.slice(1).forEach((next, turn) => {
+      const before = ids(walls[turn]);
+      const changed = ids(next).filter((id, place) => id !== before[place]);
       expect(changed).toHaveLength(1);
       expect(new Set(ids(next)).size).toBe(6);
-      wall = next;
-      if (turn === 5) {
-        ids(wall).forEach((id, place) => expect(id).not.toBe(first[place]));
-      }
-    }
+    });
+    // Six turns are one round: every place has had its next.
+    const first = ids(walls[0]);
+    ids(walls[6]).forEach((id, place) => expect(id).not.toBe(first[place]));
   });
 });
 

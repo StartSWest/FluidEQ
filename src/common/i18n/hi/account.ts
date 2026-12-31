@@ -28,8 +28,7 @@ const account = {
   'account.suspended.asked':
     'रिफ़ंड माँगा गया: {amount}। यह {date} को, खाता हटने पर, आपको मिलेगा।',
   'account.suspended.ask': 'रिफ़ंड माँगें',
-  'account.suspended.maker':
-    'आपके सीन अब गैलरी में नहीं हैं, और जो भुगतान आपको मिलना बाकी था वह रद्द कर दिया गया।',
+  'account.suspended.maker': 'आपके सीन अब गैलरी में नहीं हैं।',
   'account.suspended.paid': 'उन दिनों में आपका भुगतान',
   'account.suspended.bodyAsked':
     'नियम तोड़ने के कारण आपका खाता निलंबित है। अब आप इसका उपयोग नहीं कर सकते और न ही कुछ खरीद सकते हैं।',

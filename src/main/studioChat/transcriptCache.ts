@@ -16,7 +16,9 @@ import type { createTranscripts, IChatTranscript } from './chatTranscript';
  * so the file can change under the copy kept here: each read and write
  * notes the file as it left it, and `changedOnDisk` says when another app
  * has written it since. Nothing is written while another app holds the
- * chat (`blocked`): what it writes must not be written over.
+ * chat (`blocked`): what it writes must not be written over. Nor while its
+ * file cannot be read: that is shown as empty, never kept as the chat, and
+ * asked for again at the next use.
  */
 
 /** The file as last read or written here: when, and how big. */
@@ -44,18 +46,35 @@ const createTranscriptCache = (
   blocked: (projectId: string) => boolean = () => false,
   /** The chat was written here: its writer is still at work. */
   written: (projectId: string) => void = () => undefined,
+  /** A chat that could not be read has been: what showed it is behind. */
+  recovered: (projectId: string) => void = () => undefined,
 ) => {
   const loaded = new Map<string, IChatTranscript>();
   const stamps = new Map<string, IStamp | undefined>();
+  /** The chats whose file could not be read when last asked for. */
+  const unread = new Set<string>();
 
-  const transcriptOf = (projectId: string) => {
+  const transcriptOf = (projectId: string): IChatTranscript => {
     const known = loaded.get(projectId);
     if (known) {
       return known;
     }
-    const read = transcripts.read(projectId);
+    let read: IChatTranscript;
+    try {
+      read = transcripts.read(projectId);
+    } catch (error) {
+      if (!unread.has(projectId)) {
+        unread.add(projectId);
+        logger?.warn(`The Studio's chat cannot be read now: ${String(error)}`);
+      }
+      // For this asking only, and `write` puts nothing of it on disk.
+      return { entries: [] };
+    }
     loaded.set(projectId, read);
     stamps.set(projectId, stampOf(transcripts.fileOf(projectId)));
+    if (unread.delete(projectId)) {
+      recovered(projectId);
+    }
     return read;
   };
 
@@ -64,6 +83,10 @@ const createTranscriptCache = (
       logger?.warn(
         "The Studio's chat was not saved: the other app is writing it now",
       );
+      return;
+    }
+    if (unread.has(projectId)) {
+      logger?.warn("The Studio's chat was not saved: it cannot be read now");
       return;
     }
     try {
@@ -113,6 +136,11 @@ const createTranscriptCache = (
     changedOnDisk: (projectId: string): boolean =>
       loaded.has(projectId) &&
       !sameStamp(stamps.get(projectId), stampOf(transcripts.fileOf(projectId))),
+    /** Whether the chat can be read now: where not, nothing is done in it. */
+    readable: (projectId: string): boolean => {
+      transcriptOf(projectId);
+      return !unread.has(projectId);
+    },
   };
 };
 

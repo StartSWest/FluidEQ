@@ -19,26 +19,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 /**
  * The FluidEQ Engine's config directory lives under `%ProgramData%`, a plain
  * folder no installer key ever names — unlike Equalizer APO's, which only the
- * registry can answer. Reading the registry for a path that was never written
- * there would be a silent no-op at best and a hang waiting on `regedit`'s VBS
- * helper at worst, so the fluid path must never touch it.
+ * registry can answer. A path that was never written there is never asked of
+ * it.
  */
 
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-const listSpy = jest.fn();
+const mockAskRegistry = jest.fn(() => false);
 
 jest.mock('electron', () => ({}));
-jest.mock('regedit', () => ({
-  promisified: { list: (...args: unknown[]) => listSpy(...args) },
-  setExternalVBSLocation: jest.fn(),
-}));
+jest.mock('main/windowsRegistry', () => ({ hasRegistryKey: mockAskRegistry }));
 
-// registry.ts reads `app` from electron and `regedit`'s VBS location at
-// import time, so both mocks above must be in place first.
-// eslint-disable-next-line import/first
+// eslint-disable-next-line import/first -- the mocks above stand in front of it
 import {
   getConfigPath,
   getFluidEngineConfigDir,
@@ -61,7 +55,7 @@ describe('the engine-aware config directory', () => {
     programFiles = fs.mkdtempSync(path.join(os.tmpdir(), 'fluideq-pf-'));
     process.env.ProgramData = programData;
     process.env.ProgramFiles = programFiles;
-    listSpy.mockClear();
+    mockAskRegistry.mockClear();
   });
 
   afterEach(() => {
@@ -94,9 +88,19 @@ describe('the engine-aware config directory', () => {
   });
 
   it('never asks the registry for the fluid engine directory', async () => {
-    await getConfigPath('fluid');
-
-    expect(listSpy).not.toHaveBeenCalled();
+    const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+    Object.defineProperty(process, 'platform', { value: 'win32' });
+    try {
+      await getConfigPath('fluid');
+      expect(mockAskRegistry).not.toHaveBeenCalled();
+      // The control: Equalizer APO's is asked of it.
+      await expect(getConfigPath('apo')).rejects.toThrow('not installed');
+      expect(mockAskRegistry).toHaveBeenCalledTimes(1);
+    } finally {
+      if (platform) {
+        Object.defineProperty(process, 'platform', platform);
+      }
+    }
   });
 
   it('reports the fluid engine installed only when its DLL is present', async () => {

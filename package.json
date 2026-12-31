@@ -1,6 +1,6 @@
 {
   "name": "fluideq",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "type": "commonjs",
   "description": "Open-source system-wide parametric EQ with automatic per-device profiles",
   "keywords": [
@@ -28,10 +28,7 @@
     "name": "Ivan Carmenates Garcia",
     "url": "https://github.com/StartSWest"
   },
-  "contributors": [
-    "AQUA Dev Team",
-    "Ivan Carmenates Garcia"
-  ],
+  "contributors": ["AQUA Dev Team", "Ivan Carmenates Garcia"],
   "main": "./src/main/main.ts",
   "scripts": {
     "docs:guide": "ts-node ./.erb/scripts/export-user-guide.ts",
@@ -41,8 +38,9 @@
     "measure:window": "cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./scripts/window-cost/measure.ts",
     "stills:looks": "cross-env TS_NODE_TRANSPILE_ONLY=true ts-node ./scripts/look-stills/generate.ts",
     "dev": "node ./.erb/scripts/dev.cjs",
-    "build": "pnpm build:native-dsp && concurrently \"pnpm build:main\" \"pnpm build:renderer\"",
+    "build": "pnpm build:native-dsp && pnpm build:output-list-helper && concurrently \"pnpm build:main\" \"pnpm build:renderer\"",
     "build:native-dsp": "ts-node ./.erb/scripts/build-platform-dsp.ts",
+    "build:output-list-helper": "ts-node ./.erb/scripts/output-list-helper.ts",
     "build:native-dsp:clean": "ts-node ./.erb/scripts/build-platform-dsp.ts --clean",
     "test:music": "ts-node ./.erb/scripts/build-platform-dsp.ts --music-test && ts-node ./.erb/scripts/smoke-host-handover.ts",
     "build:room-heads": "ts-node ./.erb/scripts/build-room-heads.ts",
@@ -88,12 +86,8 @@
     "package:signed": "ts-node ./.erb/scripts/package-signed.ts"
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx}": [
-      "cross-env NODE_ENV=development eslint --cache"
-    ],
-    "src/**/*.{ts,tsx}": [
-      "node .erb/scripts/related-tests.cjs"
-    ],
+    "*.{js,jsx,ts,tsx}": ["cross-env NODE_ENV=development eslint --cache"],
+    "src/**/*.{ts,tsx}": ["node .erb/scripts/related-tests.cjs"],
     "{*.json,.eslintrc,.prettierrc}": [
       "prettier --ignore-path .eslintignore --parser json --write"
     ],
@@ -109,10 +103,7 @@
     "singleQuote": true,
     "overrides": [
       {
-        "files": [
-          ".prettierrc",
-          ".eslintrc"
-        ],
+        "files": [".prettierrc", ".eslintrc"],
         "options": {
           "parser": "json"
         }
@@ -135,7 +126,6 @@
     "onnxruntime-web": "1.22.0-dev.20250409-89f8206ba4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "regedit": "^5.1.4",
     "three": "0.186.0",
     "uid": "^2.0.2",
     "ws": "^8.21.3"
@@ -168,9 +158,9 @@
     "cross-env": "^10.1.0",
     "css-loader": "^7.1.4",
     "css-minimizer-webpack-plugin": "^8.0.0",
-    "electron": "^43.9.2",
+    "electron": "^44.13.3",
     "electron-builder": "^26.15.3",
-    "electron-chromedriver": "^43.9.2",
+    "electron-chromedriver": "^44.13.3",
     "electron-devtools-installer": "^4.0.0",
     "electronmon": "^2.0.4",
     "eslint": "8.57.1",
@@ -224,9 +214,7 @@
     "protocols": [
       {
         "name": "FluidEQ",
-        "schemes": [
-          "fluideq"
-        ]
+        "schemes": ["fluideq"]
       }
     ],
     "asar": true,
@@ -234,26 +222,24 @@
       "runAsNode": false,
       "enableNodeOptionsEnvironmentVariable": false,
       "enableNodeCliInspectArguments": false,
-      "onlyLoadAppFromAsar": true
+      "onlyLoadAppFromAsar": true,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "enableCookieEncryption": true
     },
-    "asarUnpack": [
-      "**/*.{node,dll,dylib}",
-      "**/*.so*"
-    ],
+    "asarUnpack": ["**/*.{node,dll,dylib}", "**/*.so*"],
     "files": [
       "dist",
       "node_modules",
-      "package.json"
+      "package.json",
+      "!node_modules/onnxruntime-node/bin/napi-v*/!(${platform})/**",
+      "!node_modules/onnxruntime-node/bin/napi-v*/*/!(${arch})/**"
     ],
     "beforePack": ".erb/scripts/nsis-archive-filter.cjs",
     "afterSign": ".erb/scripts/after-sign.cjs",
     "mac": {
       "target": {
         "target": "default",
-        "arch": [
-          "arm64",
-          "x64"
-        ]
+        "arch": ["arm64", "x64"]
       },
       "type": "distribution",
       "hardenedRuntime": true,
@@ -279,15 +265,11 @@
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
       ],
       "icon": "assets/icon.ico",
-      "signExts": [
-        "!equalizer-apo-setup.exe"
-      ]
+      "signExts": ["!equalizer-apo-setup.exe"]
     },
     "nsis": {
       "runAfterFinish": true,
@@ -365,30 +347,38 @@
           "FluidEQ-Games.exe",
           "FluidEQ-Volume.exe",
           "FluidEQ-Volume",
+          "FluidEQ-Core.exe",
           "FluidEQ-Outputs.exe",
           "FluidEQ-Media.exe",
           "FluidEQ-Media",
           "msvcp140.dll",
+          "msvcp140_1.dll",
+          "msvcp140_atomic_wait.dll",
           "vcruntime140.dll",
           "vcruntime140_1.dll",
           "onnxruntime.dll"
         ]
       },
       {
-        "from": "assets/icons",
-        "to": "native/lighting-assets",
+        "from": "native/.build/bin",
+        "to": "app.asar.unpacked/node_modules/onnxruntime-node/bin/napi-v6/win32/x64",
         "filter": [
-          "48x48.png",
-          "64x64.png",
-          "256x256.png"
+          "msvcp140.dll",
+          "msvcp140_1.dll",
+          "msvcp140_atomic_wait.dll",
+          "vcruntime140.dll",
+          "vcruntime140_1.dll"
         ]
       },
       {
-        "from": "node_modules/regedit/vbs",
-        "to": "vbs",
-        "filter": [
-          "**/*"
-        ]
+        "from": "native/.build/output-list",
+        "to": "output-list",
+        "filter": ["FluidEQ-AudioDevices.dll"]
+      },
+      {
+        "from": "assets/icons",
+        "to": "native/lighting-assets",
+        "filter": ["48x48.png", "64x64.png", "256x256.png"]
       },
       "./opra/**",
       "./CHANGELOG.md",
@@ -397,10 +387,7 @@
       {
         "from": "vendor/equalizer-apo",
         "to": "equalizer-apo",
-        "filter": [
-          "equalizer-apo-setup.exe",
-          "version.txt"
-        ]
+        "filter": ["equalizer-apo-setup.exe", "version.txt"]
       }
     ]
   },
@@ -409,11 +396,7 @@
     "npm": ">=7.x"
   },
   "electronmon": {
-    "patterns": [
-      "!**/**",
-      "src/main/**",
-      "src/common/**"
-    ],
+    "patterns": ["!**/**", "src/main/**", "src/common/**"],
     "logLevel": "quiet"
   }
 }

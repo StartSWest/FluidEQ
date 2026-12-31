@@ -196,13 +196,13 @@ const plus = {
   'plus.welcome.scene.reefLight': 'Свет рифа',
   'plus.welcome.scene.lanternLake': 'Озеро фонариков',
   'plus.welcome.scene.prismBloom': 'Цветок-призма',
-  'plus.welcome.look.jadeTemple': 'Нефритовый храм',
-  'plus.welcome.look.walnutValves': 'Орех и лампы',
-  'plus.welcome.look.chronograph': 'Хронограф',
-  'plus.welcome.look.jadeHandle': 'Нефрит',
-  'plus.welcome.look.sakura': 'Сакура',
-  'plus.welcome.look.aurora': 'Северное сияние',
-  'plus.welcome.look.studioLed': 'Студийные LED',
+  'plus.welcome.look.cardTable': 'Игорный стол',
+  'plus.welcome.look.lapisGold': 'Лазурит и золото',
+  'plus.welcome.look.jukebox': 'Музыкальный автомат',
+  'plus.welcome.look.springGarden': 'Весенний сад',
+  'plus.welcome.look.kintsugi': 'Кинцуги',
+  'plus.welcome.look.arcade': 'Аркада',
+  'plus.welcome.look.cathedral': 'Собор',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': 'Сцены и стили для вашего FluidEQ.',
@@ -213,7 +213,7 @@ const plus = {
     'Эквалайзер, аудиоэффекты, воспроизведение музыки и стандартные стили графика FluidEQ. Пользуйтесь ими, вообще не регистрируясь.',
   'plus.signedOut.account.title': 'С бесплатным аккаунтом',
   'plus.signedOut.account.body':
-    'Получайте сцены и стили в Магазине (первую сцену — бесплатно) и создавайте свои сцены в «Студии».',
+    'Получайте сцены и стили в Plus (первую сцену — бесплатно) и создавайте свои сцены в «Студии».',
   'plus.signedOut.create': 'Создать бесплатный аккаунт',
   'plus.signedOut.createSub.one': 'и получить {count} сцену',
   'plus.signedOut.createSub.few': 'и получить {count} сцены',
@@ -221,10 +221,10 @@ const plus = {
   'plus.signedOut.createSub.other': 'и получить {count} сцены',
   'plus.signedOut.haveAccount': 'Уже есть аккаунт?',
   'plus.signedOut.sceneGet': '{name}: создайте аккаунт, чтобы получить её',
-  'plus.signedOut.storeKinds': 'Всё в Магазине',
+  'plus.signedOut.storeKinds': 'Всё в Plus',
   'plus.signedOut.gallery.title': 'От FluidEQ и его авторов',
   'plus.signedOut.gallery.body':
-    'Новые сцены каждую неделю, а в Магазине — новые темы, скины, регуляторы, волны и индикаторы.',
+    'Новые сцены каждую неделю, а в Plus — новые темы, скины, регуляторы, волны и индикаторы.',
   'plus.signedOut.studio.title': 'Создайте свою в «Студии»',
   'plus.signedOut.studio.body':
     'Опубликуйте её и получайте полкредита каждый раз, когда кто-то получает её за платный кредит, — до 3 кредитов за сцену, пока не откроется маркетплейс.',

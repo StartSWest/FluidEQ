@@ -154,6 +154,7 @@ The header takes you between FluidEQ’s pages and shows the sound as it plays. 
 7. Press the preset’s name over the audio signal to pick another; Last used also lists the sound a song or an album put on.
 8. Zoom, in the ≡ menu’s Look column, sizes everything to 75%, 100%, 125% or 150%, and Ctrl with +, − or 0 steps through the same four. On a screen narrower than 2K FluidEQ already draws its controls smaller, so as much fits at 100%.
 9. In the ≡ menu’s Features column, switch off the parts of FluidEQ you do not use: DSP, Mic, Gaming Lab, Library, Karaoke, Online Media or Share Audio. Off, a part leaves the header and runs nothing, at once and with no restart, and its settings wait for you. Everything, Sound and player, Audio processing only and Headphone EQ only switch several at once; the EQ, the audio engine and Plus are always on.
+10. Put FluidEQ away and the sound goes on: minimised or in the tray, its window gives its memory back while system sound and the Library play. For a video or a Karaoke song it asks on the desktop whether to keep it playing; ≡ menu → Out of sight keeps your answer, or has it ask each time.
 
 > **Good to know:** Help opens this guide, What’s new, the audio troubleshooter and Report a problem. The ≡ menu beside it has three columns. On the left: the engine card, Fix audio problems, Restart Windows audio, the On/off key, importing EQ settings or an impulse response, Processes, which shows what each part of FluidEQ is using, Reset all settings, animations, Start with Windows (FluidEQ then starts in the tray, shaping your sound with no window open) and the language. Then Look, what the window wears, each part with its picture: the window theme with Brightness and Tint under it (Tint’s two swatches are the window’s colour and a second one for a gradient), the DSP skin, the graph style, the top wave, the meter, the sliders with their size, and the knobs. Press a part to choose another in Plus, or its × to take it off. Under them, Tint app icon (off at first; it puts the taskbar, tray and tray-menu icons in the window’s colours) and Zoom. FluidEQ starts wearing Blued Steel, a theme that comes with it: its × gives you the plain window for good, and Reset all settings puts it on again. Last, Features, the parts of FluidEQ that run. Notices stack at the bottom right of the window. The switch after the menus turns the window into the Compact player. At the largest zoom, tabs that no longer fit move into the top of the ≡ menu, the least used first. From 1 December to 6 January Blued Steel hangs lights on the graph and the pet wears a hat; Seasonal decorations, in the ≡ menu, takes them off.
 
@@ -274,7 +275,7 @@ FluidEQ processes your sound with its own engine or with Equalizer APO. The Flui
 2. Choose FluidEQ Engine and press Apply. Windows asks for permission, and audio pauses for a few seconds while it restarts.
 3. If an output shows OFF, press Enable on its notice. If a notice says the engine is not running, press Restart Windows audio.
 
-> **Good to know:** Equalizer APO remains available for custom APO commands, Peace and VST plugins. When an update brings a newer engine, a notice offers Update engine. Quitting FluidEQ from the tray turns the EQ off on every output.
+> **Good to know:** Equalizer APO remains available for custom APO commands, Peace and VST plugins. When an update brings a newer engine, a notice offers Update audio engine. Quitting FluidEQ from the tray turns the EQ off on every output.
 
 <a id="eq"></a>
 
@@ -555,7 +556,7 @@ Every output keeps its own sound: the EQ, the preset, the Tone, the cuts, the DS
 5. Under the FluidEQ Engine, This output’s own effects lists what the headset’s or sound card’s maker runs on it beside FluidEQ. Switch it off to hear FluidEQ alone and on again to put everything back exactly; Windows asks for permission each way. What plays inside the device or its maker’s app is past any switch in Windows: turn it off in that app. Windows’ spatial sound, when it is on, is named under it, and only Windows’ Sound page turns it off.
 6. A second output’s profile is renamed with the pencil beside it, where it is picked.
 
-> **Good to know:** Under the FluidEQ Engine a second output plays straight from the engine, and the main output never waits for it. Auto EQ starts switched off. On the EQ page, the pin in the EQ mode menu keeps its card at the top of this panel, beside the graph.
+> **Good to know:** Under the FluidEQ Engine a second output plays straight from the engine, and the main output never waits for it. Auto EQ starts switched off. On the EQ page, the pin in the EQ mode menu keeps its card at the top of this panel, beside the graph. A second output plays from the moment FluidEQ starts, with its window open or not.
 
 <a id="songs"></a>
 
@@ -645,7 +646,7 @@ The DSP rack is a chain of studio stages. Under the FluidEQ Engine it processes 
 2. Press a stage in the rail to open it, and switch it on with its own switch; switched off, it is out of the chain and adds no delay, and switching crosses over without a jump. Its preset picker sets that stage alone, and Save beside it keeps just that stage. Its row says how much delay it adds, if any.
 3. The Normalizer stands apart from the chains: picking a chain never changes it.
 4. Compare with a stage off at a similar volume. Isolate, where a stage has it, plays only what that stage changes. Ctrl-click a dial to put it back.
-5. Save keeps the whole rack as a chain of your own; Export and Import carry it to another computer, and Reset puts the chain back as it was.
+5. Save keeps the rack and the Curve as a chain of your own, without the Normalizer, Master or Crossfade; Export and Import carry it to another computer, and Reset puts the chain back as it was.
 6. All channels runs the rack on every channel of a surround output; the switch beside it turns the whole rack on or off, and the preset’s Curve with it.
 7. Dynamics, De-esser, Denoise, the Knob EQ, the Room and Crossfade have chapters of their own. The Game filter is on the Gaming Lab; while a game’s own sound is on, this page rests so nothing here can overwrite it.
 8. The Curve, first of the filters, is the preset’s tone: drag its dots, Add band, Start from another curve, or set its Strength. A dot on the rail marks each stage changed since the chain was picked. The Normalizer, Crossfade and Master stay as you set them, even while a song or an album lends its own rack.
@@ -680,7 +681,7 @@ Smart EQ measures a song or an album of yours and makes a whole preset for it, t
 
 ## Tune with AI
 
-Tune with AI builds a sound profile from a reference you name, in a chat beside the DSP page or the Library. It is free, and runs on your own Claude Code, signed in on this computer, as the Studio’s chat does. Only numbers about your music reach the assistant, never the audio.
+Tune with AI builds a sound profile from a reference you name, in a chat beside the DSP page or the Library. It runs on your own paid Claude plan, through Claude Code signed in on this computer, as the Studio’s chat does; FluidEQ charges nothing for it. The assistant gets what you write and any picture you add, names (songs, artists, albums, genres, playlists, folders, presets, devices), whether a song from outside your Library plays in the Karaoke or in another program, and numbers about your music and your sound, never the audio.
 
 ![Tune with AI](help/tune-chat.png)
 
@@ -709,7 +710,7 @@ Tune with AI builds a sound profile from a reference you name, in a chat beside 
 
 ## Use your own AI
 
-Let an AI assistant you already use – Codex, Claude Code, VS Code’s Copilot and others – tune your sound with the same tools as Tune with AI. It works on this computer only, behind your key, and the assistant gets numbers about your music, never the audio.
+Let an AI assistant you already use – Codex, Claude Code, VS Code’s Copilot and others – tune your sound with the same tools as Tune with AI. It works on this computer only, behind your key, and the assistant gets names (songs, artists, albums, genres, playlists, folders, presets, devices), whether a song from outside your Library plays in the Karaoke or in another program, and numbers about your music and your sound, never the audio.
 
 ![Use your own AI](help/own-ai.png)
 
@@ -1068,7 +1069,7 @@ An account is optional: everything that was free runs on this computer without o
 2. Choose Scenes. Open a scene, watch it, and press Get to keep it for good with a credit, or take Plus for every scene.
 3. For Plus, press Get Plus at the head of the Gallery and choose monthly or yearly; it is paid on Stripe, in your browser. Manage Plus, in your account, changes or cancels it, and Renew Plus takes a cancelled one up again.
 4. For more credits, open your account from that card and choose a pack. It is paid once on Stripe, in your browser.
-5. Never had Plus? Try Plus free, on the same page, gives you a whole week of it with no card. It simply ends. Without Plus, Dress your FluidEQ at the top of the sound panel shows the themes, graphs, scenes and knobs large, and your free week starts with the one you pick.
+5. Never had Plus? Try Plus free, on the same page, gives you a whole week of it with no card, with up to 40 scenes and 40 looks. It simply ends. Without Plus, Dress your FluidEQ at the top of the sound panel shows the themes, graphs, scenes and knobs large, and your free week starts with the one you pick.
 6. Window themes, DSP skins, graph styles, knobs, sliders, top waves and meters are looks for FluidEQ itself, each kind on a shelf of its own; Featured opens on a parade of the newest. Wear one you have from its card, its page or Yours; Buy keeps one for good with credits, and one still on its way, under Coming soon, can be bought before its day and arrives on it. A look never changes the sound.
 7. A window theme dresses the whole window, its keys, switches, sliders, menus and dialogs included, and puts on the graph style, knobs, sliders, top wave and meter it brings. The ≡ menu’s Look column lists what you wear: press a part to choose another, or its × to take it off. The filters of the DSP page, the Mic page and the Gaming Lab become devices of the theme, worked as always, and the Compact player wears it too.
 8. The theme show changes your window by itself. Press Show on the cards of the themes you like, then Play in the title bar, in the ≡ menu’s Look column or in the compact player’s menu. Its panel sets how often it changes and in what order; press a theme in its list to go straight to it. A theme you put on yourself always wins, and Put mine back returns the window you had before. If that leaves the title bar full, Share a picture of FluidEQ is in the ≡ menu.

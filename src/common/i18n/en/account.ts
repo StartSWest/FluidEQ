@@ -37,8 +37,7 @@ const account = {
   'account.suspended.asked':
     'Refund requested: {amount}. It will reach you on {date}, when the account is deleted.',
   'account.suspended.ask': 'Ask for a refund',
-  'account.suspended.maker':
-    'Your scenes are no longer in the gallery, and what you had waiting to be paid was cancelled.',
+  'account.suspended.maker': 'Your scenes are no longer in the gallery.',
   'account.suspended.paid': 'You paid in those days',
   'account.suspended.bodyAsked':
     'Your account is suspended for breaking the rules. You can no longer use it or buy anything.',

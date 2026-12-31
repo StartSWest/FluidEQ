@@ -1,200 +1,191 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
-import { useState, type ReactNode } from 'react';
-import type { TLookPackKind } from '../../common/lookPack';
-import {
-  lookInPlus,
-  lookIsOut,
-  type ILookListing,
-} from '../../common/lookStore';
-import { useGalleryList } from '../plus/galleryStore';
-import {
-  openPlusPlace,
-  OPENING_SORT,
-  type TPlusPlace,
-} from '../plus/plusNavigation';
+import type { TranslationKey } from 'common/i18n';
+import { requestAccountPanel } from '../account/accountPanel';
+import { openPlusPlace, type TPlusPlace } from '../plus/plusNavigation';
 import { requestPlusTab } from '../plus/plusTabRequest';
-import { useLookStore } from '../store/lookStoreState';
 import { useTranslation } from '../utils/I18nContext';
-import { LookTile, SceneTile } from './DressTiles';
-import { closeDress } from './dressView';
+import {
+  DRESS_SHELVES,
+  type IDressLooks,
+  type IDressSubject,
+} from './dressLooks';
+import SubjectTile from './DressTiles';
+import { sameDressItem, showShelf, type TDressShelf } from './dressView';
+import { closeDressHere } from './windowNow';
 
-/** The looks that open each shelf, in the order Ivan approved; the Store's own order follows. */
-const FIRST: Partial<Record<TLookPackKind, readonly string[]>> = {
-  theme: [
-    'cathedral',
-    'walnut-study',
-    'lapis-gold',
-    'synthwave',
-    'spring-garden',
-    'jade-temple',
-  ],
-  graph: ['graph-sakura', 'graph-stained-glass', 'graph-nebula'],
-  knob: ['knob-jade', 'knob-walnut', 'knob-porcelain'],
-  slider: ['handle-jade', 'handle-walnut', 'handle-neon', 'handle-glass'],
-  meter: ['meter-neon', 'meter-vfd', 'meter-mercury'],
-  wave: ['wave-aurora', 'wave-neon-tube', 'wave-cassette'],
-  rack: ['walnut-valves', 'carbon-console'],
+export const SHELF_NAME: Record<TDressShelf, TranslationKey> = {
+  theme: 'lookStore.place.theme',
+  graph: 'dress.graphs',
+  knob: 'lookStore.place.knobs',
+  slider: 'lookStore.place.sliders',
+  wave: 'lookStore.place.waves',
+  meter: 'lookStore.place.meters',
+  rack: 'lookStore.place.rack',
 };
 
-/**
- * What the default theme wears already, sold as looks of their own: nothing new
- * to anybody (Ivan, 2026-12-21, shown the Chronograph knob: "trata de poner
- * otras cosas"). In the Store as ever; only not offered here.
- */
-const ALREADY_WORN: ReadonlySet<string> = new Set(['knob-chrono', 'meter-vu']);
+/** The same shelf in Plus, where each look has its own page. */
+const PLUS_PLACE: Record<TDressShelf, TPlusPlace> = {
+  theme: 'theme',
+  graph: 'graphs',
+  knob: 'knobs',
+  slider: 'sliders',
+  wave: 'waves',
+  meter: 'meters',
+  rack: 'rack',
+};
 
-/** How many of each kind stand here: a taste, with the Store's shelf after it. */
-const SHOWN: Record<TLookPackKind, number> = {
+/** How many of each stand on the panel: whole rows, and the rest a press away. */
+const SHOWN: Record<TDressShelf, number> = {
   theme: 6,
-  graph: 3,
-  knob: 6,
-  slider: 4,
+  graph: 4,
+  knob: 3,
+  slider: 2,
+  wave: 2,
   meter: 3,
-  wave: 3,
   rack: 2,
 };
-const SCENES = 3;
 
-/**
- * What Plus brings today: on sale, out, and in Plus already. Never one that
- * joins later, which the week could not put on, and never the look FluidEQ
- * comes with, which is everybody's.
- */
-const shelfOf = (
-  listing: readonly ILookListing[],
-  kind: TLookPackKind,
-  now: number,
-): ILookListing[] => {
-  const first = FIRST[kind] ?? [];
-  const place = ({ id }: ILookListing) => {
-    const at = first.indexOf(id);
-    return at < 0 ? first.length : at;
-  };
-  return listing
-    .filter(
-      (look) =>
-        look.kind === kind &&
-        look.onSale &&
-        !look.isDefault &&
-        !ALREADY_WORN.has(look.id) &&
-        lookIsOut(look, now) &&
-        lookInPlus(look, now),
-    )
-    .sort((one, other) => place(one) - place(other))
-    .slice(0, SHOWN[kind]);
-};
-
-const openShelf = (place: TPlusPlace) => {
-  closeDress();
-  openPlusPlace(place);
-  requestPlusTab();
-};
+function Tiles({
+  subjects,
+  onView,
+}: {
+  subjects: readonly IDressSubject[];
+  onView: IDressSubject | undefined;
+}) {
+  return (
+    <div className="dress-shelf__tiles">
+      {subjects.map((subject) => (
+        <SubjectTile
+          key={subject.store}
+          subject={subject}
+          isOnView={
+            onView !== undefined && sameDressItem(onView.item, subject.item)
+          }
+        />
+      ))}
+    </div>
+  );
+}
 
 function Shelf({
+  shelf,
   title,
-  place,
-  looks,
-  children,
+  subjects,
+  onView,
+  onAll,
 }: {
+  shelf: TDressShelf;
   title: string;
-  place: TPlusPlace;
-  looks: ILookListing[];
-  children?: ReactNode;
+  subjects: readonly IDressSubject[];
+  onView: IDressSubject | undefined;
+  /** Where the rest are, when there is somewhere to see them. */
+  onAll: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
-  if (looks.length === 0 && !children) {
+  if (subjects.length === 0) {
     return null;
   }
   return (
-    <section className={`dress-shelf dress-shelf--${place}`}>
+    <section className={`dress-shelf dress-shelf--${shelf}`}>
       <div className="dress-shelf__head">
         <h4>{title}</h4>
-        <button
-          type="button"
-          className="dress-shelf__all"
-          aria-label={`${t('dress.seeAll')}: ${title}`}
-          onClick={() => openShelf(place)}
-        >
-          {t('dress.seeAll')}
-        </button>
+        {onAll && (
+          <button
+            type="button"
+            className="dress-shelf__all"
+            aria-label={`${t('dress.seeAll')}: ${title}`}
+            onClick={onAll}
+          >
+            {t('dress.seeAll')}
+          </button>
+        )}
       </div>
-      <div className="dress-shelf__tiles">
-        {children}
-        {looks.map((look) => (
-          <LookTile key={look.id} look={look} />
-        ))}
-      </div>
+      <Tiles subjects={subjects.slice(0, SHOWN[shelf])} onView={onView} />
     </section>
   );
 }
 
 /**
- * Every shelf: whole themes first and large, then the graph (its styles and
- * the scenes) and the knobs, and the other parts behind one press (Ivan,
- * 2026-12-21: themes first, "menos partes", the scenes with them).
+ * Every shelf: whole themes first and large (Ivan, 2026-12-21), then the graph
+ * (its styles and the scenes) and each of the parts. How many there are is
+ * never written (Ivan, 2026-12-26: "no vamos a poner numeros fijos", "porque
+ * todo crece"): that there are more is.
  */
-export default function DressShelves({ themesLast }: { themesLast: boolean }) {
+export default function DressShelves({
+  looks,
+  onView,
+  themes,
+}: {
+  looks: IDressLooks;
+  onView: IDressSubject | undefined;
+  /** The first shelf under a name of its own: what is new, or not yet worn. */
+  themes?: { title: string; subjects: readonly IDressSubject[] };
+}) {
   const { t } = useTranslation();
-  const { listing } = useLookStore();
-  const { list } = useGalleryList({ sort: OPENING_SORT });
-  const [isMore, setIsMore] = useState(false);
-  // One moment for every shelf: a look joining Plus in between is not half here.
-  const [now] = useState(() => Date.now());
-  const shelf = (kind: TLookPackKind) => shelfOf(listing, kind, now);
-  const themes = (
-    <Shelf
-      title={t(themesLast ? 'dress.otherThemes' : 'lookStore.place.theme')}
-      place="theme"
-      looks={shelf('theme')}
-    />
-  );
-  const scenes = list.scenes.slice(0, SCENES);
+  // With no account every way on leads to the free one, and with the Store out
+  // of reach there is no way on at all.
+  const join = () => requestAccountPanel('signUp');
+  const isJoining = looks.isShipped && looks.isKnown && !looks.hasFailed;
+  const allOf = (shelf: TDressShelf) => {
+    if (isJoining) {
+      return join;
+    }
+    return looks.isShipped ? undefined : () => showShelf(shelf);
+  };
   return (
     <>
-      {!themesLast && themes}
-      <Shelf title={t('dress.graphs')} place="graphs" looks={shelf('graph')}>
-        {scenes.length > 0 &&
-          scenes.map((scene) => <SceneTile key={scene.lookId} scene={scene} />)}
-      </Shelf>
-      <Shelf
-        title={t('lookStore.place.knobs')}
-        place="knobs"
-        looks={shelf('knob')}
-      />
-      {themesLast && themes}
-      <button
-        type="button"
-        className="button small subtle dress-more"
-        aria-expanded={isMore}
-        onClick={() => setIsMore(!isMore)}
-      >
-        {t(isMore ? 'dress.less' : 'dress.more')}
-      </button>
-      {isMore && (
-        <>
-          <Shelf
-            title={t('lookStore.place.sliders')}
-            place="sliders"
-            looks={shelf('slider')}
-          />
-          <Shelf
-            title={t('lookStore.place.meters')}
-            place="meters"
-            looks={shelf('meter')}
-          />
-          <Shelf
-            title={t('lookStore.place.waves')}
-            place="waves"
-            looks={shelf('wave')}
-          />
-          <Shelf
-            title={t('lookStore.place.rack')}
-            place="rack"
-            looks={shelf('rack')}
-          />
-        </>
+      {DRESS_SHELVES.map((shelf) => (
+        <Shelf
+          key={shelf}
+          shelf={shelf}
+          title={
+            shelf === 'theme' && themes ? themes.title : t(SHELF_NAME[shelf])
+          }
+          subjects={
+            shelf === 'theme' && themes ? themes.subjects : looks.shelves[shelf]
+          }
+          onView={onView}
+          onAll={allOf(shelf)}
+        />
+      ))}
+      {isJoining && (
+        <button type="button" className="dress-many" onClick={join}>
+          {t('dress.many.join')}
+        </button>
       )}
     </>
+  );
+}
+
+/** One shelf whole, and the way to its looks' own pages. */
+export function WholeShelf({
+  shelf,
+  looks,
+  onView,
+}: {
+  shelf: TDressShelf;
+  looks: IDressLooks;
+  onView: IDressSubject | undefined;
+}) {
+  const { t } = useTranslation();
+  return (
+    <section
+      className={`dress-shelf dress-shelf--${shelf}`}
+      aria-label={t(SHELF_NAME[shelf])}
+    >
+      <Tiles subjects={looks.shelves[shelf]} onView={onView} />
+      <button
+        type="button"
+        className="dress-many"
+        onClick={() => {
+          closeDressHere();
+          openPlusPlace(PLUS_PLACE[shelf]);
+          requestPlusTab();
+        }}
+      >
+        {t('dress.many.plus')}
+      </button>
+    </section>
   );
 }

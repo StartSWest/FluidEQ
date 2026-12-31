@@ -47,6 +47,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': 'ゲームの通知',
   'app.processes.what.gameCard':
     'ゲームを起動するとその音が有効になったことを、閉じると音楽用の音に戻ったことを知らせる、デスクトップ上の通知です。数秒表示され、自動で閉じます。',
+  'app.processes.name.awayCard': '見えないときの確認',
+  'app.processes.what.awayCard':
+    '動画やカラオケの曲を再生中に FluidEQ が見えなくなったとき、再生を続けるか、停止してメモリを解放するかを尋ねる、デスクトップ上の通知です。答えるかウィンドウを戻すまで表示されます。',
   'app.processes.name.ornaments': 'ウィンドウの飾り',
   'app.processes.what.ornaments':
     'ウィンドウのテーマがウィンドウの外側に飾るライトや絵です。',
@@ -56,6 +59,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.outputs': '出力の監視',
   'app.processes.what.outputs':
     '出力の接続・取り外し・変更を Windows が知らせるのを受け取り、ウィンドウが隠れていても FluidEQ がその出力のプロファイルに切り替わるようにします。FluidEQ が動いている間は動作します。',
+  'app.processes.name.soundCore': 'サウンドコア',
+  'app.processes.what.soundCore':
+    'FluidEQ が動いている間、ウィンドウの状態にかかわらず、オーディオエンジンが設定したサウンドを適用し続けるようにします。FluidEQ がサウンドを外さずに終了した場合は、すべての出力からサウンドを外します。FluidEQ が動いている間は動作します。',
   'app.processes.name.mediaWatch': 'ほかのアプリのメディア',
   'app.processes.what.mediaWatch':
     'Spotify やブラウザー、ほかのプレーヤーが再生しているものを読み取り、プレーヤー バーで表示・操作できるようにします。FluidEQ が必要としなくなると終了します。',

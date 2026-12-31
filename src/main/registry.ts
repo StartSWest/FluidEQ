@@ -19,7 +19,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 import path from 'path';
 import fs from 'fs';
 import { app } from 'electron';
-import { promisified as regedit, setExternalVBSLocation } from 'regedit';
 import { TAudioEngine } from '../common/audioEngine';
 import {
   findLinuxEngineExecutable,
@@ -27,160 +26,47 @@ import {
   linuxEngineRoot,
 } from './linux/linuxEngineFiles';
 import { isBesideCopy, leavesEngineAlone } from './besideCopy';
+import {
+  hasRegistryKey,
+  readRegistryNumber,
+  readRegistryText,
+} from './windowsRegistry';
 
-// app will only be defined in the electron main process environment.
-// in the test environment, we expect it to be undefined.
-if (app) {
-  const vbsDirectory = path.join(
-    path.dirname(app.getPath('exe')),
-    './resources/vbs',
-  );
-  setExternalVBSLocation(vbsDirectory);
-} else {
-  const vbsDirectory = path.join(
-    __dirname,
-    '../../../node_modules/regedit/vbs',
-  );
-  setExternalVBSLocation(vbsDirectory);
-}
+/** Equalizer APO's own entry in Windows' list of installed programs. */
+const APO_UNINSTALL_KEY =
+  'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\EqualizerAPO';
 
-const isSoftwareInstalled = async (softwareKey: string) => {
-  const registryKey =
-    'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall';
-  const listResult = await regedit.list([registryKey]);
-
-  return (
-    listResult[registryKey].exists &&
-    listResult[registryKey].keys.includes(softwareKey)
-  );
-};
-
-/** Where Equalizer APO reads its config, and the file that says it is there. */
-interface IApoInstall {
-  configDir: string;
-  dllPath: string;
-}
-
-interface IApoLookup {
-  installed: boolean;
-  install?: IApoInstall;
-}
-
-/**
- * Equalizer APO's installation, as the registry described it, kept for the
- * session.
- *
- * `regedit` answers every question by starting `cscript.exe` (`regList.wsf`),
- * and the flush asked one before every EQ write — each step of a drag, every
- * Auto normalize measurement during playback — while a state read or a health
- * check asked four (installed, then the path, which asked again and read two
- * keys). The answer only changes when Equalizer APO is uninstalled or moved,
- * and its uninstaller deletes `EqualizerAPO.dll` from `InstallPath` (its
- * `Setup.nsi`), so the DLL and the config folder still being there stand in
- * for the registry once it has spoken. An answer of "not installed" is never
- * kept: an install that happens while the app runs is found on the next ask,
- * as it always was.
- */
-let knownApoInstall: IApoInstall | undefined;
-let apoLookup: Promise<IApoLookup> | undefined;
-/** Moved by `forgetApoInstall`, so a lookup it overtook is not kept. */
-let apoLookupGeneration = 0;
-
-const isApoStillThere = ({ configDir, dllPath }: IApoInstall) =>
-  fs.existsSync(dllPath) && fs.existsSync(configDir);
-
-const APO_REGISTRY_KEYS = [
-  // regedit accepts the normal HKLM hive on both 32-bit and 64-bit Windows;
-  // HKLM64 is not a valid hive name and only produces a noisy warning.
-  'HKLM\\SOFTWARE\\EqualizerAPO',
-  'HKLM\\SOFTWARE\\Wow6432Node\\EqualizerAPO',
+/** Its own key: as this 64-bit process sees it, then as a 32-bit setup writes it. */
+const APO_KEYS = [
+  'SOFTWARE\\EqualizerAPO',
+  'SOFTWARE\\Wow6432Node\\EqualizerAPO',
 ] as const;
 
-const readRegistryText = (value: { value: unknown } | undefined) =>
-  typeof value?.value === 'string' && value.value.length > 0
-    ? value.value
-    : undefined;
-
-const lookUpApoInstall = async (): Promise<IApoLookup> => {
-  if (!(await isSoftwareInstalled('EqualizerAPO'))) {
-    return { installed: false };
-  }
-  const found = await Promise.all(
-    APO_REGISTRY_KEYS.map(async (registryKey) => {
-      try {
-        const values = (await regedit.list([registryKey]))[registryKey]?.values;
-        const configDir = readRegistryText(values?.ConfigPath);
-        return configDir
-          ? {
-              configDir,
-              // The same key's `InstallPath`, because `ConfigPath` may point
-              // anywhere and the DLL is always installed there; without one,
-              // the config folder's parent, which is where Setup.nsi puts both.
-              installDir:
-                readRegistryText(values?.InstallPath) ??
-                path.dirname(configDir),
-            }
-          : undefined;
-      } catch {
-        return undefined;
-      }
-    }),
+/**
+ * Where Equalizer APO reads its config, as its own key says. A key that
+ * cannot be read says nothing, and the other one is still asked.
+ */
+const findApoConfigDir = (): string | undefined => {
+  const answers = APO_KEYS.map((key) => {
+    try {
+      return readRegistryText('HKLM', key, 'ConfigPath');
+    } catch {
+      return undefined;
+    }
+  });
+  return answers.find(
+    (configDir) => configDir !== undefined && configDir !== '',
   );
-  const first = found.find((candidate) => candidate !== undefined);
-  return first
-    ? {
-        installed: true,
-        install: {
-          configDir: first.configDir,
-          dllPath: path.join(first.installDir, 'EqualizerAPO.dll'),
-        },
-      }
-    : { installed: true };
-};
-
-/** The registry's answer, read once for everyone asking at the same time. */
-const resolveApoInstall = (): Promise<IApoLookup> => {
-  if (knownApoInstall && isApoStillThere(knownApoInstall)) {
-    return Promise.resolve({ installed: true, install: knownApoInstall });
-  }
-  knownApoInstall = undefined;
-  if (apoLookup) {
-    return apoLookup;
-  }
-  const generation = apoLookupGeneration;
-  const lookup: Promise<IApoLookup> = lookUpApoInstall()
-    .then((answer) => {
-      if (
-        generation === apoLookupGeneration &&
-        answer.install &&
-        isApoStillThere(answer.install)
-      ) {
-        knownApoInstall = answer.install;
-      }
-      return answer;
-    })
-    .finally(() => {
-      if (apoLookup === lookup) {
-        apoLookup = undefined;
-      }
-    });
-  apoLookup = lookup;
-  return lookup;
 };
 
 /**
- * Ask the registry about Equalizer APO again on the next question: the engine
- * was switched, or its config folder's watcher failed.
+ * Asked of the registry every time, before each EQ write included: it is a
+ * read of some microseconds, and an install or an uninstall made while the
+ * app runs is heard on the next question.
  */
-export const forgetApoInstall = (): void => {
-  knownApoInstall = undefined;
-  apoLookup = undefined;
-  apoLookupGeneration += 1;
-};
-
 export const isEqualizerAPOInstalled = async (): Promise<boolean> =>
   process.platform === 'win32'
-    ? (await resolveApoInstall()).installed
+    ? hasRegistryKey('HKLM', APO_UNINSTALL_KEY)
     : // Linux has its own engine and no Equalizer APO to offer.
       process.platform !== 'linux';
 
@@ -294,15 +180,14 @@ export const getConfigPath = async (engine: TAudioEngine): Promise<string> => {
     );
   }
 
-  const apo = await resolveApoInstall();
-  if (!apo.installed) {
+  if (!(await isEqualizerAPOInstalled())) {
     throw new Error('Equalizer APO not installed');
   }
-  if (apo.install) {
-    return apo.install.configDir;
+  const configDir = findApoConfigDir();
+  if (configDir === undefined) {
+    throw new Error('Config path not found');
   }
-
-  throw new Error('Config path not found');
+  return configDir;
 };
 
 /**
@@ -316,9 +201,9 @@ const MIC_GUID_TEXT = /^\{[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\}$/i;
 
 /**
  * Whether Windows' audio enhancements are on for one microphone: true or
- * false as its own property says, undefined where it cannot be read (a mic
- * Windows no longer lists, a registry that refused). Absent means on, which
- * is Windows' default.
+ * false as its own property says, undefined for a mic Windows no longer lists.
+ * Absent means on, which is Windows' default. Rejects where the registry
+ * refuses, which the Mic page hears as unknown.
  */
 export const readMicEffectsEnabled = async (
   guid: string,
@@ -327,14 +212,12 @@ export const readMicEffectsEnabled = async (
     return undefined;
   }
   const registryKey = [
-    'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Capture',
+    'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Capture',
     guid.toLowerCase(),
     'Properties',
   ].join('\\');
-  const listed = (await regedit.list([registryKey]))[registryKey];
-  if (!listed?.exists) {
+  if (!hasRegistryKey('HKLM', registryKey)) {
     return undefined;
   }
-  const value = listed.values?.[MIC_EFFECTS_OFF_VALUE]?.value;
-  return value !== 1;
+  return readRegistryNumber('HKLM', registryKey, MIC_EFFECTS_OFF_VALUE) !== 1;
 };

@@ -17,13 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import {
-  Activity,
-  Suspense,
-  useState,
-  type ReactNode,
-  type SyntheticEvent,
-} from 'react';
+import { Suspense, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { EqRowSlotContext } from '../eq/eqRowSlot';
 import FluidEngineLabel from '../components/FluidEngineLabel';
 import ListenedLatency from '../components/ListenedLatency';
@@ -44,6 +38,7 @@ import {
 import { resolveWorkspaceTab, type TWorkspaceTab } from '../workspaceTabs';
 import { DspPage } from './ShellPanes';
 import MenuIcon from '../icons/MenuIcon';
+import { StillComing } from './appSettled';
 import {
   EQ_GROUP_ICONS,
   EQ_GROUP_LABEL_KEYS,
@@ -143,7 +138,7 @@ const EqPanelPages = ({ activeTab }: { activeTab: TWorkspaceTab }) => {
         {/* Only met by a page drawn before its code arrived,
           which `selectTopWorkspaceTab` never does: the pills
           stay, and the page follows a moment later. */}
-        <Suspense fallback={null}>
+        <Suspense fallback={<StillComing />}>
           {activeTab === 'eq' && <MainContent />}
           {activeTab === 'presets' && <PresetsPage.Page />}
           {activeTab === 'convolution' && <ConvolutionPage.Page />}
@@ -156,8 +151,8 @@ const EqPanelPages = ({ activeTab }: { activeTab: TWorkspaceTab }) => {
 
 export interface IWorkspacePagesProps {
   activeTab: TWorkspaceTab;
-  /** Asleep behind the amp (`behindAmp`). */
-  behindAmp: 'hidden' | 'visible';
+  /** The window is the amp: no page is built behind it. */
+  isBehindAmp: boolean;
   /** Whether a band can be heard; the EQ pages dim when it cannot. */
   isEqReachingSound: boolean;
   /** The EQ pages' pills stand above the graph rather than in the page. */
@@ -176,13 +171,13 @@ export interface IWorkspacePagesProps {
 }
 
 /**
- * The pages, asleep behind the amp. Each is unmounted by an ordinary tab
- * switch already, so nothing in one has to run while it is not on screen. The
- * players are not in here: they are the sound.
+ * The pages, none of them built behind the amp. Each is unmounted by an
+ * ordinary tab switch already, so nothing is lost with one that an open tab
+ * elsewhere would not lose. The players are not in here: they are the sound.
  */
 const WorkspacePages = ({
   activeTab,
-  behindAmp,
+  isBehindAmp,
   isEqReachingSound,
   isGraphFirst,
   isRuleArriving,
@@ -191,111 +186,117 @@ const WorkspacePages = ({
   onOpenEngineDialog,
   onSignIn,
   onShowGalleryGraph,
-}: IWorkspacePagesProps) => (
-  <Activity mode={behindAmp}>
-    {isEqGroupTab(activeTab) && (
-      // The shared header must outlive section changes: remounting
-      // the engine label briefly hid it while status loaded and
-      // restarted its rainbow animation. Only the scroll content is
-      // keyed.
-      <div
-        key="eq-workspace"
-        className={`workspace-tab-panel workspace-tab-panel--${activeTab}${!isEqReachingSound ? ' is-engine-disabled' : ''}${isRuleArriving ? ' is-rule-arriving' : ''}`}
-        aria-disabled={activeTab === 'config' ? undefined : !isEqReachingSound}
-        onPointerOver={onEqPillApproach}
-        onFocus={onEqPillApproach}
-      >
-        {!isGraphFirst && eqGroupPills}
-        <EqPanelPages activeTab={activeTab} />
-      </div>
-    )}
-    {/* A place of its own beside the equaliser: each game's whole sound is
+}: IWorkspacePagesProps) =>
+  isBehindAmp ? null : (
+    <>
+      {isEqGroupTab(activeTab) && (
+        // The shared header must outlive section changes: remounting
+        // the engine label briefly hid it while status loaded and
+        // restarted its rainbow animation. Only the scroll content is
+        // keyed.
+        <div
+          key="eq-workspace"
+          className={`workspace-tab-panel workspace-tab-panel--${activeTab}${!isEqReachingSound ? ' is-engine-disabled' : ''}${isRuleArriving ? ' is-rule-arriving' : ''}`}
+          aria-disabled={
+            activeTab === 'config' ? undefined : !isEqReachingSound
+          }
+          onPointerOver={onEqPillApproach}
+          onFocus={onEqPillApproach}
+        >
+          {!isGraphFirst && eqGroupPills}
+          <EqPanelPages activeTab={activeTab} />
+        </div>
+      )}
+      {/* A place of its own beside the equaliser: each game's whole sound is
       tuned here, the rack's stages included (Ivan, 2026-11-02). Not inert
       with the equaliser off, like the DSP page beside it: a game's sound is
       kept and put on whether or not the equaliser is switched on. */}
-    {activeTab === 'games' && (
-      <div
-        key={activeTab}
-        className="workspace-tab-panel workspace-tab-panel--games"
-      >
-        <div className="workspace-tab-panel__scroll">
-          <Suspense fallback={null}>
-            <GamesPage.Page />
-          </Suspense>
+      {activeTab === 'games' && (
+        <div
+          key={activeTab}
+          className="workspace-tab-panel workspace-tab-panel--games"
+        >
+          <div className="workspace-tab-panel__scroll">
+            <Suspense fallback={<StillComing />}>
+              <GamesPage.Page />
+            </Suspense>
+          </div>
         </div>
-      </div>
-    )}
-    {/* Each microphone's own sound, beside Share Audio: the two places
+      )}
+      {/* Each microphone's own sound, beside Share Audio: the two places
       about what other people hear (Ivan, 2026-11-20). Not inert with the
       equaliser off: a mic's sound is its own. */}
-    {activeTab === 'mic' && (
-      <div
-        key={activeTab}
-        className="workspace-tab-panel workspace-tab-panel--mic"
-      >
-        <div className="workspace-tab-panel__scroll">
-          <Suspense fallback={null}>
-            <MicPage.Page />
-          </Suspense>
+      {activeTab === 'mic' && (
+        <div
+          key={activeTab}
+          className="workspace-tab-panel workspace-tab-panel--mic"
+        >
+          <div className="workspace-tab-panel__scroll">
+            <Suspense fallback={<StillComing />}>
+              <MicPage.Page />
+            </Suspense>
+          </div>
         </div>
-      </div>
-    )}
-    {/* No engine-disabled state, and that is not an oversight. The
+      )}
+      {/* No engine-disabled state, and that is not an oversight. The
       panels above are inert with the equaliser off because they
       only write APO's config. This one is a Web Audio graph on
       FluidEQ's own player — APO is not in its path at all, so it
       works exactly the same either way, and greying it out would
       be a lie. */}
-    {activeTab === 'dsp' && (
-      <div
-        key={activeTab}
-        className="workspace-tab-panel workspace-tab-panel--dsp"
-      >
-        <div className="workspace-tab-panel__scroll">
-          <Suspense fallback={null}>
-            <DspPage onOpenEngineDialog={onOpenEngineDialog} />
+      {activeTab === 'dsp' && (
+        <div
+          key={activeTab}
+          className="workspace-tab-panel workspace-tab-panel--dsp"
+        >
+          <div className="workspace-tab-panel__scroll">
+            <Suspense fallback={<StillComing />}>
+              <DspPage onOpenEngineDialog={onOpenEngineDialog} />
+            </Suspense>
+          </div>
+        </div>
+      )}
+      {activeTab === 'share' && (
+        <div
+          key={activeTab}
+          className="workspace-tab-panel workspace-tab-panel--share"
+        >
+          <div className="workspace-tab-panel__scroll">
+            <Suspense fallback={<StillComing />}>
+              <SharePage.Page />
+            </Suspense>
+          </div>
+        </div>
+      )}
+      {activeTab === 'community' && (
+        // No `__scroll` wrapper: the gallery, the board and the
+        // Studio each scroll inside themselves beside a rail that
+        // stays put.
+        <div
+          key={activeTab}
+          className="workspace-tab-panel workspace-tab-panel--community"
+        >
+          <Suspense fallback={<StillComing />}>
+            <PlusPage.Page
+              onSignIn={onSignIn}
+              onShowGraph={onShowGalleryGraph}
+            />
           </Suspense>
         </div>
-      </div>
-    )}
-    {activeTab === 'share' && (
-      <div
-        key={activeTab}
-        className="workspace-tab-panel workspace-tab-panel--share"
-      >
-        <div className="workspace-tab-panel__scroll">
-          <Suspense fallback={null}>
-            <SharePage.Page />
+      )}
+      {activeTab === 'forum' && (
+        // Like Plus: the list and the thread scroll inside
+        // themselves, so the panel does not.
+        <div
+          key={activeTab}
+          className="workspace-tab-panel workspace-tab-panel--forum"
+        >
+          <Suspense fallback={<StillComing />}>
+            <ForumPage.Page />
           </Suspense>
         </div>
-      </div>
-    )}
-    {activeTab === 'community' && (
-      // No `__scroll` wrapper: the gallery, the board and the
-      // Studio each scroll inside themselves beside a rail that
-      // stays put.
-      <div
-        key={activeTab}
-        className="workspace-tab-panel workspace-tab-panel--community"
-      >
-        <Suspense fallback={null}>
-          <PlusPage.Page onSignIn={onSignIn} onShowGraph={onShowGalleryGraph} />
-        </Suspense>
-      </div>
-    )}
-    {activeTab === 'forum' && (
-      // Like Plus: the list and the thread scroll inside
-      // themselves, so the panel does not.
-      <div
-        key={activeTab}
-        className="workspace-tab-panel workspace-tab-panel--forum"
-      >
-        <Suspense fallback={null}>
-          <ForumPage.Page />
-        </Suspense>
-      </div>
-    )}
-  </Activity>
-);
+      )}
+    </>
+  );
 
 export default WorkspacePages;

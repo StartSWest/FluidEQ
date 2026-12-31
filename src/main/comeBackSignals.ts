@@ -62,6 +62,8 @@ export interface IComeBackStep {
 export interface IAccountRefreshers {
   entitlement: { checkIfDue(reason: string): Promise<void> };
   sceneStore: { refreshIfDue(reason: string): Promise<void> };
+  /** The server's line, and its lists while there is none (`plus/serverListings.ts`). */
+  serverListings: { refreshIfDue(reason: string): Promise<void> };
   scenePacks: { refreshIfDue(reason: string): Promise<void> };
   memberSharing: { refreshIfDue(reason: string): Promise<void> };
   plusGallery: { refreshIfDue(): Promise<void> };
@@ -87,6 +89,7 @@ export interface IAccountRefreshers {
 export const accountComeBackSteps = ({
   entitlement,
   sceneStore,
+  serverListings,
   memberSharing,
   plusGallery,
   plusTermsNotice,
@@ -102,6 +105,11 @@ export const accountComeBackSteps = ({
   { name: 'scene downloads', run: async () => recheckSceneMedia() },
   // Right after: every scene step below plays or keeps only what is owned.
   { name: 'owned scenes', run: (reason) => sceneStore.refreshIfDue(reason) },
+  // With Plus and the account settled: which looks are listed goes by both.
+  {
+    name: "server's lists",
+    run: (reason) => serverListings.refreshIfDue(reason),
+  },
   {
     name: 'FluidEQ scenes',
     run: (reason) => scenePacks.refreshIfDue(reason),
@@ -137,6 +145,8 @@ export interface IComeBackWatchDeps {
    */
   getActiveAutoUpdater: () =>
     Pick<IAuthorizedAutoUpdater, 'checkIfDue'> | undefined;
+  /** The window is off the screen, the tray included; minimised, it is not. */
+  onWindowHidden?: () => void;
   /** Install a downloaded update if nobody would notice the restart. */
   applyUpdateIfUnattended: (reason: string) => void;
   logger: {
@@ -160,6 +170,7 @@ export const createComeBackWatch = ({
   applyUpdateIfUnattended,
   getActiveAutoUpdater,
   logger,
+  onWindowHidden,
   powerMonitor,
 }: IComeBackWatchDeps): IComeBackWatch => {
   // One step after another, each once the last has settled. A step that
@@ -235,7 +246,10 @@ export const createComeBackWatch = ({
       window.on('focus', () => cameBack('window focused'));
       // Both, because closing to the tray and minimising to the taskbar are
       // different signals for the same thing and only one of them fires.
-      window.on('hide', () => wentAway('the window hiding'));
+      window.on('hide', () => {
+        onWindowHidden?.();
+        wentAway('the window hiding');
+      });
       window.on('minimize', () => wentAway('the window being minimised'));
     },
   };

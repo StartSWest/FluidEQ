@@ -32,7 +32,8 @@ export const soundStartWords = (kind: TSoundPinKind, t: Translate): string =>
  * The message for an AI of the member's own: the pin line its brief reads
  * (`soundBrief.ts`, "Pinned references"), what Tune with AI would ask, and
  * which tools to do it with - an assistant with many servers would not know
- * this is FluidEQ's to do. With nothing to pin, the sound as it is.
+ * this is FluidEQ's to do. With nothing to pin, the sound as it is. As it
+ * stands it is FluidEQ's own: what the member copies is `useOwnAiRequest`.
  */
 export const ownAiPrompt = (
   pin: ISoundPin | undefined,

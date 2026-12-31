@@ -36,6 +36,18 @@ bool save_backup_once(const std::wstring& guid, const FxValues& values,
 /** The saved values, or nothing when there is no readable backup. */
 std::optional<FxValues> load_backup(const std::wstring& guid);
 
+/**
+ * Notes that the endpoint had no `FxProperties` key and an attach is about
+ * to make one, so that the detach takes it away again.
+ *
+ * Beside the backup rather than in it. The backup is written once and an
+ * attach that Windows refused has already written it: that is every
+ * microphone this key could not be made for before (issue 114), and none of
+ * those records could say so.
+ */
+bool note_effects_key_made(const std::wstring& guid, std::wstring& error);
+bool effects_key_was_made(const std::wstring& guid);
+
 /** Forgets an endpoint, once it has been put back the way it was found. */
 void remove_backup(const std::wstring& guid);
 

@@ -1,16 +1,16 @@
 const engineUpdate = {
-  'engineUpdate.title': '新しい FluidEQ エンジンの準備ができました',
+  'engineUpdate.title': 'FluidEQ のオーディオエンジンを更新してください',
   'engineUpdate.body':
-    'このバージョンの FluidEQ には更新されたオーディオエンジンが含まれています。インストールには Windows の許可が必要で、オーディオが数秒間再起動します。',
-  'engineUpdate.action': 'エンジンを更新',
-  'engineUpdate.running': 'エンジンを更新しています…',
-  'engineUpdate.doneTitle': 'FluidEQ エンジンは最新です',
+    'オーディオエンジンは、FluidEQ の中で音を実際に変えている部分です。この PC に入っているのは、このバージョンのものではありません。更新するまで、一部のサウンド機能が動作しないことがあります。Windows の許可が必要で、音が数秒間止まります。',
+  'engineUpdate.action': 'オーディオエンジンを更新',
+  'engineUpdate.running': 'オーディオエンジンを更新しています…',
+  'engineUpdate.doneTitle': 'FluidEQ のオーディオエンジンは最新です',
   'engineUpdate.doneBody':
     'Windows オーディオを新しいエンジンで再起動しました。出力と EQ はそのままです。まだ無音のアプリは開き直してください。',
   'engineUpdate.declined':
-    'Windows の許可が拒否されたため、EQ は引き続き以前のエンジンで再生されています。',
+    'Windows の許可が拒否されたため、オーディオエンジンは更新されていません。更新するまで、一部のサウンド機能が動作しないことがあります。',
   'engineUpdate.failed':
-    'エンジンを更新できなかったため、EQ は引き続き以前のエンジンで再生されています。',
+    'オーディオエンジンを更新できませんでした。更新するまで、一部のサウンド機能が動作しないことがあります。',
 } as const;
 
 export default engineUpdate;

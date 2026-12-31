@@ -26,7 +26,11 @@ import {
   type TFeaturesOff,
 } from '../common/features';
 import type { IStartWithWindows } from './startWithWindows';
-import type { IWindowState, TWindowMode } from '../common/windowMode';
+import {
+  WINDOW_SWEEP_CHANNEL,
+  type IWindowState,
+  type TWindowMode,
+} from '../common/windowMode';
 import {
   WINDOW_ZOOM_SET_CHANNEL,
   type TZoomStep,
@@ -298,6 +302,10 @@ const getWindowState = () =>
 const setWindowMode = (mode: TWindowMode) =>
   ipcRenderer.invoke('window-set-mode', mode) as Promise<TWindowMode>;
 
+/** What this page has let go of, collected now: answered once it is. */
+const sweepWindowPage = () =>
+  ipcRenderer.invoke(WINDOW_SWEEP_CHANNEL) as Promise<boolean>;
+
 /** The player's Always on top. */
 const setWindowPinned = (isPinned: boolean) =>
   ipcRenderer.invoke('window-set-pinned', isPinned) as Promise<void>;
@@ -527,6 +535,7 @@ export default {
     isWindowMaximized,
     getWindowState,
     setWindowMode,
+    sweepWindowPage,
     setWindowPinned,
     resizePlayerWindow,
     setWindowFullScreen,

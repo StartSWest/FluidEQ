@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 */
 
 import type { WebContents } from 'electron';
+import { askApp, isAppAsleep } from '../windowPage';
 
 /**
  * Work only a page can do, asked of FluidEQ's window for a chat's tool: the
@@ -14,18 +15,29 @@ import type { WebContents } from 'electron';
  *
  * The member's Stop, or the page going away, answers 'no-window' at once:
  * an ask waits on the page and on nothing else.
+ *
+ * A PAGE THAT SLEEPS IS WOKEN FOR IT, and kept until it has answered
+ * (`keep`, `windowPage.ts`): the ask goes out once the app is up. Its going
+ * to sleep is not its going away, and a page on its way there when the ask
+ * comes is not taken for one that left.
  */
 const createWindowAsks = <TAsk extends { id: number }, TAnswer>({
   channel,
   pageOf,
   signalOf,
   read,
+  keep,
 }: {
   channel: string;
   pageOf(): WebContents | undefined;
   signalOf(projectId: string): AbortSignal;
   /** The page's answer, as nothing unless it is what was asked. */
   read(raw: unknown, ask: TAsk): TAnswer;
+  /**
+   * Keeps the window's page from being let go while an ask is out; what it
+   * returns lets it go again (`keepWindowPage`).
+   */
+  keep?(): () => void;
 }) => {
   let next = 0;
   const pending = new Map<
@@ -45,8 +57,12 @@ const createWindowAsks = <TAsk extends { id: number }, TAnswer>({
       next += 1;
       const ask = { ...what, id: next } as TAsk;
       const signal = signalOf(projectId);
+      const release = keep?.();
+      // Its going to sleep is not its going away (`windowPage.ts`).
+      const sleeps = () => isAppAsleep(page);
       return new Promise((resolve) => {
         const settle = (answer: TAnswer | 'no-window') => {
+          release?.();
           signal.removeEventListener('abort', gone);
           page.removeListener('destroyed', gone);
           page.removeListener('render-process-gone', gone);
@@ -66,7 +82,7 @@ const createWindowAsks = <TAsk extends { id: number }, TAnswer>({
           inPlace: boolean,
           mainFrame: boolean,
         ) {
-          if (mainFrame && !inPlace) {
+          if (mainFrame && !inPlace && !sleeps()) {
             gone();
           }
         }
@@ -75,7 +91,7 @@ const createWindowAsks = <TAsk extends { id: number }, TAnswer>({
         page.once('render-process-gone', gone);
         page.on('did-start-navigation', navigating);
         pending.set(ask.id, { ask, resolve: settle });
-        page.send(channel, ask);
+        askApp(page, channel, ask);
       });
     },
     /** The page's answer to the ask `id`; anything else is ignored. */

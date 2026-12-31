@@ -15,6 +15,7 @@ import { createLampPlayer, type ILampPlayer } from './lampScenePlay';
 import { loadLampScene, useLampScene } from './lampScene';
 import { publishLightingPreview } from './lightingPreview';
 import { useLighting } from './lightingStore';
+import { useWindowHold } from '../shell/useWindowHold';
 
 /**
  * The lamps' loop: while a Plus member has dynamic lighting on and a Plus
@@ -44,6 +45,14 @@ export default function DynamicLightingLoop() {
   const wanted =
     loaded && state.supported && state.settings.enabled && scene !== null;
   useLiveAudioCapture(wanted, 'work');
+  // Lit in silence too, with no sound to hear: the lamps hold the page by
+  // themselves (`common/windowHold.ts`). By their switch, and until it is
+  // known: the scene they play arrives after it, and a page let go in
+  // between would have left a desk that was about to light up dark.
+  useWindowHold(
+    'lamps',
+    !loaded || (state.supported && state.settings.enabled),
+  );
   const idleClock = useLampIdleClock(wanted && !capture);
 
   const pausedRef = useRef(isPaused);

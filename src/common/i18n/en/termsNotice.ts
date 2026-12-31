@@ -46,13 +46,15 @@ const termsNotice = {
   'termsNotice.change.17':
     'FluidEQ no longer sets desktop backgrounds, so it keeps none on your computer. Wallpapers live in FluidWallpapers, with the same account.',
   'termsNotice.change.18':
-    'The Store sells looks for FluidEQ, such as DSP skins and window themes, for credits. A look never changes what you hear, and everything FluidEQ had before stays free. Each look may also join Plus on a date shown on it, and a window theme’s looks join with it. A look can be got before the day it comes out and comes on that day; taken off sale before it, its credits come back.',
+    'The Plus tab sells looks for FluidEQ, such as DSP skins and window themes, for credits. A look never changes what you hear, and everything FluidEQ had before stays free. Each look may also join Plus on a date shown on it, and a window theme’s looks join with it. A look can be got before the day it comes out and comes on that day; taken off sale before it, its credits come back.',
   'termsNotice.change.19':
     'Tune with AI is listed among what leaves your computer: the AI assistant you sign in to receives numbers about your music and the names of what you ask it to tune, never the audio.',
   'termsNotice.change.20':
-    'FluidEQ’s service now keeps, with your account, which looks you wear, when and how many times you put them on, and where in the app you started each purchase or free trial; only FluidEQ’s maker sees it. The Store also counts, as anonymous daily totals, how many times each look and scene is opened, previewed or taken to Buy or Get Plus. What you play, what you search for and how long you use FluidEQ are never kept.',
+    'FluidEQ’s service now keeps, with your account, which looks you wear, when and how many times you put them on, and where in the app you started each purchase or free trial; only FluidEQ’s maker sees it. The Plus tab also counts, as anonymous daily totals, how many times each look and scene is opened, previewed or taken to Buy or Get Plus. What you play, what you search for and how long you use FluidEQ are never kept.',
   'termsNotice.change.21':
-    'Looks in the Store can be liked now. Your like is kept with your account until you take it back; everybody signed in sees how many likes a look has, never who gave them.',
+    'Looks in the Plus tab can be liked now. Your like is kept with your account until you take it back; everybody signed in sees how many likes a look has, never who gave them.',
+  'termsNotice.change.23':
+    'You can now ask for emails about what is new in Plus: up to three after your free week, only if you tick the box, and each has a link that stops them. One Plus member earns a maker at most 5 credits in any 30 days, and the free week is once per person. The terms now also name the Gaming profiles you share as links, the answer you can give when the free week ends, and what the AI you sign in to receives. The free week brings up to 40 scenes and 40 looks in all. If a renewal cannot be paid, Plus goes on for 7 days. And if a pack is refunded, or its dispute is lost, what you got with its credits goes back, and so does its maker’s part. The terms also say what stays after an account is deleted: a record of its payments, without email or name, and a fingerprint of the email so that the free week is once per person.',
 } as const;
 
 export default termsNotice;

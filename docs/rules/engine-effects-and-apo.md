@@ -1,6 +1,6 @@
 # Equalizer APO beside the engine, and a device's own effects
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **One engine in Windows' effect lists at a time.** Both engines are ordinary
   system effects and a machine can carry both registrations on the same

@@ -202,7 +202,12 @@ const run = () => {
       if (data.kind === 'plan') {
         lastPlan = data.state;
         value = placesOf(data.state);
-      } else if (lastPlan) {
+      } else if (lastPlan && last !== undefined) {
+        // A hand is read against a drawing, and before the first one nothing
+        // is under it. A design just begun, at its page's opening or as the
+        // window comes back from being put away, was asked all the same when
+        // the pointer was already over it: it read a state that was not there
+        // yet, threw, and its page went back to FluidEQ's own.
         const hand = planOf(lastPlan).hands[data.control];
         value =
           data.kind === 'at'

@@ -12,6 +12,8 @@ import {
   sharedGamingIdOfAppLink,
 } from '../common/gamingShare/sharedGamingLink';
 import { sharedPresetIdOfAppLink } from '../common/presetShare/sharedPresetLink';
+import { sendToApp } from './windowPage';
+import { aboutToOpen } from './windowReturn';
 
 /**
  * `fluideq://preset/<id>`: a shared preset, opened from its page on
@@ -107,12 +109,16 @@ let windowOf: TWindowOf = () => undefined;
 const tellWindow = (channel: string): void => {
   const target = windowOf();
   if (target && !target.isDestroyed()) {
+    // Unseen until it is whole, where its page was let go (`windowReturn.ts`).
+    aboutToOpen(target);
     if (target.isMinimized()) {
       target.restore();
     }
     target.show();
     target.focus();
-    target.webContents.send(channel);
+    // Through `sendToApp`: a window brought back from being put away may
+    // have its page asleep still, and the link waits for the app.
+    sendToApp(target.webContents, channel);
   }
 };
 

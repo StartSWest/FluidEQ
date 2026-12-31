@@ -46,7 +46,9 @@ import useRemoteAudioBridgeSubscriptions from './useRemoteAudioBridgeSubscriptio
 import useRemoteAudioMixer from './useRemoteAudioMixer';
 import useRemoteAudioPcmSender from './useRemoteAudioPcmSender';
 import useRemoteAudioSending from './useRemoteAudioSending';
-import useRemoteNowPlayingBroadcast from './useRemoteNowPlayingBroadcast';
+import useRemoteNowPlayingBroadcast, {
+  seenAsPageStarts,
+} from './useRemoteNowPlayingBroadcast';
 import useRemoteNowPlayingSource from './useRemoteNowPlayingSource';
 import createLinkSwitchWrites from './linkSwitchWrites';
 import useRemoteAudioRecovery from './useRemoteAudioRecovery';
@@ -54,6 +56,7 @@ import GroupMediaTransportHost from './GroupMediaTransportHost';
 import { createLinkedSoundBook } from './linkedSoundBook';
 import { useFeatureOn } from '../utils/features';
 import acceptNowPlaying from './nowPlayingSignal';
+import { useWindowHold } from '../shell/useWindowHold';
 
 /**
  * Share Audio: the computers linked with this one, both ways, all to all.
@@ -146,6 +149,29 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
   }, [clearNetworkStats]);
 
   const playedHere = links.some((link) => playsHere(link, bothWays));
+  // A link that is only there is main's while the window is put away
+  // (`main/remoteAudioStandIn.ts`), which wakes this page for what needs it.
+  // It is not let go (`common/windowHold.ts`) while:
+  // - a linked computer's song plays here: the bar, its song's sound and one
+  //   player at a time are kept to from here;
+  // - the links are not up: main is being asked what was linked last time,
+  //   which is linked again at launch, or the network was lost, which this
+  //   page goes back on;
+  // - this page is where the sound goes through, which is off Windows.
+  const [isRestoringLinks, setIsRestoringLinks] = useState(false);
+  useWindowHold(
+    'share-audio',
+    isRestoringLinks ||
+      phase === 'preparing' ||
+      phase === 'error' ||
+      (platform !== 'win32' && links.length > 0) ||
+      links.some(
+        (link) =>
+          !linkPaused(link) &&
+          heardHere(link, bothWays) &&
+          link.nowPlaying?.isPlaying === true,
+      ),
+  );
   useRemoteAudioLatencyReports(
     subscribeMeter,
     outputSinkIdRef,
@@ -204,8 +230,10 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
 
   // A paused link hears nothing of this computer's players either; it hears
   // the description as it stands again the moment it resumes.
+  const seenPlayersRef = useRef(seenAsPageStarts());
   const performRemoteTransport = useRemoteNowPlayingBroadcast(
     links.filter((link) => !linkPaused(link)).map((link) => link.id),
+    seenPlayersRef,
   );
   const acceptRemoteStart = useRemoteNowPlayingSource(
     links.filter((link) => heardHere(link, bothWays)),
@@ -223,6 +251,15 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
     () => undefined,
   );
   const heardLinksRef = useRef(false);
+  // What arrives while the links are being told to a page that has just
+  // loaded waits for them: a press on another computer that woke this page
+  // names a link it has not heard of yet.
+  const waitingRef = useRef<ILanRemoteAudioSignal[] | undefined>(undefined);
+  const hearWaiting = useCallback(() => {
+    const waiting = waitingRef.current ?? [];
+    waitingRef.current = undefined;
+    waiting.forEach((message) => replayRef.current(message));
+  }, []);
   const start = useCallback(async () => {
     generationRef.current += 1;
     const attempt = generationRef.current;
@@ -260,7 +297,11 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
       if (phaseRef.current === 'preparing') {
         setPhase('ready');
       }
+      if (started.isPlayingHere) {
+        seenPlayersRef.current.set('system', true);
+      }
       started.links.forEach((message) => replayRef.current(message));
+      hearWaiting();
       publish();
     } catch {
       if (generationRef.current === attempt) {
@@ -268,7 +309,7 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
         setPhase('error');
       }
     }
-  }, [bridge, publish, setPhase]);
+  }, [bridge, hearWaiting, publish, setPhase]);
 
   // Whatever was linked last time is linked again at launch, under the same
   // code, from either side.
@@ -300,11 +341,18 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
     restoreAttemptedRef.current = true;
+    setIsRestoringLinks(true);
+    waitingRef.current = [];
     bridge
       .hasSavedRemoteAudioLan()
       .then((saved) => (saved ? start() : undefined))
-      .catch(() => undefined);
-  }, [bridge, isShareOn, start]);
+      .catch(() => undefined)
+      // In the turn the links found are drawn in, so the two are one change.
+      .finally(() => {
+        hearWaiting();
+        setIsRestoringLinks(false);
+      });
+  }, [bridge, hearWaiting, isShareOn, start]);
 
   useRemoteAudioRecovery(
     phase,
@@ -412,7 +460,13 @@ const RemoteAudioProvider = ({ children }: { children: ReactNode }) => {
     ],
   );
   const acceptSignalRef = useRef(acceptSignal);
-  acceptSignalRef.current = acceptSignal;
+  acceptSignalRef.current = (message) => {
+    if (waitingRef.current) {
+      waitingRef.current.push(message);
+    } else {
+      acceptSignal(message);
+    }
+  };
   replayRef.current = acceptSignal;
 
   // What arrives on this channel is this computer's own sound on its way out,

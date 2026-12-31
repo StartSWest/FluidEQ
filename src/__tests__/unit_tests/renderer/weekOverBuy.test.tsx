@@ -5,7 +5,9 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ILookListing } from 'common/lookStore';
 import WeekOver from 'renderer/dress/WeekOver';
-import { askWeekOver, dropWeek, loadWeek } from 'renderer/dress/weekStore';
+import DressPanel from 'renderer/dress/DressPanel';
+import { dropWeek, loadWeek } from 'renderer/dress/weekStore';
+import { closeDressHere } from 'renderer/dress/windowNow';
 import { writeWeekOutfit } from 'renderer/dress/weekOutfit';
 import { resetPlusSubscriptionStore } from 'renderer/plus/plusSubscriptionStore';
 import { resetPlusTrialStore } from 'renderer/plus/plusTrialStore';
@@ -44,6 +46,17 @@ const mockBuy = jest.fn(
       mockAnswer = () => resolve({ ok: true });
     }),
 );
+jest.mock('renderer/account/accountStore', () => ({
+  ...jest.requireActual('renderer/account/accountStore'),
+  useAccount: () => ({
+    status: 'signed-in',
+    identity: { id: '11111111-2222-4333-8444-555555555555' },
+  }),
+}));
+jest.mock('renderer/plus/galleryStore', () => ({
+  ...jest.requireActual('renderer/plus/galleryStore'),
+  useGalleryList: () => ({ list: { scenes: [] } }),
+}));
 jest.mock('renderer/store/lookStoreState', () => ({
   ...jest.requireActual('renderer/store/lookStoreState'),
   useLookStore: () => ({
@@ -72,6 +85,7 @@ jest.mock('renderer/plus/sceneStore', () => ({
 const page = () => (
   <I18nProvider>
     <WeekOver />
+    <DressPanel isShown />
   </I18nProvider>
 );
 
@@ -127,7 +141,7 @@ beforeEach(() => {
 
 afterEach(() => {
   act(() => {
-    askWeekOver(false);
+    closeDressHere();
     dropWeek();
   });
   cleanup();

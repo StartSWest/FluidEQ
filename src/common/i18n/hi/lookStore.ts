@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** The Store's looks; see `../en/lookStore.ts`. */
 const lookStore = {
   'lookStore.place.featured': 'चुनिंदा',
-  'lookStore.place.featured.blurb': 'स्टोर में नया',
+  'lookStore.place.featured.blurb': 'Plus में नया',
   'lookStore.place.scenes': 'सीन',
   'lookStore.place.graphs': 'ग्राफ़ स्टाइल',
   'lookStore.place.graphs.blurb': 'ग्राफ़ किस स्टाइल में बनता है',
@@ -81,7 +81,7 @@ const lookStore = {
   'lookStore.plus.soonIn.other':
     'इसे अभी पाएँ और यह हमेशा के लिए आपका है, या यह {count} दिन में Plus में शामिल होगा।',
   'lookStore.page.plusNote':
-    'यह Plus में है: Plus या उसके मुफ़्त हफ़्ते के साथ आप इसे अभी पहन सकते हैं। क्रेडिट से यह हमेशा के लिए आपका है।',
+    'यह Plus में है: Plus के साथ आप इसे अभी पहन सकते हैं। क्रेडिट से यह हमेशा के लिए आपका है।',
   'lookStore.band.eyebrow': 'विंडो थीम · Plus',
   'lookStore.band.title': 'हर थीम, Plus के साथ',
   'lookStore.band.body':
@@ -109,7 +109,7 @@ const lookStore = {
   'lookStore.band.previous': 'पिछली थीम',
   'lookStore.band.next': 'अगली थीम',
   'lookStore.arrival.title': 'आप {name} पहने हुए हैं',
-  'lookStore.arrival.back': 'स्टोर पर वापस जाएँ',
+  'lookStore.arrival.back': 'Plus पर वापस जाएँ',
   'lookStore.soon.title': 'जल्द आ रहा है',
   'lookStore.soon.on': '{date} को आएगा',
   'lookStore.soon.yours': 'आपका · {date} को आएगा',
@@ -129,10 +129,10 @@ const lookStore = {
   'lookStore.shelfParade.body.scene':
     'FluidEQ और समुदाय के सबसे नए सीन, सबसे नए पहले।',
   'lookStore.new': 'नया',
-  'lookStore.notice.title': 'स्टोर में नया: {name}',
+  'lookStore.notice.title': 'Plus में नया: {name}',
   'lookStore.notice.yours': 'यह आपके Plus में है: इसे अभी इस्तेमाल करें।',
   'lookStore.notice.see': 'देखें',
-  'lookStore.notice.manyTitle': 'स्टोर में नया ({count})',
+  'lookStore.notice.manyTitle': 'Plus में नया ({count})',
   'lookStore.notice.manyMore': '{names} और {count} और',
   'lookStore.notice.seeAll': 'देखें',
   'lookStore.open': '{name} देखें',
@@ -140,12 +140,12 @@ const lookStore = {
   'lookStore.featured.seeAll': 'सभी देखें',
   'lookStore.coming.title': 'लुक आ रहे हैं',
   'lookStore.coming.body':
-    'स्टोर के खुलते ही यह शेल्फ़ भर जाएगी। सीन अभी तैयार हैं।',
+    'Plus के इसे खोलते ही यह शेल्फ़ भर जाएगी। सीन अभी तैयार हैं।',
   'lookStore.coming.scenes': 'सीन देखें',
   'lookStore.search': 'नाम से खोजें',
   'lookStore.search.clear': 'खोज साफ़ करें',
   'lookStore.failed':
-    'स्टोर तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर से कोशिश करें।',
+    'Plus तक नहीं पहुँच सके। कनेक्शन जाँचें और फिर से कोशिश करें।',
   'lookStore.retry': 'फिर से कोशिश करें',
   'lookStore.worn.title': 'रूप',
   'lookStore.worn.own': 'FluidEQ का अपना',

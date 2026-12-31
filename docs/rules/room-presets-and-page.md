@@ -1,6 +1,6 @@
 # The Room's rooms, its page and Fit
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **The featured rooms are measured through the shipped head, from the
   app's own table.** `room_profiles_test.cpp` reads

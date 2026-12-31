@@ -1,16 +1,16 @@
 const engineUpdate = {
-  'engineUpdate.title': 'Hay un Motor FluidEQ nuevo listo',
+  'engineUpdate.title': 'Actualiza el motor de audio de FluidEQ',
   'engineUpdate.body':
-    'Esta versión de FluidEQ trae un motor de audio actualizado. Instalarlo pide permiso a Windows y reinicia el audio unos segundos.',
-  'engineUpdate.action': 'Actualizar el motor',
-  'engineUpdate.running': 'Actualizando el motor…',
-  'engineUpdate.doneTitle': 'El Motor FluidEQ está al día',
+    'El motor de audio es la parte de FluidEQ que cambia tu sonido, y el de este PC no es el de esta versión. Hasta que lo actualices, puede que algunas funciones de sonido no funcionen. Windows te pedirá permiso y el sonido se cortará unos segundos.',
+  'engineUpdate.action': 'Actualizar motor de audio',
+  'engineUpdate.running': 'Actualizando el motor de audio…',
+  'engineUpdate.doneTitle': 'El motor de audio de FluidEQ está al día',
   'engineUpdate.doneBody':
     'El audio de Windows se reinició con el motor nuevo, y tus salidas y tu EQ siguen como estaban. Vuelve a abrir cualquier aplicación que siga sin sonido.',
   'engineUpdate.declined':
-    'Se rechazó el permiso de Windows, así que tu EQ sigue sonando con el motor que tenías.',
+    'Se rechazó el permiso de Windows y el motor de audio no se actualizó. Hasta que lo actualices, puede que algunas funciones de sonido no funcionen.',
   'engineUpdate.failed':
-    'No se pudo actualizar el motor, así que tu EQ sigue sonando con el que tenías.',
+    'No se pudo actualizar el motor de audio. Hasta que se actualice, puede que algunas funciones de sonido no funcionen.',
 } as const;
 
 export default engineUpdate;

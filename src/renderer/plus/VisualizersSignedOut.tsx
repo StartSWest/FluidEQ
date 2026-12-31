@@ -13,13 +13,13 @@ import nebulaHeart from '../../../assets/plus/nebula-heart.jpg';
 import neonHorizon from '../../../assets/plus/neon-horizon.jpg';
 import prismBloom from '../../../assets/plus/prism-bloom.jpg';
 import reefLight from '../../../assets/plus/reef-light.jpg';
-import sakura from '../../../assets/store/graph-sakura.jpg';
-import jadeHandle from '../../../assets/store/handle-jade.jpg';
-import jadeTemple from '../../../assets/store/jade-temple.jpg';
-import chronograph from '../../../assets/store/knob-chrono.jpg';
-import meterStudioLed from '../../../assets/store/meter-studio-led.jpg';
-import walnutValves from '../../../assets/store/walnut-valves.jpg';
-import waveAurora from '../../../assets/store/wave-aurora.jpg';
+import kintsugi from '../../../assets/store/graph-kintsugi.jpg';
+import jukebox from '../../../assets/store/knob-jukebox.jpg';
+import cathedral from '../../../assets/store/meter-cathedral.jpg';
+import lapisGold from '../../../assets/store/skin-lapis-gold.jpg';
+import arcade from '../../../assets/store/slider-arcade.jpg';
+import cardTable from '../../../assets/store/theme-card-table.jpg';
+import springGarden from '../../../assets/store/wave-spring-garden.jpg';
 import { KIND_GLYPH } from '../store/LookCard';
 import CreditCoin from './CreditCoin';
 import PublicSceneWall, { type TWallPlace } from './PublicSceneWall';
@@ -72,50 +72,51 @@ const WALL: readonly {
 /**
  * Looks from the Store, one of each kind, as pictures shipped with the app
  * (their Store previews, never a pack): the wall is whole offline and from
- * its first frame.
+ * its first frame. Seven themes for seven kinds, all of them of 3.1, so what
+ * is new is what somebody without an account sees (Ivan, 2026-12-26).
  */
 const LOOKS = {
   theme: {
-    id: 'jade-temple',
+    id: 'card-table',
     kind: 'theme',
-    key: 'plus.welcome.look.jadeTemple',
-    picture: jadeTemple,
+    key: 'plus.welcome.look.cardTable',
+    picture: cardTable,
   },
   rack: {
-    id: 'walnut-valves',
+    id: 'skin-lapis-gold',
     kind: 'rack',
-    key: 'plus.welcome.look.walnutValves',
-    picture: walnutValves,
+    key: 'plus.welcome.look.lapisGold',
+    picture: lapisGold,
   },
   knob: {
-    id: 'knob-chrono',
+    id: 'knob-jukebox',
     kind: 'knob',
-    key: 'plus.welcome.look.chronograph',
-    picture: chronograph,
+    key: 'plus.welcome.look.jukebox',
+    picture: jukebox,
   },
   slider: {
-    id: 'handle-jade',
+    id: 'slider-arcade',
     kind: 'slider',
-    key: 'plus.welcome.look.jadeHandle',
-    picture: jadeHandle,
+    key: 'plus.welcome.look.arcade',
+    picture: arcade,
   },
   graph: {
-    id: 'graph-sakura',
+    id: 'graph-kintsugi',
     kind: 'graph',
-    key: 'plus.welcome.look.sakura',
-    picture: sakura,
+    key: 'plus.welcome.look.kintsugi',
+    picture: kintsugi,
   },
   wave: {
-    id: 'wave-aurora',
+    id: 'wave-spring-garden',
     kind: 'wave',
-    key: 'plus.welcome.look.aurora',
-    picture: waveAurora,
+    key: 'plus.welcome.look.springGarden',
+    picture: springGarden,
   },
   meter: {
-    id: 'meter-studio-led',
+    id: 'meter-cathedral',
     kind: 'meter',
-    key: 'plus.welcome.look.studioLed',
-    picture: meterStudioLed,
+    key: 'plus.welcome.look.cathedral',
+    picture: cathedral,
   },
 } as const;
 
@@ -139,9 +140,9 @@ const MOSAIC = [
 
 /** The offer's fan, left to right: a theme, a scene, a knob. */
 const FAN = [
-  { key: 'theme', picture: jadeTemple, className: 'is-theme' },
+  { key: 'theme', picture: cardTable, className: 'is-theme' },
   { key: 'scene', picture: WALL[0].picture, className: undefined },
-  { key: 'knob', picture: chronograph, className: 'is-knob' },
+  { key: 'knob', picture: jukebox, className: 'is-knob' },
 ] as const;
 
 /**

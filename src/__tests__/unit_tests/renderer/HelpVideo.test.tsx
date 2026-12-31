@@ -52,7 +52,7 @@ const playTo = (video: HTMLVideoElement, seconds: number) => {
   paint();
 };
 const openFilm = () => {
-  const { container } = render(<HelpFilm id="walkthrough" />);
+  const { container } = render(<HelpFilm id="how-it-works" />);
   fireEvent.click(screen.getByRole('button'));
   const video = container.querySelector('video');
   if (!video) {
@@ -72,12 +72,12 @@ const trackOf = (video: HTMLVideoElement) => {
   return track;
 };
 
-it('places one walkthrough in the first chapter, with no old tutorial card beside it', () => {
+it('places one introduction film in the first chapter, with no older card beside it', () => {
   const topic = HELP_CHAPTERS.find((chapter) => chapter.id === 'start');
   if (!topic) {
     throw new Error('Help has no first chapter');
   }
-  expect(HELP_FILMS.start).toEqual(['walkthrough']);
+  expect(HELP_FILMS.start).toEqual(['how-it-works']);
   const { container } = render(
     <HelpChapter
       chapter={{
@@ -91,7 +91,7 @@ it('places one walkthrough in the first chapter, with no old tutorial card besid
       onEnlarge={() => undefined}
     />,
   );
-  expect(container.querySelectorAll('[data-film="walkthrough"]')).toHaveLength(
+  expect(container.querySelectorAll('[data-film="how-it-works"]')).toHaveLength(
     1,
   );
   expect(container.querySelector('.help-video')).toBeNull();
@@ -101,22 +101,22 @@ it('keeps a bundled poster and fetches neither film nor track before Play', () =
   // The poster is drawn only near the reader; the setup's observer never
   // reports, so this one says the film is in view.
   const observer = installWatchingObserver();
-  const { container } = render(<HelpFilm id="walkthrough" />);
+  const { container } = render(<HelpFilm id="how-it-works" />);
   observer.comeNear();
   observer.restore();
   expect(container.querySelector('video')).toBeNull();
   expect(container.querySelector('track')).toBeNull();
   const poster = container.querySelector('img');
-  expect(poster).toHaveAttribute('src', FILM_POSTERS.walkthrough);
+  expect(poster).toHaveAttribute('src', FILM_POSTERS['how-it-works']);
   expect(poster?.getAttribute('src')).not.toMatch(/^https?:/);
   fireEvent.click(screen.getByRole('button'));
   const video = container.querySelector('video');
-  expect(video).toHaveAttribute('src', featureFilmUrl('walkthrough', 'en'));
+  expect(video).toHaveAttribute('src', featureFilmUrl('how-it-works', 'en'));
   expect(video).toHaveAttribute('controls');
   expect(video).toHaveAttribute('crossorigin', 'anonymous');
   expect(video?.querySelector('track')).toHaveAttribute(
     'src',
-    'https://fluideq.com/video/whatsnew/walkthrough.en.vtt',
+    'https://fluideq.com/video/whatsnew/how-it-works.en.vtt',
   );
 });
 
@@ -129,11 +129,11 @@ const say = (track: HTMLTrackElement, text: string) => {
   fireEvent(track, new Event('cuechange'));
 };
 
-it('says the site’s words under the walkthrough, never a line of its own', () => {
+it('says the site’s words under the introduction, never a line of its own', () => {
   const { video, subtitle } = openFilm();
   fireEvent.playing(video);
-  const [name] = FEATURE_FILMS.walkthrough.cues;
-  expect(filmCueAt(FEATURE_FILMS.walkthrough.cues, name.from)).toBe(name);
+  const [name] = FEATURE_FILMS['how-it-works'].cues;
+  expect(filmCueAt(FEATURE_FILMS['how-it-works'].cues, name.from)).toBe(name);
   playTo(video, (name.from + name.to) / 2);
   // Until the site says something the line holds the film's name, as it did
   // before Play: its one cue is never said as a line.
@@ -143,37 +143,41 @@ it('says the site’s words under the walkthrough, never a line of its own', () 
   expect(subtitle()).not.toHaveTextContent(en['tour.walkthrough.title']);
 });
 
-it('plays the old tutorial with its own captions if the walkthrough is unavailable, then offers a fresh retry if both fail', () => {
+it('plays the walkthrough with its own captions while the introduction is not on the site, then offers a fresh retry if both fail', () => {
   const { video, subtitle, container } = openFilm();
-  fireEvent.playing(video);
-  say(trackOf(video), 'The walkthrough’s own line');
-  expect(subtitle()).toHaveTextContent('The walkthrough’s own line');
   fireEvent.error(video);
   expect(video).toHaveAttribute(
     'src',
-    'https://fluideq.com/video/first-steps.mp4',
+    'https://fluideq.com/video/whatsnew/walkthrough.en.mp4',
   );
   const track = trackOf(video);
   expect(track).toHaveAttribute('kind', 'captions');
   expect(track).toHaveAttribute(
     'src',
-    'https://fluideq.com/video/first-steps.en.vtt',
+    'https://fluideq.com/video/whatsnew/walkthrough.en.vtt',
   );
-  say(track, 'The tutorial’s own line');
-  expect(subtitle()).toHaveTextContent('The tutorial’s own line');
-  expect(subtitle()).not.toHaveTextContent('The walkthrough’s own line');
+  say(track, 'The walkthrough’s own line');
+  expect(subtitle()).toHaveTextContent('The walkthrough’s own line');
   fireEvent.error(video);
   expect(screen.getByRole('status')).toHaveTextContent(en['help.video.failed']);
   fireEvent.click(screen.getByRole('button', { name: en['help.video.retry'] }));
   expect(container.querySelector('video')).not.toBe(video);
   expect(container.querySelector('video')).toHaveAttribute(
     'src',
-    featureFilmUrl('walkthrough', 'en'),
+    featureFilmUrl('how-it-works', 'en'),
   );
   expect(container.querySelector('track')).toHaveAttribute(
     'src',
-    'https://fluideq.com/video/whatsnew/walkthrough.en.vtt',
+    'https://fluideq.com/video/whatsnew/how-it-works.en.vtt',
   );
+});
+
+it('offers a retry, not the older film, when the introduction is cut off half way', () => {
+  const { video, container } = openFilm();
+  fireEvent.playing(video);
+  fireEvent.error(video);
+  expect(container.querySelector('video')).toBeNull();
+  expect(screen.getByRole('status')).toHaveTextContent(en['help.video.failed']);
 });
 
 it.each(['es', 'ja'] as const)(
@@ -182,7 +186,7 @@ it.each(['es', 'ja'] as const)(
     window.localStorage.setItem('fluideq.locale', locale);
     const { container } = render(
       <I18nProvider>
-        <HelpFilm id="walkthrough" />
+        <HelpFilm id="how-it-works" />
       </I18nProvider>,
     );
     const note = translate(locale, 'tour.film.englishAudio');
@@ -192,7 +196,7 @@ it.each(['es', 'ja'] as const)(
     expect(screen.getByRole('button')).toHaveTextContent(note);
     fireEvent.click(screen.getByRole('button'));
     const video = container.querySelector('video');
-    expect(video).toHaveAttribute('src', featureFilmUrl('walkthrough', 'en'));
+    expect(video).toHaveAttribute('src', featureFilmUrl('how-it-works', 'en'));
     expect(container.querySelector('figcaption')).toHaveTextContent(note);
   },
 );

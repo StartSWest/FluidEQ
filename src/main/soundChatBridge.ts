@@ -44,6 +44,12 @@ const soundChatBridge = {
     ipcRenderer.invoke('sound-set-put', set),
   soundSetRead: (id: string): Promise<ISoundSongSet | undefined> =>
     ipcRenderer.invoke('sound-set-read', id),
+  /**
+   * The request for the member's own AI, as that AI may have it: a song from
+   * another player by its note, never its id (`soundSongNotes.ts`).
+   */
+  soundRequestForAi: (request: string): Promise<string | undefined> =>
+    ipcRenderer.invoke('sound-request-for-ai', request),
   /** Who has the output and who waits for it (`outputLock.ts`). */
   soundOutputTurn: (): Promise<ISoundOutputTurn> =>
     ipcRenderer.invoke('sound-output-lock-read'),

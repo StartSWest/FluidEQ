@@ -15,7 +15,9 @@ import {
   featureFilmUrl,
   filmCueAt,
 } from 'renderer/components/featureTour/featureFilms';
+import { INTRO_FILM } from 'renderer/components/featureTour/walkthroughFilm';
 import FILM_POSTERS from 'renderer/components/featureTour/filmPosters';
+import { I18nProvider } from 'renderer/utils/I18nContext';
 import { LOCALES, loadLocale, translate } from 'common/i18n';
 import en from 'common/i18n/en';
 
@@ -180,22 +182,22 @@ it('says so when the site cannot send the film, and its key puts the slide back 
   expect(watchKey()).toHaveFocus();
 });
 
-describe('the walkthrough, whose subtitles are the site’s', () => {
-  const { walkthrough } = FEATURE_FILMS;
+describe('the introduction, whose subtitles are the site’s', () => {
+  const intro = FEATURE_FILMS[INTRO_FILM];
   const captionTrack = (video: HTMLVideoElement) =>
     video.querySelector('track') as HTMLTrackElement;
 
-  it('plays from the same link as ever and asks for its words beside it, across origins', () => {
-    render(<FeatureFilm id="walkthrough">{drawing}</FeatureFilm>);
+  it('plays from an address of its own and asks for its words beside it, across origins', () => {
+    render(<FeatureFilm id={INTRO_FILM}>{drawing}</FeatureFilm>);
     const { video } = openFilm();
-    // The link every published version plays: a new take replaces the file.
+    // Not the walkthrough's, which every published version goes on playing.
     expect(video.getAttribute('src')).toBe(
-      'https://fluideq.com/video/whatsnew/walkthrough.en.mp4',
+      'https://fluideq.com/video/whatsnew/how-it-works.en.mp4',
     );
     const track = captionTrack(video);
     expect(track).toHaveAttribute('kind', 'captions');
     expect(track.getAttribute('src')).toBe(
-      'https://fluideq.com/video/whatsnew/walkthrough.en.vtt',
+      'https://fluideq.com/video/whatsnew/how-it-works.en.vtt',
     );
     expect(track).toHaveAttribute('default');
     // Without it the browser refuses a track from another origin.
@@ -205,11 +207,11 @@ describe('the walkthrough, whose subtitles are the site’s', () => {
   });
 
   it('draws none of the app’s words over it, and says the site’s line as it starts', () => {
-    render(<FeatureFilm id="walkthrough">{drawing}</FeatureFilm>);
+    render(<FeatureFilm id={INTRO_FILM}>{drawing}</FeatureFilm>);
     const { dialog, video } = openFilm();
     fireEvent.playing(video);
     const subtitle = () => dialog.querySelector('.feature-film__subtitle');
-    const [name] = walkthrough.cues;
+    const [name] = intro.cues;
     playTo(video, (name.from + name.to) / 2);
     paint();
     // Its one cue is its name, never a line: the take's words are its own.
@@ -229,17 +231,17 @@ describe('the walkthrough, whose subtitles are the site’s', () => {
   });
 
   it('asks for the reader’s language first and falls back to the English the voice speaks', () => {
-    expect(featureFilmCaptionUrls('walkthrough', 'de')).toEqual([
-      'https://fluideq.com/video/whatsnew/walkthrough.de.vtt',
-      'https://fluideq.com/video/whatsnew/walkthrough.en.vtt',
+    expect(featureFilmCaptionUrls(INTRO_FILM, 'de')).toEqual([
+      'https://fluideq.com/video/whatsnew/how-it-works.de.vtt',
+      'https://fluideq.com/video/whatsnew/how-it-works.en.vtt',
     ]);
     // The film is voiced in English alone, so German never asks for a
     // German film; English readers ask once.
-    expect(featureFilmUrl('walkthrough', 'de')).toBe(
-      'https://fluideq.com/video/whatsnew/walkthrough.en.mp4',
+    expect(featureFilmUrl(INTRO_FILM, 'de')).toBe(
+      'https://fluideq.com/video/whatsnew/how-it-works.en.mp4',
     );
-    expect(featureFilmCaptionUrls('walkthrough', 'en')).toEqual([
-      'https://fluideq.com/video/whatsnew/walkthrough.en.vtt',
+    expect(featureFilmCaptionUrls(INTRO_FILM, 'en')).toEqual([
+      'https://fluideq.com/video/whatsnew/how-it-works.en.vtt',
     ]);
   });
 
@@ -251,55 +253,118 @@ describe('the walkthrough, whose subtitles are the site’s', () => {
   });
 });
 
-describe('a film with a stand-in, while it is not on the site', () => {
-  const { walkthrough } = FEATURE_FILMS;
+describe('the introduction, before and after it is on the site', () => {
+  const SITE = 'https://fluideq.com/video/whatsnew';
+  beforeAll(() => loadLocale('de'));
+  afterEach(() => window.localStorage.clear());
 
-  it('plays the stand-in in its place, with its own captions and none of the film’s lines', () => {
-    const { standIn } = walkthrough;
-    if (!standIn) {
-      throw new Error('the walkthrough has no stand-in');
-    }
-    render(<FeatureFilm id="walkthrough">{drawing}</FeatureFilm>);
-    const { dialog, video } = openFilm();
-    fireEvent.error(video);
-
-    // The tutorial, not a notice: Watch plays something.
-    expect(video).toHaveAttribute('src', standIn.src);
-    expect(video.getAttribute('src')).toBe(
-      'https://fluideq.com/video/first-steps.mp4',
+  /** Opens the film as a German reader, whose subtitles are a file of their own. */
+  const openInGerman = () => {
+    window.localStorage.setItem('fluideq.locale', 'de');
+    render(
+      <I18nProvider>
+        <FeatureFilm id={INTRO_FILM}>{drawing}</FeatureFilm>
+      </I18nProvider>,
     );
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: new RegExp(translate('de', 'tour.film.watch')),
+      }),
+    );
+    const dialog = screen.getByRole('dialog');
+    const video = dialog.querySelector('video');
+    if (!video) {
+      throw new Error('the film did not open');
+    }
+    return { dialog, video };
+  };
+  /** The site's answer to each address, until it sends one or all are refused. */
+  const answer = (
+    video: HTMLVideoElement,
+    isThere: (url: string) => boolean,
+  ) => {
+    const asked: string[] = [];
+    for (;;) {
+      const src = video.getAttribute('src') ?? '';
+      if (asked.includes(src)) {
+        return { asked, played: undefined };
+      }
+      asked.push(src);
+      if (isThere(src)) {
+        fireEvent.playing(video);
+        return { asked, played: src };
+      }
+      fireEvent.error(video);
+    }
+  };
+  const captions = (video: HTMLVideoElement) =>
+    video.querySelector('track')?.getAttribute('src');
+
+  it('not uploaded yet: plays the walkthrough, with the walkthrough’s subtitles in the reader’s language', () => {
+    const { dialog, video } = openInGerman();
+    // Its own subtitles are refused too, before the film is: the count of
+    // refusals must not be carried over to the walkthrough's.
+    const own = video.querySelector('track');
+    act(() => {
+      own?.dispatchEvent(new Event('error'));
+    });
+    expect(captions(video)).toBe(`${SITE}/how-it-works.en.vtt`);
+
+    const { asked, played } = answer(video, (url) =>
+      url.includes('/walkthrough.'),
+    );
+    expect(asked).toEqual([
+      `${SITE}/how-it-works.en.mp4`,
+      `${SITE}/walkthrough.en.mp4`,
+    ]);
+    expect(played).toBe(`${SITE}/walkthrough.en.mp4`);
     expect(screen.queryByRole('status')).toBeNull();
-    const track = video.querySelector('track');
-    expect(track).toHaveAttribute('kind', 'captions');
-    expect(track).toHaveAttribute('src', standIn.captions);
     expect(video).toHaveAttribute('crossorigin', 'anonymous');
 
-    // The walkthrough's lines would be another film's words over this one.
-    fireEvent.playing(video);
-    const [intro] = walkthrough.cues;
-    playTo(video, (intro.from + intro.to) / 2);
-    paint();
-    const subtitle = dialog.querySelector('.feature-film__subtitle');
-    expect(subtitle).toBeEmptyDOMElement();
-
-    // Its own captions are said there instead, as each one starts.
+    const track = video.querySelector('track');
+    expect(track).toHaveAttribute('src', `${SITE}/walkthrough.de.vtt`);
+    expect(track).toHaveAttribute('srclang', 'de');
     Object.defineProperty(track, 'track', {
-      value: { mode: 'hidden', activeCues: [{ text: 'In a few minutes,' }] },
+      value: { mode: 'hidden', activeCues: [{ text: 'Das ist FluidEQ.' }] },
     });
     act(() => {
       track?.dispatchEvent(new Event('cuechange'));
     });
-    expect(subtitle).toHaveTextContent('In a few minutes,');
+    expect(dialog.querySelector('.feature-film__subtitle')).toHaveTextContent(
+      'Das ist FluidEQ.',
+    );
+    // A language the site has no walkthrough subtitles for reads the English.
+    act(() => {
+      track?.dispatchEvent(new Event('error'));
+    });
+    expect(captions(video)).toBe(`${SITE}/walkthrough.en.vtt`);
   });
 
-  it('says it cannot play only once the stand-in cannot either', () => {
-    render(<FeatureFilm id="walkthrough">{drawing}</FeatureFilm>);
-    const { video } = openFilm();
-    fireEvent.error(video);
-    expect(screen.queryByRole('status')).toBeNull();
-    fireEvent.error(video);
+  it('uploaded: plays the introduction with its own subtitles and never asks for the walkthrough', () => {
+    const { video } = openInGerman();
+    const { asked, played } = answer(video, () => true);
+    expect(played).toBe(`${SITE}/how-it-works.en.mp4`);
+    expect(asked).toHaveLength(1);
+    expect(captions(video)).toBe(`${SITE}/how-it-works.de.vtt`);
+  });
+
+  it('no network: asks for both once, then says it cannot play', () => {
+    const { video } = openInGerman();
+    const { asked, played } = answer(video, () => false);
+    expect(played).toBeUndefined();
+    expect(asked).toHaveLength(2);
     expect(screen.getByRole('status')).toHaveTextContent(
-      en['tour.film.unavailable'],
+      translate('de', 'tour.film.unavailable'),
+    );
+  });
+
+  it('cut off half way: says so, and does not start the walkthrough instead', () => {
+    const { video } = openInGerman();
+    fireEvent.playing(video);
+    fireEvent.error(video);
+    expect(video).toHaveAttribute('src', `${SITE}/how-it-works.en.mp4`);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      translate('de', 'tour.film.unavailable'),
     );
   });
 });
@@ -325,7 +390,7 @@ describe('every film in the catalogue', () => {
   );
 });
 
-describe('the walkthrough’s name', () => {
+describe('the introduction’s name', () => {
   beforeAll(() =>
     Promise.all(LOCALES.map((locale) => loadLocale(locale.code))),
   );
@@ -333,7 +398,7 @@ describe('the walkthrough’s name', () => {
   it.each(LOCALES.map((locale) => locale.code))(
     'names no version in %s, so a new take at the same link never contradicts it',
     (locale) => {
-      const { cues, spokenCaptions } = FEATURE_FILMS.walkthrough;
+      const { cues, spokenCaptions } = FEATURE_FILMS[INTRO_FILM];
       expect(spokenCaptions).toBe(true);
       expect(cues).toHaveLength(1);
       const name = translate(locale, cues[0].key);

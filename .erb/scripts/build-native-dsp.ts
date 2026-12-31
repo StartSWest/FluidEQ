@@ -32,6 +32,12 @@ import {
 import path from 'path';
 import { brotliDecompressSync } from 'zlib';
 import { writeDevelopmentIdentity } from './lighting-identity';
+import {
+  askingForRuntime,
+  missingRuntime,
+  RUNTIME_DLLS,
+  shippedPrograms,
+} from './native-runtime';
 import { newestVersionDir } from './versionDirs';
 
 const ROOT = path.join(__dirname, '..', '..');
@@ -86,15 +92,6 @@ const visualStudioRoot = (): string | undefined => {
   const install = found.stdout?.trim().split(/\r?\n/)[0];
   return install && existsSync(install) ? install : undefined;
 };
-
-/**
- * `audiodg.exe` needs these beside `FluidEQ-Engine.dll` because the effect is
- * linked `/MD` — against the shared C++ runtime rather than a static one —
- * and audiodg.exe searches its own directory and the system directory,
- * never ours. A machine without the matching Visual C++ Redistributable
- * installed fails to load the effect with nothing on screen to say why.
- */
-const CRT_DLLS = ['msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'];
 
 /** The `Microsoft.VC*.CRT` folder under one `Redist\MSVC\<version>\x64`. */
 const crtFolderUnder = (x64Dir: string): string | undefined => {
@@ -152,15 +149,18 @@ const crtRedistDir = (vsRoot: string): string | undefined => {
 };
 
 /**
- * Copies the three CRT DLLs into `native/.build/bin` so the helper's
+ * Copies the C++ runtime (`RUNTIME_DLLS`) into `native/.build/bin` so the helper's
  * `install` command — which copies every `*.dll` beside itself into
  * `%ProgramFiles%\FluidEQ Engine\` — ships them with the app. Copied only
- * when missing or stale: rebuilding the DSP host should not rewrite three
- * files that have not changed on every run.
+ * when missing or stale: rebuilding the DSP host should not rewrite files
+ * that have not changed on every run.
  *
- * Fails loudly rather than skipping: an engine shipped without its runtime
- * fails to load inside audiodg.exe with nothing in the app's own log, because
- * the failure happens before the effect's own logging code ever runs.
+ * They are for ONNX Runtime, the voice library: Microsoft builds it against
+ * the shared C++ runtime, which Windows does not come with. The programs built
+ * here carry theirs inside (`native/CMakeLists.txt`).
+ *
+ * Fails loudly rather than skipping: without them the library does not load on
+ * a machine that has no other program's, and the voice cleaner is simply gone.
  */
 const copyCrtDlls = (vsRoot: string): void => {
   const sourceDir = crtRedistDir(vsRoot);
@@ -171,16 +171,16 @@ const copyCrtDlls = (vsRoot: string): void => {
         'VC',
         'Redist',
         'MSVC',
-      )}. audiodg.exe needs ${CRT_DLLS.join(
+      )}. ONNX Runtime needs ${RUNTIME_DLLS.join(
         ', ',
-      )} beside the engine DLL, or it fails to load with nothing to say why.`,
+      )} beside it, or it does not load with nothing to say why.`,
     );
     return;
   }
 
   const binDir = path.join(BUILD_DIR, 'bin');
   mkdirSync(binDir, { recursive: true });
-  for (const name of CRT_DLLS) {
+  for (const name of RUNTIME_DLLS) {
     const source = path.join(sourceDir, name);
     if (!existsSync(source)) {
       fail(`${source} does not exist; cannot ship ${name} with the engine`);
@@ -196,6 +196,49 @@ const copyCrtDlls = (vsRoot: string): void => {
     }
     copyFileSync(source, target);
     console.log(`native dsp build: copied ${name} from ${sourceDir}`);
+  }
+};
+
+/**
+ * No program of ours asks for the C++ runtime, and what does has it beside it.
+ *
+ * Read from the programs themselves, after the build: one library linked
+ * another way, or one line of C++, changes what they need, and the machine
+ * that built them always has it. What an earlier build left in the folder is
+ * not shipped and is not looked at.
+ */
+const checkRuntimeShips = (vsRoot: string): void => {
+  const binDir = path.join(BUILD_DIR, 'bin');
+  const redistributable = crtRedistDir(vsRoot) ?? '';
+  const shipped = shippedPrograms(
+    JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')),
+  );
+  const ours = shipped.filter((name) => existsSync(path.join(binDir, name)));
+  if (ours.length === 0) {
+    fail('package.json names none of the programs in the build folder');
+  }
+  const asking = askingForRuntime(binDir, ours, redistributable);
+  if (asking.length > 0) {
+    fail(
+      `these ask Windows for the C++ runtime instead of carrying it: ${asking
+        .map(({ program, asked }) => `${program} (${asked.join(', ')})`)
+        .join(
+          '; ',
+        )}. In somebody else's process Windows may give them an old ` +
+        `copy that faults them (native/CMakeLists.txt, issue 113).`,
+    );
+  }
+  const missing = missingRuntime(binDir, ['onnxruntime.dll'], redistributable);
+  if (missing.length > 0) {
+    fail(
+      `the C++ runtime that ships is short of what the programs ask for: ${missing
+        .map(
+          ({ program, missing: names }) =>
+            `${program} needs ${names.join(', ')}`,
+        )
+        .join('; ')}. Add it to RUNTIME_DLLS (native-runtime.ts), to ` +
+        `shipped_dlls.cmake, to setup/main.cpp and to package.json.`,
+    );
   }
 };
 
@@ -438,6 +481,9 @@ if (isWindows) {
 }
 
 run(tools, ['--build', BUILD_DIR, '--config', 'Release']);
+if (isWindows) {
+  checkRuntimeShips(tools.vsRoot);
+}
 
 if (shouldTest || shouldMusicTest) {
   // After the build, not before: nothing but the tests reads the corpus, so an
@@ -535,6 +581,12 @@ if (isWindows) {
   const volumeWatchPath = path.join(BUILD_DIR, 'bin', 'FluidEQ-Volume.exe');
   if (!existsSync(volumeWatchPath)) {
     fail(`the system volume helper was not produced at ${volumeWatchPath}`);
+  }
+  // The sound core, packaged beside them: without it the engine's line is
+  // held by a process that a window being put away could one day take along.
+  const soundCorePath = path.join(BUILD_DIR, 'bin', 'FluidEQ-Core.exe');
+  if (!existsSync(soundCorePath)) {
+    fail(`the sound core was not produced at ${soundCorePath}`);
   }
   // The output watcher, packaged beside them: without it the app hears of a
   // headset plugged in only when its window is next come back to.

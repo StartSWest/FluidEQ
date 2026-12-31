@@ -320,6 +320,73 @@ const retire = async () => {
   scope.postMessage({ kind: 'retired' });
 };
 
+/**
+ * THE WINDOW PUT AWAY, AND THE SCENE'S HOLD ON THE GRAPHICS CARD WITH IT.
+ *
+ * `idle` gives back what the next frame makes again, and keeps the program,
+ * with its textures and a world's models: a window only covered is back with
+ * a click. Minimised or in the tray is for hours, and all of that stayed on
+ * the card for nobody (Ivan, 2026-12-27: "when setting a plus scene and
+ * minimising it needs to release that graphics memory too"). So it goes: 770
+ * of the 870 MB a page put on the card were Windows' again within six
+ * seconds of being let go of, with the thread, its context and its canvas
+ * all kept.
+ *
+ * Kept, because they are the picture: a window comes back on the last frame
+ * its page painted, and a canvas whose context has gone is a white hole in it
+ * (`docs/rules/ui-work.md`, "What nobody sees"). The scene is built again as
+ * the window comes back, from what the card keeps compiled, and takes over
+ * from that picture where it left off: its clock stood still.
+ */
+let isPutAway = false;
+
+const letGoOfCard = async () => {
+  // A build under way ends first: it has the program that would be let go.
+  await Promise.all(running);
+  if (!isPutAway) {
+    return;
+  }
+  program?.dispose();
+  program = undefined;
+  freeFrameResources();
+  // Said to the driver now: with nothing more to draw, it would be told with
+  // the next frame, which is the one that comes when the window is back.
+  gl?.flush();
+};
+
+const putAway = () => {
+  isPutAway = true;
+  stopPacing();
+  letGoOfCard().catch((error) => {
+    scope.postMessage({
+      kind: 'error',
+      log: String(error),
+      error: workerErrorOf(error),
+    });
+  });
+};
+
+const comeBack = () => {
+  if (!isPutAway) {
+    return;
+  }
+  isPutAway = false;
+  // Nothing was let go of, or there is nothing to build it from or on: a
+  // context lost meanwhile brings its own restore.
+  if (program || !pack || !gl || gl.isContextLost()) {
+    return;
+  }
+  track(load(pack, unwatched)).then((result) => {
+    if (result.kind === 'compile' || result.kind === 'unavailable') {
+      scope.postMessage({
+        kind: 'error',
+        log: 'The scene could not be built again as the window came back.',
+      });
+    }
+    return undefined;
+  });
+};
+
 const attach = (target: OffscreenCanvas) => {
   canvas = target;
   gl = createSceneContext(target);
@@ -384,6 +451,9 @@ const attach = (target: OffscreenCanvas) => {
         await answered;
         ledger.restored();
         scope.postMessage({ kind: 'restored' });
+        if (isPutAway) {
+          await letGoOfCard();
+        }
         // Lost again while it was being built is no failure: that loss
         // brings its own restore, or the ledger's verdict that it is over.
       } else if (result.kind !== 'cancelled' && result.kind !== 'lost') {
@@ -404,7 +474,13 @@ const attach = (target: OffscreenCanvas) => {
  */
 const render = (request: TDrawRequest, now: number): TSceneWorkerReply => {
   if (!canvas || !gl || !program || gl.isContextLost()) {
-    return { kind: 'drawn', accent: 0, cost: { behind: 0 }, skipped: true };
+    return {
+      kind: 'drawn',
+      accent: 0,
+      cost: { behind: 0 },
+      skipped: true,
+      unbuilt: true,
+    };
   }
   const { width, height, clip, output, finish } = request;
   clock ??= createSceneGpuClock(gl);
@@ -677,10 +753,20 @@ scope.onmessage = ({ data }) => {
     deafen();
     return;
   }
+  if (data.kind === 'put-away') {
+    putAway();
+    return;
+  }
+  if (data.kind === 'come-back') {
+    comeBack();
+    return;
+  }
   if (data.kind === 'load') {
     track(load(data.pack, data.unwatched)).then((result) => {
       scope.postMessage({ kind: 'loaded', id: data.id, result });
-      return undefined;
+      // A look changed with the window put away is built, so the page knows
+      // that it can be, and not kept.
+      return isPutAway ? letGoOfCard() : undefined;
     });
     return;
   }

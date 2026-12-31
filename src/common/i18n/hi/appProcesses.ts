@@ -47,6 +47,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': 'गेम सूचना',
   'app.processes.what.gameCard':
     'डेस्कटॉप पर दिखने वाली सूचना, जो बताती है कि गेम शुरू होते ही उसकी आवाज़ चालू हो गई, और गेम बंद करने पर आपकी संगीत वाली आवाज़ लौट आई। यह कुछ सेकंड दिखती है और अपने-आप बंद हो जाती है।',
+  'app.processes.name.awayCard': 'नज़र से बाहर वाला सवाल',
+  'app.processes.what.awayCard':
+    'डेस्कटॉप पर दिखने वाली सूचना, जो वीडियो या कराओके गाना बजते समय FluidEQ के नज़र से बाहर होने पर पूछती है कि उसे बजने दिया जाए या रोककर उसकी मेमोरी खाली की जाए। यह तब तक रहती है जब तक आप जवाब न दें या विंडो वापस न लाएँ।',
   'app.processes.name.ornaments': 'विंडो की सजावट',
   'app.processes.what.ornaments':
     'वे लाइटें और चित्र जो आपकी विंडो थीम विंडो के बाहर लगाती है।',
@@ -56,6 +59,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.outputs': 'आउटपुट निगरानी',
   'app.processes.what.outputs':
     'जब Windows बताता है कि कोई आउटपुट लगाया, हटाया या बदला गया, तो यह उसे सुनता है, ताकि FluidEQ की विंडो छिपी होने पर भी वह उस आउटपुट की प्रोफ़ाइल पर चला जाए। जब तक FluidEQ चलता है, यह भी चलता है।',
+  'app.processes.name.soundCore': 'साउंड कोर',
+  'app.processes.what.soundCore':
+    'जब तक FluidEQ चलता है, यह ऑडियो इंजन से आपकी साउंड लागू करवाता रहता है, चाहे विंडो कुछ भी कर रही हो, और अगर FluidEQ खुद ऐसा किए बिना बंद हो जाए तो हर आउटपुट से साउंड हटा देता है। जब तक FluidEQ चलता है, यह चलता रहता है।',
   'app.processes.name.mediaWatch': 'दूसरे ऐप का मीडिया',
   'app.processes.what.mediaWatch':
     'Spotify, कोई ब्राउज़र या दूसरा प्लेयर क्या बजा रहा है, यह पढ़ता है ताकि प्लेयर बार उसे दिखा और नियंत्रित कर सके। जब FluidEQ को इसकी ज़रूरत नहीं रहती, यह बंद हो जाता है।',

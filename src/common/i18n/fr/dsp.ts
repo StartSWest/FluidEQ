@@ -351,9 +351,9 @@ const dsp = {
   'dsp.eqPreset.export': 'Exporter',
   'dsp.chainSave.title': 'Enregistrer la chaîne DSP',
   'dsp.chainSave.hint':
-    'Enregistre tous les filtres et leur état dans un seul préréglage.',
+    'Enregistre les filtres, activés ou non, et la Courbe dans un seul préréglage. Le Normaliseur, le Master et le Fondu enchaîné ne sont pas enregistrés.',
   'dsp.chainShare.hint':
-    'Enregistre la chaîne complète dans un fichier à partager.',
+    'Enregistre les filtres et la Courbe dans un fichier à partager, sans le Normaliseur, le Master ni le Fondu enchaîné.',
   'dsp.chainImport.title': 'Importer une chaîne DSP',
   'dsp.chainImport.hint':
     'Collez un préréglage de chaîne DSP FluidEQ ou choisissez son fichier JSON.',

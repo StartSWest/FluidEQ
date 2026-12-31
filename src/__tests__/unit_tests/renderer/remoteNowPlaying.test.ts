@@ -26,6 +26,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 import type { IRemoteNowPlaying } from 'common/remoteAudio';
+import {
+  describeSystemForRemote,
+  nowPlayingWireKey,
+} from 'common/remoteNowPlaying';
+import type { ISystemMediaSnapshot } from 'main/systemMedia';
+import { sessionSource } from 'renderer/audio/useSystemMediaSource';
 import type { ITransportSource } from 'renderer/audio/transportSource';
 import type { TPlaybackOwner } from 'renderer/audio/playbackOwner';
 import {
@@ -67,6 +73,35 @@ describe('describeForRemote', () => {
     nudge: () => undefined,
     next: () => undefined,
   };
+
+  it('says of another program what main says of it while the page is let go', () => {
+    const reading: ISystemMediaSnapshot = {
+      app: 'Spotify.exe',
+      title: 'Song',
+      artist: ' Artist ',
+      isPlaying: true,
+      positionMs: 12_345.6,
+      durationMs: 200_000,
+      canNext: true,
+      canPrevious: false,
+      canSeek: true,
+      playing: ['Spotify.exe'],
+      coverId: '',
+    };
+    const readings: ISystemMediaSnapshot[] = [
+      reading,
+      { ...reading, artist: '', isPlaying: false, canSeek: false },
+      { ...reading, title: 'x'.repeat(400), artist: 'y'.repeat(400) },
+      { ...reading, durationMs: 0, positionMs: -1, canNext: false },
+      { ...reading, title: ' ' },
+    ];
+    readings.forEach((one) => {
+      const byThePage = describeForRemote(sessionSource(one, undefined));
+      const byMain = describeSystemForRemote(one);
+      expect(byMain).toEqual(byThePage);
+      expect(nowPlayingWireKey(byMain)).toBe(nowPlayingWireKey(byThePage));
+    });
+  });
 
   it('is nothing for an empty bar', () => {
     expect(describeForRemote(undefined)).toBeUndefined();

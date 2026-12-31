@@ -264,6 +264,8 @@ export interface IPlusApp {
   account: ISubscriptionAccount;
   /** What the lapse deleted, one list per deletion. */
   removed: string[][];
+  /** How often the gallery's kept previews were deleted. */
+  previewsDropped: { count: number };
   /** The pushes asked to listen, in order. */
   pushes: { watching: boolean }[];
   lines: string[];
@@ -367,6 +369,7 @@ export const startPlus = ({
     logger,
   });
   const removed: string[][] = [];
+  const previewsDropped = { count: 0 };
   const lapse = createSubscriptionLapse({
     accountId: () => state.identity?.id,
     ownership,
@@ -374,6 +377,9 @@ export const startPlus = ({
     remove: (lookIds) => {
       removed.push([...lookIds]);
       return lookIds.map((lookId) => ({ lookId, names: { en: lookId } }));
+    },
+    dropPreviews: () => {
+      previewsDropped.count += 1;
     },
     records,
     now,
@@ -401,6 +407,7 @@ export const startPlus = ({
     records,
     account,
     removed,
+    previewsDropped,
     pushes,
     lines,
     signIn: async (id = ACCOUNT_ID) => {

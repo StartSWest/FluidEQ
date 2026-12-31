@@ -4,14 +4,9 @@ Copyright (C) <2026>  <Ivan Carmenates Garcia>
 SPDX-License-Identifier: GPL-3.0-or-later
 */
 
-import {
-  DIALOGUE_PRESET_GROUPS,
-  IDialoguePreset,
-} from '../../common/dsp/dialoguePresets';
+import { DIALOGUE_PRESET_GROUPS } from '../../common/dsp/dialoguePresets';
 import {
   DIALOGUE_DEFAULTS,
-  dialogueHeadroomDb,
-  dialogueRoomDb,
   IDialogueSettings,
 } from '../../common/dsp/dialogueStage';
 import { DIALOGUE_CATALOGUE } from '../../common/dsp/stageCatalogues';
@@ -23,6 +18,7 @@ import { useTranslation } from '../utils/I18nContext';
 import RichPick, { IRichPickEntry } from '../widgets/RichPick';
 import DspBarIcon from './DspBarIcon';
 import { scopedGroups, useDspPresetScope } from './presetScope';
+import { dialogueFigures } from './stageFigures';
 import useStagePresets from './useStagePresets';
 
 interface IDspDialogueBarProps {
@@ -30,16 +26,6 @@ interface IDspDialogueBarProps {
   onChange: (next: IDialogueSettings) => void;
   onCommit: () => void;
 }
-
-/**
- * What a profile does, from its own numbers so it cannot go stale: how far
- * the rest steps back while a voice speaks, then how far over the voices
- * the loud moments may stand.
- */
-const profileHint = (preset: IDialoguePreset): string =>
-  `−${dialogueRoomDb(preset.settings.clarity, false).toFixed(1)} dB · +${dialogueHeadroomDb(
-    preset.settings.guard,
-  ).toFixed(1)} dB`;
 
 /** Dialogue's profiles on the picker every stage has. */
 const DspDialogueBar = ({
@@ -59,7 +45,7 @@ const DspDialogueBar = ({
       .map((preset) => ({
         id: preset.id,
         name: t(preset.labelKey as TranslationKey),
-        hint: profileHint(preset),
+        hint: dialogueFigures({ ...preset.settings, ai: false }),
         group,
         icon: (
           <VoicingIcon profileId={preset.id} className="rich-pick__glyph" />

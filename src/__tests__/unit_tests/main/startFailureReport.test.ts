@@ -12,7 +12,7 @@ import { LOCALES, loadLocale, translate } from '../../../common/i18n';
 jest.mock('electron', () => ({
   app: { getLocale: () => 'en', getPath: () => '' },
   BrowserWindow: jest.fn(),
-  clipboard: { writeText: jest.fn() },
+  clipboard: { writeText: jest.fn(() => Promise.resolve()) },
   shell: { openPath: jest.fn() },
 }));
 jest.mock('electron-log', () => ({

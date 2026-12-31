@@ -250,6 +250,17 @@ $dress-knob: 23px;
   display: none;
 }
 
+// In the free week it stays and stops calling: no light running round it, its
+// edge a plain line.
+.dress-key.is-calm {
+  font-weight: $weight-semibold;
+
+  &::before {
+    background: $card-edge;
+    animation: none;
+  }
+}
+
 @mixin dress-key-still {
   &::before,
   .dress-key__knob img {

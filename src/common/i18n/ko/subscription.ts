@@ -56,7 +56,7 @@ const subscription = {
 
   'subscription.sheet.eyebrow': '장면과 룩',
   'subscription.sheet.description':
-    '장면의 모든 장면(FluidEQ의 장면과 커뮤니티 장면)과 스토어의 룩(창 테마, DSP 스킨, 노브, 슬라이더, 그래프 스타일, 상단 파형, 미터)을 각각 Plus에 들어온 날부터.',
+    '장면의 모든 장면(FluidEQ의 장면과 커뮤니티 장면)과 Plus의 룩(창 테마, DSP 스킨, 노브, 슬라이더, 그래프 스타일, 상단 파형, 미터)을 각각 Plus에 들어온 날부터.',
   'subscription.sheet.heading': 'Plus가 있는 동안 모든 장면과 Plus의 룩',
   'subscription.sheet.lead':
     '장면은 여기서 그래프와 조명에, FluidWallpapers에서는 바탕 화면에 재생되고, 룩은 FluidEQ 자체를 꾸밉니다. 로그인하는 모든 컴퓨터에서.',
@@ -125,7 +125,7 @@ const subscription = {
     'FluidEQ와 FluidWallpapers에서 하나의 구독: 새 장면을 포함한 모든 장면과 룩(창 테마, DSP 스킨, 노브, 슬라이더, 그래프 스타일, 상단 파형, 미터)을 각각 Plus에 들어온 날부터.',
   'subscription.welcome.signIn': '로그인하고 Plus 가입',
   'subscription.welcome.trial':
-    'Plus가 처음인가요? {days}일 동안 무료로 써 보세요. 카드 없이.',
+    'Plus가 처음인가요? {days}일 동안 무료로 써 보세요. 카드가 필요 없고, 끝나도 요금이 청구되지 않습니다.',
   'subscription.renew': 'Plus 갱신',
   'subscription.pass.member': '회원',
   'subscription.pass.ending': '해지됨 · 그날까지는 계속 사용',
@@ -137,7 +137,7 @@ const subscription = {
   'subscription.trial.dialFree': '일 무료',
   'subscription.trial.title': 'Plus를 {days}일 무료로',
   'subscription.trial.lead':
-    '모든 장면과 Plus의 룩을 FluidEQ와 FluidWallpapers에서 일주일 내내.',
+    'Plus의 장면 40개와 룩 40개까지, FluidEQ와 FluidWallpapers에서 일주일 내내.',
   'subscription.trial.noCard': '카드 없음',
   'subscription.trial.noCardDetail': '입력할 것도 없고 결제도 없습니다.',
   'subscription.trial.ends': '그냥 끝납니다',
@@ -150,10 +150,10 @@ const subscription = {
   'subscription.trial.starting': '시작하는 중…',
   'subscription.trial.plans': '요금제 보기',
   'subscription.trial.once':
-    '무료 일주일은 계정당 한 번입니다. 시작하면 다음에 동의하게 됩니다:',
+    '무료 일주일은 한 사람당 한 번입니다. 시작하면 다음에 동의하게 됩니다:',
   'subscription.trial.startedTitle': '무료 일주일이 시작되었습니다',
   'subscription.trial.startedBody':
-    '{date}까지 모든 장면과 Plus의 룩을 사용할 수 있습니다. 요금은 청구되지 않습니다.',
+    '{date}까지 Plus의 장면 40개와 룩 40개까지 사용할 수 있습니다. 요금은 청구되지 않습니다.',
   'subscription.trial.explore': '장면 둘러보기',
   'subscription.trial.daysLeft': '무료 체험 · {count}일 남음',
   'subscription.trial.lastDay': '무료 체험 · 마지막 날',
@@ -163,7 +163,7 @@ const subscription = {
     '무료 일주일을 쓰는 중입니다. {date} 이후에도 Plus를 쓰려면 요금제를 고르세요.',
   'subscription.trial.reminderTitle': '무료 일주일이 {date}에 끝납니다',
   'subscription.trial.reminderBody':
-    '모든 장면과 Plus의 룩을 계속 쓰려면 Plus를 선택하세요. 아니면 그냥 끝나며 요금은 청구되지 않습니다.',
+    '모든 장면과 Plus의 룩을 쓰려면 Plus를 선택하세요. 아니면 그냥 끝나며 요금은 청구되지 않습니다.',
   'subscription.trial.reminderDismiss': '숨기기',
   'subscription.trial.endedTitle': '무료 일주일이 끝났습니다',
   'subscription.trial.endedBody':

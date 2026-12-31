@@ -49,6 +49,15 @@ void* load_symbol(VoiceModel& model, const char* name) {
 #endif
 }
 
+#if defined(_WIN32)
+std::wstring wide_path(const char* utf8) {
+  const int needed = MultiByteToWideChar(CP_UTF8, 0, utf8, -1, nullptr, 0);
+  std::wstring wide(needed > 0 ? static_cast<size_t>(needed) : 0, L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, utf8, -1, wide.data(), needed);
+  return wide;
+}
+#endif
+
 void close_library(VoiceModel& model) {
   if (model.library == nullptr) {
     return;
@@ -162,7 +171,12 @@ VoiceModel* load_model(const char* model_path, const char* runtime_path) {
     return nullptr;
   }
 #if defined(_WIN32)
-  model->library = LoadLibraryA(runtime_path);
+  // The library's own folder first: the runtime files it asks for ship beside
+  // it, and a plain load looks only beside the program, which in audiodg.exe is
+  // System32. Wide, because the path is UTF-8 and holds the user's own name.
+  model->library = LoadLibraryExW(
+      wide_path(runtime_path).c_str(), nullptr,
+      LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
 #else
   model->library = dlopen(runtime_path, RTLD_NOW | RTLD_LOCAL);
 #endif
@@ -199,12 +213,8 @@ VoiceModel* load_model(const char* model_path, const char* runtime_path) {
   }
 #if defined(_WIN32)
   if (ok) {
-    std::wstring wide;
-    const int needed =
-        MultiByteToWideChar(CP_UTF8, 0, model_path, -1, nullptr, 0);
-    wide.resize(needed > 0 ? static_cast<size_t>(needed) : 0);
-    MultiByteToWideChar(CP_UTF8, 0, model_path, -1, wide.data(), needed);
-    ok = ort_ok(api, api->CreateSession(model->env, wide.c_str(),
+    ok = ort_ok(api, api->CreateSession(model->env,
+                                        wide_path(model_path).c_str(),
                                         model->options, &model->session));
   }
 #else

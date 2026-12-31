@@ -187,6 +187,29 @@ void include_cannot_escape_or_loop() {
   CHECK(chain.bands.size() == 1);  // loop.txt read once
 }
 
+// Every account of the computer can write these files, and the audio service
+// opens what they name: a file on this computer, never a server's.
+void convolution_names_a_file_on_this_computer() {
+  std::printf("convolution names a file on this computer\n");
+  const auto path_of = [](const char* named) {
+    Files files;
+    files[L"C:\\cfg\\config.txt"] =
+        std::string("Convolution: ") + named + "\r\n";
+    return resolve_chain(L"C:\\cfg", {L"{aaaaaaaa-1111-2222-3333-444455556666}", L"X"},
+                         provider(files)).convolution_path;
+  };
+  CHECK(path_of("room.wav") == L"C:\\cfg\\room.wav");
+  CHECK(path_of("D:\\My rooms\\hall.wav") == L"D:\\My rooms\\hall.wav");
+  CHECK(path_of("d:/rooms/hall.wav") == L"d:/rooms/hall.wav");
+  for (const char* named :
+       {"\\\\server\\share\\hall.wav", "//server/share/hall.wav",
+        "\\\\?\\UNC\\server\\share\\hall.wav", "\\\\.\\pipe\\hall",
+        "\\??\\C:\\hall.wav", "\\rooms\\hall.wav", "C:hall.wav",
+        "..\\hall.wav", "1:\\hall.wav"}) {
+    CHECK(path_of(named).empty());
+  }
+}
+
 void include_depth_is_limited() {
   std::printf("include depth is limited\n");
   Files files;
@@ -593,6 +616,7 @@ int main() {
   rack_file_absence_means_no_rack();
   device_pattern_rules();
   include_cannot_escape_or_loop();
+  convolution_names_a_file_on_this_computer();
   include_depth_is_limited();
   filter_grammar();
   numbers_that_are_not_finite_are_refused();

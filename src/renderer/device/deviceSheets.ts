@@ -6,6 +6,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { TDeviceSheet } from './devicePaint';
 
+/** The sheets a device paints its groups on, and a way to give them all back. */
+export interface IDeviceSheets {
+  sheet: TDeviceSheet;
+  /**
+   * Lets go of every sheet that is kept. Each is emptied by its size, at
+   * once: one only forgotten is held until its thread next clears up, and a
+   * thread with nothing to draw does not.
+   */
+  shed: () => void;
+}
+
 /** No smaller sheet is made: a lamp's and a needle's are then the same. */
 const LEAST = 64;
 
@@ -19,9 +30,9 @@ export const sheetSide = (length: number): number =>
  * group as soon as one is done. One each, as large as the device, was a
  * hundred and twenty-eight of them for a curve that dims its columns.
  */
-const createDeviceSheets = (): TDeviceSheet => {
+const createDeviceSheets = (): IDeviceSheets => {
   const free = new Map<string, OffscreenCanvas[]>();
-  return (width, height) => {
+  const sheet: TDeviceSheet = (width, height) => {
     const [wide, high] = [sheetSide(width), sheetSide(height)];
     const size = `${wide}x${high}`;
     const kept = free.get(size) ?? [];
@@ -39,6 +50,18 @@ const createDeviceSheets = (): TDeviceSheet => {
         kept.push(canvas);
       },
     };
+  };
+  return {
+    sheet,
+    shed: () => {
+      free.forEach((kept) =>
+        kept.forEach((canvas) => {
+          canvas.width = 0;
+          canvas.height = 0;
+        }),
+      );
+      free.clear();
+    },
   };
 };
 

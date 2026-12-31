@@ -1,6 +1,6 @@
 # Leveling: songs, Auto normalize, the Maximizer platform, predicted levels
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **Live leveling in the engine knows which song is playing, and outlives
   its chain.** Windows re-locks an output's effect every time a stream starts,

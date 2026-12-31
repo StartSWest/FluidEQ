@@ -198,13 +198,13 @@ const plus = {
   'plus.welcome.scene.reefLight': 'リーフの光',
   'plus.welcome.scene.lanternLake': 'ランタンの湖',
   'plus.welcome.scene.prismBloom': 'プリズムの花',
-  'plus.welcome.look.jadeTemple': '翡翠の寺',
-  'plus.welcome.look.walnutValves': 'ウォルナットと真空管',
-  'plus.welcome.look.chronograph': 'クロノグラフ',
-  'plus.welcome.look.jadeHandle': '翡翠',
-  'plus.welcome.look.sakura': '桜',
-  'plus.welcome.look.aurora': 'オーロラ',
-  'plus.welcome.look.studioLed': 'スタジオ LED',
+  'plus.welcome.look.cardTable': 'カードテーブル',
+  'plus.welcome.look.lapisGold': 'ラピスと金',
+  'plus.welcome.look.jukebox': 'ジュークボックス',
+  'plus.welcome.look.springGarden': '春の庭',
+  'plus.welcome.look.kintsugi': '金継ぎ',
+  'plus.welcome.look.arcade': 'ゲームセンター',
+  'plus.welcome.look.cathedral': '大聖堂',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': 'FluidEQ のためのシーンとルック。',
@@ -215,7 +215,7 @@ const plus = {
     'FluidEQ のイコライザー、オーディオエフェクト、音楽再生、グラフの標準の見た目。登録しなくても使えます。',
   'plus.signedOut.account.title': '無料アカウントがあれば',
   'plus.signedOut.account.body':
-    'ストアでシーンとルックを入手（最初のシーンは無料）、スタジオで自分のシーンを作成できます。',
+    'Plus でシーンとルックを入手（最初のシーンは無料）、スタジオで自分のシーンを作成できます。',
   'plus.signedOut.create': '無料アカウントを作成',
   'plus.signedOut.createSub.one': 'シーンを{count}つ入手',
   'plus.signedOut.createSub.few': 'シーンを{count}つ入手',
@@ -223,10 +223,10 @@ const plus = {
   'plus.signedOut.createSub.other': 'シーンを{count}つ入手',
   'plus.signedOut.haveAccount': 'アカウントをお持ちですか？',
   'plus.signedOut.sceneGet': '{name}：入手するにはアカウントを作成してください',
-  'plus.signedOut.storeKinds': 'ストアにあるもの',
+  'plus.signedOut.storeKinds': 'Plus にあるもの',
   'plus.signedOut.gallery.title': 'FluidEQ とクリエイターによるシーン',
   'plus.signedOut.gallery.body':
-    '毎週新しいシーンが登場。ストアには新しいテーマ、スキン、コントロール、波形、メーターも。',
+    '毎週新しいシーンが登場。Plus には新しいテーマ、スキン、コントロール、波形、メーターも。',
   'plus.signedOut.studio.title': 'スタジオで自分のシーンを',
   'plus.signedOut.studio.body':
     '公開すると、誰かが有料クレジットで入手するたびに 0.5 クレジットを受け取れます。マーケットプレイスが始まるまでは 1 シーンにつき最大 3 クレジットです。',

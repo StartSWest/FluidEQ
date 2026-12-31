@@ -1,6 +1,6 @@
 # The engine inside Windows: where it lives, its folders, its setup helper, quitting
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **The engine DLL has to live outside the user profile.** `audiodg.exe` runs
   as LOCAL SERVICE, which has no read access anywhere under a user's own
@@ -17,6 +17,24 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   both services and waits on `NotifyServiceStatusChange`'s own signal that
   each one actually stopped — never a `Sleep` guessing how long that takes,
   which is the timer this project forbids everywhere else too.
+
+- **An administrator may change the values in a device's key, and neither
+  add a key to it nor delete one.** Under `MMDevices\Audio` Administrators
+  have "set value" and no "create subkey" or "delete". A device whose driver
+  registers no effects has no `FxProperties` at all, so from 2.6 every attach
+  to such a microphone failed with "Access denied (5)" (a HyperX QuadCast S,
+  issue 114) — and never on a PC where every device already has the key, which
+  is why nobody here saw it. `effects_key.cpp` makes the missing key, and only
+  a missing one, with `SeRestorePrivilege` and `REG_OPTION_BACKUP_RESTORE`:
+  no owner and no permission of the device changes, where Equalizer APO takes
+  the device over for good. The attach notes it (`backup\<guid>.made-key`) and
+  the detach deletes the key if nothing is left in it, by the same privilege
+  and `NtDeleteKey`, since `RegDeleteKeyEx` is refused even then. Its test
+  proves all of it only when elevated, and says so when it is not; the Windows
+  Sandbox has the same permissions on the same tree, so a made-up device there
+  shows the whole of it with a signed helper. Every key is opened relative to
+  its device's: `RegCreateKeyEx` given a whole path makes every missing key on
+  it, and with this privilege would make up a device Windows no longer has.
 
 - **Never write pids 5, 6 or 7 — only the composite lists, pids 13, 14, 15.**
   5/6/7 are the single-effect `FxProperties` values, and Windows only reads
@@ -36,13 +54,17 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   state back — the health check's flush does the EQ, and `App.tsx` republishes
   the rack, which the DSP page alone would only send once it was opened. The
   uninstaller does the same to both engines' roots (`NeutraliseEngineConfigs`).
-  End task, a crash or a power cut run none of that, so the FluidEQ Engine
-  also refuses to apply anything unless FluidEQ is alive: the app serves
-  `\\.\pipe\FluidEQ-Engine-Owner` from startup (`engineOwnerPipe.ts`, awaited
-  before the window exists) and the DLL holds one connection to it per
-  process (`owner_link.h`); the pipe breaking is the signal, no heartbeat.
-  The engine only looks for the pipe again when its config folder changes,
-  which is why the app writes `fluideq-owner.txt` there once it is serving.
+  End task and a crash run none of main's code, so the sound core does the
+  same reset when it hears main end (`sound-core.md`). A power cut runs
+  nothing at all, so the FluidEQ Engine also refuses to apply anything
+  unless FluidEQ is alive: the sound core serves
+  `\\.\pipe\FluidEQ-Engine-Owner` from startup (`soundCore/engineLine.ts`,
+  awaited before the window exists; main serves it itself only where the
+  core cannot run, `engineOwnerPipe.ts`) and the DLL holds one connection to
+  it per process (`owner_link.h`); the pipe breaking is the signal, no
+  heartbeat. The engine only looks for the pipe again when its config folder
+  changes, which is why the app writes `fluideq-owner.txt` there once the
+  line is held.
   Every DLL test serves that pipe (`OwnerPipe` in `dll_test_support.h`) — a
   new one that expects processing without it will only ever see pass-through.
 

@@ -127,6 +127,7 @@ const keys = {
   'keys.amp.grid': 'Cuadrícula',
   'keys.amp.home': 'Un deslizador, a su valor de origen',
   'keys.plus.scene': 'Escena anterior y siguiente',
+  'keys.plus.look': 'Look anterior y siguiente, en Viste tu FluidEQ',
   'keys.plus.send': 'Publicar lo que has escrito',
 };
 

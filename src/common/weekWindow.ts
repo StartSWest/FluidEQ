@@ -18,7 +18,11 @@ export const WEEK_WINDOW_KEEP = 'week-window-keep';
 export const WEEK_WINDOW_READ = 'week-window-read';
 /** The window as it is now, shown beside the kept one and stored nowhere. */
 export const WEEK_WINDOW_NOW = 'week-window-now';
-/** Lets the kept picture go. */
+/** Keeps the window from before the week, as the page had it when it began. */
+export const USUAL_WINDOW_KEEP = 'usual-window-keep';
+/** That one, for this account; `false` when there is none. */
+export const USUAL_WINDOW_READ = 'usual-window-read';
+/** Lets the kept pictures go. */
 export const WEEK_WINDOW_DROP = 'week-window-drop';
 
 /** The widest a kept picture is: the question shows it at half of this. */
@@ -30,6 +34,9 @@ export interface IWeekWindow {
   width: number;
   height: number;
 }
+
+/** More than a picture of the window ever weighs, as the page sends one. */
+export const WEEK_WINDOW_MAX_CHARS = 6_000_000;
 
 /** An account as the server names one. */
 export const WEEK_WINDOW_ACCOUNT =

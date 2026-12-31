@@ -2,6 +2,7 @@
 #include "capture_children.h"
 #include "playback_runtime.h"
 #include "replies.h"
+#include "../../common/inherited_pipes.h"
 #include "../../common/windows_audio_task.h"
 #include <array>
 #include <charconv>
@@ -35,6 +36,7 @@
 constexpr std::uint32_t kProtocolVersion = 2;
 
 int main(int argc, char** argv) {
+  feq::close_inherited_pipes();
   DWORD pid = 0;
   if (argc != 3 || std::string_view(argv[1]) != "--parent-pid") return 2;
   const std::string_view text(argv[2]);

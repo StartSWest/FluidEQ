@@ -1,13 +1,15 @@
 /**
  * @jest-environment jsdom
  *
- * The Store's shelves ask the server every time they open (Ivan, 2026-12-13,
+ * The Store's shelves ask main every time they open (Ivan, 2026-12-13,
  * over shelves that said "Looks are on their way" while the server was
  * selling seventeen knobs and sliders: "y nada que nada"). The listing used
  * to be asked once in the window's life, so a look put on sale while FluidEQ
  * was open stayed unlisted until a restart. And while they stay open they
  * ask again as the window comes back to the front (2026-12-15: "I choose
- * cathedral to enter now and still saying enters in plus on jan 13").
+ * cathedral to enter now and still saying enters in plus on jan 13"). They
+ * say they are the Store: main lets it have only a young copy of the listing
+ * (`lookStoreAsksLess.test.ts`).
  */
 
 import '@testing-library/jest-dom';
@@ -33,7 +35,12 @@ const answer = (listing: ILookListing[]): TLookStoreOutcome => ({
   store: { listing, packs: [], newer: [], plusMember: false },
 });
 
-const getLookStore = jest.fn<Promise<TLookStoreOutcome>, []>();
+const getLookStore = jest.fn<
+  Promise<TLookStoreOutcome>,
+  [have: string[], isInStore: boolean]
+>();
+/** What was asked, each as the Store or not. */
+const asked = () => getLookStore.mock.calls.map(([, isInStore]) => isInStore);
 
 beforeAll(() => {
   Object.defineProperty(window, 'electron', {
@@ -58,7 +65,7 @@ describe("the Store's shelves", () => {
       await screen.findByText(en['lookStore.coming.title']),
     ).toBeInTheDocument();
     // The first listener and the shelves opening share one question.
-    expect(getLookStore).toHaveBeenCalledTimes(1);
+    expect(asked()).toEqual([true]);
     first.unmount();
 
     // A knob goes on sale while the window stays open, the Store closed.
@@ -67,7 +74,7 @@ describe("the Store's shelves", () => {
     expect(
       (await screen.findAllByRole('button', { name: /Brass/ })).length,
     ).toBeGreaterThan(0);
-    expect(getLookStore).toHaveBeenCalledTimes(2);
+    expect(asked()).toEqual([true, true]);
     expect(
       screen.queryByText(en['lookStore.coming.title']),
     ).not.toBeInTheDocument();
@@ -90,7 +97,7 @@ describe("the Store's shelves", () => {
     getLookStore.mockResolvedValue(answer([]));
     const shelves = render(<StoreLooks place="knobs" />);
     await screen.findByText(en['lookStore.coming.title']);
-    expect(getLookStore).toHaveBeenCalledTimes(1);
+    expect(asked()).toEqual([true]);
 
     // Set elsewhere, in Fluid Admin: a knob goes on sale; back to FluidEQ.
     getLookStore.mockResolvedValue(answer([knob]));
@@ -100,7 +107,7 @@ describe("the Store's shelves", () => {
     expect(
       (await screen.findAllByRole('button', { name: /Brass/ })).length,
     ).toBeGreaterThan(0);
-    expect(getLookStore).toHaveBeenCalledTimes(2);
+    expect(asked()).toEqual([true, true]);
 
     // The Store closed: coming back asks nothing.
     shelves.unmount();

@@ -50,6 +50,9 @@ import MotionPicker from './MotionPicker';
 import ResetSettingsDialog from './ResetSettingsDialog';
 import EngineKeyDialog from './EngineKeyDialog';
 import StartupPicker from './StartupPicker';
+import OutOfSightDialog from './OutOfSightDialog';
+import OutOfSightRow from './OutOfSightRow';
+import { onOutOfSightRequest } from './outOfSightRequests';
 import '../styles/ActionsMenu.scss';
 
 /**
@@ -183,6 +186,8 @@ const ActionsMenu = ({
   // Held here rather than in the menu's panel, which is gone the moment the
   // row is pressed.
   const [isResetting, setResetting] = useState(false);
+  const [isChoosingAway, setChoosingAway] = useState(false);
+  useEffect(() => onOutOfSightRequest(() => setChoosingAway(true)), []);
   const [isPickingKey, setPickingKey] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -433,7 +438,7 @@ const ActionsMenu = ({
                 {t('app.menu.restartAudio')}
               </Item>
               {/* FluidEQ's power switch on a key held system-wide, so it works
-              from inside a game (`EngineKeySwitch`). */}
+              from inside a game (`main/engineKey.ts`). */}
               <Item icon="power" onSelect={run(() => setPickingKey(true))}>
                 {t('app.menu.engineKey')}
               </Item>
@@ -546,6 +551,10 @@ const ActionsMenu = ({
                 (2026-09-19). Nothing else in the app decides this: the answer
                 is Windows' own startup list for this person. */}
                 <StartupPicker />
+                {/* Beside it: what goes on from the window once the window is
+                put away, which is where FluidEQ spends the day on a machine
+                it starts with. */}
+                <OutOfSightRow onOpen={run(() => setChoosingAway(true))} />
                 <LanguagePicker />
               </div>
             </div>
@@ -572,6 +581,9 @@ const ActionsMenu = ({
       )}
       {isResetting && (
         <ResetSettingsDialog onClose={() => setResetting(false)} />
+      )}
+      {isChoosingAway && (
+        <OutOfSightDialog onClose={() => setChoosingAway(false)} />
       )}
       {isPickingKey && <EngineKeyDialog onClose={() => setPickingKey(false)} />}
     </div>

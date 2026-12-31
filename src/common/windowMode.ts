@@ -68,6 +68,20 @@ export const WINDOW_HIDE_FOR_SWITCH_CHANNEL = 'window-hide-for-switch';
 export const WINDOW_REVEAL_CHANNEL = 'window-reveal';
 
 /**
+ * Main's word that the other mode was asked for outside the page, in the
+ * tray's menu: `[mode]`. The page switches as its own switch does
+ * (`main/windowSwitch.ts`).
+ */
+export const WINDOW_SWITCH_CHANNEL = 'window-switch';
+
+/**
+ * Asked by the page with the player drawn and not yet shown: what the app it
+ * was has let go of is collected (`main/pageSweep.ts`), and answered once it
+ * is.
+ */
+export const WINDOW_SWEEP_CHANNEL = 'window-sweep';
+
+/**
  * The page's word that somebody can see it, and its first frame is drawn: main
  * raises the page's process over the work of other programs for as long as it
  * is seen. Everything that moves is drawn there, and at normal priority a busy
@@ -77,6 +91,101 @@ export const WINDOW_REVEAL_CHANNEL = 'window-reveal';
  * lowers it again by itself when nobody sees it.
  */
 export const WINDOW_SEEN_CHANNEL = 'window-seen';
+
+/**
+ * Main's word that the listener has put the window away, or has it back:
+ * `[isPutAway]`. Minimised, or closed to the tray; never a window another one
+ * covers, which they are back at with one click and many times an hour. What
+ * only draws lets go of what it draws with for as long as it is away
+ * (`renderer/shell/windowAway.ts`): Chromium calls a covered window hidden
+ * too, so the page cannot tell the two apart by itself.
+ */
+export const WINDOW_PUT_AWAY_CHANNEL = 'window-put-away';
+
+/**
+ * THE PAGE LET GO, AND HAD AGAIN (`main/windowPage.ts`, `main/sleeperPage.ts`,
+ * `renderer/shell/restPicture.ts`). A window put away with nothing to do has
+ * its page taken away and A SLEEPER put in its place: a page of a few lines
+ * that shows the picture of where the window was left and holds nothing of
+ * the app. Wanted again, the app's own address is loaded, and its page shows
+ * that same picture from its first frame until the app has drawn itself, so
+ * the window comes back as it was left and is alive a moment later.
+ *
+ * A PAGE OF ANOTHER ORIGIN, AND SO ANOTHER PROCESS. The sleeper used to be
+ * the app's own document, loaded again with a word in its address that kept
+ * it from starting. It weighed 97 MB for as long as it slept, against 16 for
+ * an empty page: Chromium keeps a process for a site, and the one that had
+ * held the whole app never gave back some 50 of them, with 30 more for
+ * reading the app's script without running it (measured 2026-12-27, a real
+ * Electron, the real card). For a page of no site at all Chromium starts a
+ * process of its own and ends the app's: 17 MB, four seconds after.
+ *
+ * The picture travels in the page's own storage (`common/restPicture.ts`):
+ * the page that is taken away keeps it, and the page loaded later, another
+ * process altogether, shows it before the app's script has been read.
+ */
+
+/** The sleeper's word that it listens: `[]`. Main answers with the picture. */
+export const WINDOW_REST_READY_CHANNEL = 'window-rest-ready';
+
+/** Main's answer to a sleeper that is to go on sleeping: `[picture]`, a data URL or ''. */
+export const WINDOW_REST_PICTURE_CHANNEL = 'window-rest-picture';
+
+/** The sleeper's word that its picture is in place: `[]`. Main then has it drawn. */
+export const WINDOW_REST_SHOWN_CHANNEL = 'window-rest-shown';
+
+/** The sleeper's word that it was seen or touched before main knew: `[]`. */
+export const WINDOW_WOKE_CHANNEL = 'window-woke';
+
+/**
+ * Main's word to the app's page, before it is taken away, to keep the
+ * picture for the page that will be loaded in its place when the window is
+ * wanted: `[picture]`, a data URL or '' for none.
+ */
+export const WINDOW_REST_KEEP_CHANNEL = 'window-rest-keep';
+
+/** The app page's answer: `[isKept]`. Only then is it taken away. */
+export const WINDOW_REST_KEPT_CHANNEL = 'window-rest-kept';
+
+/**
+ * The app page's word that the window is whole: `[arrivals]`. Everything in
+ * it that arrives after the app is in place has arrived, and it has been
+ * drawn so (`renderer/shell/appSettled.ts`). Said once by each page. A
+ * window that came back unseen is shown on it (`main/windowReturn.ts`).
+ */
+export const WINDOW_SETTLED_CHANNEL = 'window-settled';
+
+/**
+ * The app page's word, as its script begins, that the app is on its way
+ * (`renderer/index.tsx`): the window's first showing waits for it to be
+ * whole. A page that has finished loading and never said this has a script
+ * that broke, and there is nothing to wait for.
+ */
+export const WINDOW_COMING_CHANNEL = 'window-coming';
+
+/**
+ * What a page's arriving was made of: each part by name with when it was
+ * there, in milliseconds from the page's own beginning, earliest first.
+ */
+export type TPageArrivals = [name: string, at: number][];
+
+/** No page names more parts than this: the rest of a longer list is not read. */
+const MOST_ARRIVALS = 32;
+
+/** `said` as arrivals, with whatever in it is none left out. */
+export const pageArrivalsOf = (said: unknown): TPageArrivals =>
+  Array.isArray(said)
+    ? said
+        .slice(0, MOST_ARRIVALS)
+        .filter(
+          (part: unknown): part is [string, number] =>
+            Array.isArray(part) &&
+            part.length === 2 &&
+            typeof part[0] === 'string' &&
+            typeof part[1] === 'number' &&
+            Number.isFinite(part[1]),
+        )
+    : [];
 
 /**
  * The page's word for where a Mac's traffic lights belong:
@@ -138,6 +247,12 @@ export interface IWindowState {
    * back up (`setWindowMode`). Absent from a main started before it was said.
    */
   contentSize?: { width: number; height: number };
+  /**
+   * The window is put away (`WINDOW_PUT_AWAY_CHANNEL`), for a page that asks:
+   * one that loads behind a window already in the tray was told nothing.
+   * Absent from a main started before it was said.
+   */
+  isPutAway?: boolean;
 }
 
 export interface IRect {

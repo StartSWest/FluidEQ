@@ -37,7 +37,10 @@ import {
   ILibraryProgrammeEdges,
   ILibraryTrack,
 } from '../../../common/library/types';
-import { mergeNormalizationAnalysis } from '../../../common/library/normalization';
+import {
+  mergeNormalizationAnalysis,
+  MIN_LEAD_IN_TRIM_MS,
+} from '../../../common/library/normalization';
 import { selectDspDeck } from '../../dsp/deckCrossfade';
 import { dspErrorValues, reportDspDiagnostic } from '../../dsp/diagnostics';
 import {
@@ -47,16 +50,14 @@ import {
 } from '../../dsp/inputNormalizer';
 import { IDspInputAnalysisState, setDspInputAnalysis } from '../../dsp/store';
 import { readRackGate } from '../../dsp/rackPlacement';
+import { readTakeOver } from '../../dsp/takeOver';
 import {
   setDspNoiseProfile,
   setDspTrackLevelGains,
 } from '../../dsp/useDspEngine';
 import { ICrossfadeShape } from '../../../common/dsp/crossfadeShape';
-import {
-  MIN_LEAD_IN_TRIM_MS,
-  TRACK_FADE_IN_MS,
-  normalizationChanged,
-} from './playerContract';
+import { TRACK_FADE_IN_MS, normalizationChanged } from './playerContract';
+import { holdWindow } from '../../shell/useWindowHold';
 import measureTrack from './measureTrack';
 import { adoptRenamedSong } from './useSongAcrossRenames';
 import { type IPendingRestore, isCuedOnly } from './pendingRestore';
@@ -203,7 +204,15 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
     }
     if (!trackId || !track) {
       audioElements.forEach((element) => element.removeAttribute('src'));
-      setDspInputAnalysis({ status: 'idle', fraction: 0 });
+      // NO SONG YET IS NOT NO SONG, for a page that takes one over as it plays
+      // (`dsp/takeOver.ts`): the stored queue is still on its way. Said here,
+      // "no song" reached the engine a moment before the song it had all
+      // along, and it changed to its live source and back: two cold graphs in
+      // three tenths of a second, heard as a cut every time the window was
+      // opened. Given up, the take-over says it itself.
+      if (!readTakeOver()) {
+        setDspInputAnalysis({ status: 'idle', fraction: 0 });
+      }
       setIsUnplayable(false);
       setDurationMs(0);
       setPositionMs(0);
@@ -263,6 +272,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
     let transitionStarted = false;
     const isCued = isCuedOnly(pendingRestore.current, track.id);
     let playbackAccepted = isCued;
+    let letGoOfWindow: () => void = () => undefined;
     let handoffComplete = !isCrossfading;
     let bufferedForSwap: ArrayBuffer | undefined;
     /**
@@ -500,6 +510,9 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
         audio.addEventListener('loadedmetadata', settle);
         audio.addEventListener('error', settle);
       });
+      // Asked for, and nobody says "playing" before the deck does: the window
+      // is held until it does, is refused, or another song takes its place.
+      letGoOfWindow = holdWindow('library');
       metadataReady
         .then(() => (cancelled ? undefined : audio.play()))
         .then(() => {
@@ -571,7 +584,8 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
             }
           }
           return undefined;
-        });
+        })
+        .finally(letGoOfWindow);
     }
 
     const prepareInBackground = async () => {
@@ -700,6 +714,7 @@ export const useTrackLoader = (deps: ITrackLoaderDeps): void => {
       });
     return () => {
       cancelled = true;
+      letGoOfWindow();
       bufferedForSwap = undefined;
       if (isCrossfading && !transitionStarted) {
         audio.pause();

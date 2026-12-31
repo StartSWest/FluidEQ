@@ -85,6 +85,7 @@ const ask = async (
     getMainWindow: () => null,
     config,
     looks: createLookStore({
+      appVersion: '3.2.0',
       config,
       session: {
         state: () =>

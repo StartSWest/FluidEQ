@@ -17,7 +17,11 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import { app, ipcMain } from 'electron';
+import { app, ipcMain, type BrowserWindow } from 'electron';
+import {
+  parseSinglePlayer,
+  SINGLE_PLAYER_CHANNEL,
+} from '../../common/singlePlayer';
 import { sendMediaTransportKey } from '../mediaKeys';
 import { forwardGroupMediaCommand } from '../groupMediaKeys';
 import {
@@ -28,6 +32,9 @@ import {
   stopWatchingSystemMedia,
   watchSystemMedia,
 } from '../systemMedia';
+import { createExternalPlayerRule } from '../systemMediaRule';
+import { pauseLibraryAsleep } from './dspHost';
+import onWindowMessage from './windowMessages';
 
 export interface ISystemMediaIpcDeps {
   /**
@@ -38,13 +45,37 @@ export interface ISystemMediaIpcDeps {
   onMedia: (snapshot: ISystemMediaSnapshot | undefined) => Promise<void>;
   /** The window stopped watching: the last reading says nothing any more. */
   onStopped: () => void;
+  /** The app's window, the one whose "one player at a time" switch counts. */
+  getMainWindow: () => BrowserWindow | null;
 }
 
 /** What the rest of the machine is playing, and its transport. */
 const registerSystemMediaIpc = ({
   onMedia,
   onStopped,
+  getMainWindow,
 }: ISystemMediaIpcDeps) => {
+  // One player at a time between two programs that are both somebody
+  // else's, kept here beside the watcher so it holds while the window's page
+  // is let go (`systemMediaRule.ts`). The switch is the window's to say.
+  const rule = createExternalPlayerRule(pauseOtherSystemPlayers, () => {
+    pauseLibraryAsleep().catch(() => undefined);
+  });
+  let isSinglePlayer = false;
+  onWindowMessage(SINGLE_PLAYER_CHANNEL, (event, raw: unknown) => {
+    const window = getMainWindow();
+    const isOn = parseSinglePlayer(raw);
+    if (
+      isOn !== undefined &&
+      window &&
+      !window.isDestroyed() &&
+      event.sender === window.webContents
+    ) {
+      isSinglePlayer = isOn;
+      rule.setSinglePlayer(isOn);
+    }
+  });
+
   /**
    * The titlebar's transport buttons, pressed on behalf of the whole machine.
    *
@@ -97,6 +128,7 @@ const registerSystemMediaIpc = ({
     }
     watchSystemMedia((snapshot) => {
       onMedia(snapshot).catch(() => undefined);
+      rule.heard(snapshot);
       if (!event.sender.isDestroyed()) {
         event.sender.send('system-media-changed', snapshot);
       }
@@ -163,6 +195,11 @@ const registerSystemMediaIpc = ({
   // playing, and a PowerShell left running after the app closed is a process
   // somebody finds in Task Manager with this app's name on it.
   app.on('will-quit', stopWatchingSystemMedia);
+
+  return {
+    /** "One player at a time", as the window last said it. */
+    isSinglePlayer: () => isSinglePlayer,
+  };
 };
 
 export default registerSystemMediaIpc;

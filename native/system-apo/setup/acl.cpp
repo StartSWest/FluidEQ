@@ -16,6 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <vector>
 
 #include "fs.h"
+#include "privilege.h"
 
 namespace fluideq_engine::setup {
 
@@ -123,27 +124,6 @@ bool apply_acl(const std::wstring& path, std::initializer_list<Grant> grants,
 
 constexpr DWORD kFolder = CONTAINER_INHERIT_ACE | OBJECT_INHERIT_ACE;
 
-/** Turns on one of this token's privileges; false when it has none such. */
-bool enable_privilege(const wchar_t* name) {
-  HANDLE token = nullptr;
-  if (OpenProcessToken(GetCurrentProcess(),
-                       TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &token) == 0) {
-    return false;
-  }
-  TOKEN_PRIVILEGES privileges = {};
-  privileges.PrivilegeCount = 1;
-  privileges.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
-  const bool enabled =
-      LookupPrivilegeValueW(nullptr, name, &privileges.Privileges[0].Luid) !=
-          0 &&
-      AdjustTokenPrivileges(token, FALSE, &privileges, 0, nullptr, nullptr) !=
-          0 &&
-      // Succeeds without having assigned anything; this is how it says so.
-      GetLastError() == ERROR_SUCCESS;
-  CloseHandle(token);
-  return enabled;
-}
-
 }  // namespace
 
 bool take_ownership(const std::wstring& path, std::wstring& error) {
@@ -156,9 +136,7 @@ bool take_ownership(const std::wstring& path, std::wstring& error) {
   // Taking ownership needs no right on the folder's list, which may not name
   // administrators at all when the unelevated app created the folder; the
   // privilege is what allows it, and an elevated token holds it disabled.
-  // Spelled wide: `SE_TAKE_OWNERSHIP_NAME` follows UNICODE, which this tree
-  // does not define.
-  enable_privilege(L"SeTakeOwnershipPrivilege");
+  const ScopedPrivilege take(L"SeTakeOwnershipPrivilege");
   std::wstring target = path;
   const DWORD applied =
       SetNamedSecurityInfoW(target.data(), SE_FILE_OBJECT,

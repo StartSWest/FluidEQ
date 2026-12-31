@@ -19,7 +19,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · 用 AI 调音',
   'tour.v27.tune.title': '说出想要的声音，听一个为它做的配置',
   'tour.v27.tune.lead':
-    '说出一首歌、一张专辑、一位艺人，或者想要怎样的声音。助手会为它设好曲线和滤波器，免费，用你自己的 Claude Code，或你已经在用的 AI，比如 Codex 或 Copilot。',
+    '说出一首歌、一张专辑、一位艺人，或者想要怎样的声音。助手会为它设好曲线和滤波器，用你自己的付费 Claude 套餐，或你已经在用的 AI，比如 Codex 或 Copilot。FluidEQ 不收费。',
   'tour.v27.tune.point1': '在 DSP 页面上按“用 AI 调音”，聊天会在页面旁边打开。',
   'tour.v27.tune.point2':
     '用 @ 固定一首歌，或直接写下你想要的。它会静静地测量你的音乐。',
@@ -345,7 +345,8 @@ const tour27 = {
   'tour.v27.getPlus.appsLine':
     '同一个 Plus 可在 FluidEQ 和 FluidWallpapers 中使用，在你登录的每台电脑上都可以。',
   'tour.v27.getPlus.joins': '到日期即加入 Plus',
-  'tour.v27.getPlus.trial': '第一次用 Plus？免费试用 {days} 天，无需银行卡。',
+  'tour.v27.getPlus.trial':
+    '第一次用 Plus？免费试用 {days} 天：无需银行卡，到期也不收取任何费用。',
   'tour.v27.getPlus.credits': '点数可以永久保留一个场景或外观。',
 } as const;
 

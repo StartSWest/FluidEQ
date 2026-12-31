@@ -205,6 +205,8 @@ describe('process diagnostics IPC', () => {
       page(53, 'file:///C:/FluidEQ/game-toast.html', true),
       // The tray's menu, while its window exists.
       page(54, 'file:///C:/FluidEQ/resources/assets/tray-menu.html'),
+      // The question asked with the window out of sight, while it is up.
+      page(55, 'file:///C:/FluidEQ/resources/assets/away-card.html'),
     ]);
     const rows = await rowsFor([
       metric({ pid: 1, type: 'Tab' }),
@@ -212,6 +214,7 @@ describe('process diagnostics IPC', () => {
       metric({ pid: 52, type: 'Tab' }),
       metric({ pid: 53, type: 'Tab' }),
       metric({ pid: 54, type: 'Tab' }),
+      metric({ pid: 55, type: 'Tab' }),
     ]);
     expect(Object.fromEntries(rows.map((row) => [row.pid, row.role]))).toEqual({
       1: 'window',
@@ -219,6 +222,7 @@ describe('process diagnostics IPC', () => {
       52: 'page',
       53: 'page',
       54: 'trayMenu',
+      55: 'awayCard',
     });
   });
 

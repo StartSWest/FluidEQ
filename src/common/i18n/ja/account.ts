@@ -29,8 +29,7 @@ const account = {
   'account.suspended.asked':
     '返金を申請しました：{amount}。アカウントが削除される{date}に返金されます。',
   'account.suspended.ask': '返金を申請',
-  'account.suspended.maker':
-    'あなたのシーンはギャラリーから外れ、受け取り待ちだった分は取り消されました。',
+  'account.suspended.maker': 'あなたのシーンはギャラリーから外れました。',
   'account.suspended.paid': 'この期間の支払い',
   'account.suspended.bodyAsked':
     '規則に違反したため、あなたのアカウントは停止されました。今後は利用も購入もできません。',

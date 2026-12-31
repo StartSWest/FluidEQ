@@ -131,6 +131,7 @@ const catalogOf = (scenes: ICatalogScene[]): ISceneCatalog => ({
       (entry) => entry.authorId === authorId && entry.sceneId === sceneId,
     ),
   revalidate: async () => false,
+  renew: async () => true,
   subscribe: () => () => undefined,
 });
 

@@ -186,6 +186,7 @@ export const createSubscriptionService = ({
     // for the one just bought it hid the wait and let a second be bought.
     subscribed: () => subscription.subscribed() && !trial?.trialPlaying(),
     expectChange: () => subscription.expectChange(),
+    records,
     logger,
   });
 
@@ -477,6 +478,7 @@ export const createSubscriptionService = ({
     if (!openOn(page, STRIPE_CHECKOUT_ORIGIN, 'Plus checkout')) {
       return 'failed';
     }
+    paid.opened(id);
     subscription.expectChange();
     return 'opened';
   };

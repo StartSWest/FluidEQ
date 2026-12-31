@@ -254,6 +254,10 @@ const KEPT_FILES = [
   // The engine and the outputs.
   'audio-engine.json',
   'output-formats.json',
+  // Which second outputs are chosen and how loud each plays
+  // (`secondOutputKeeper.ts`): kept by the page before main kept them, and
+  // kept through a reset there too.
+  'second-outputs.json',
   'remote-audio-lan.json',
   'remote-audio-links.json',
   // Share Audio's Fluid switch: how the linked computers' sound plays, a
@@ -320,6 +324,8 @@ const KEPT_FILES = [
   // The window dressed in the free week, as a picture for the question asked
   // when the week ends (`common/weekWindow.ts`): theirs, not a setting.
   'week-window.json',
+  // And the one from before that week, shown beside it in its last days.
+  'usual-window.json',
   // The default theme's newest version (`defaultLook.ts`): the app's own
   // base brought up to date, no choice of anybody's.
   'default-look.json',
@@ -345,6 +351,9 @@ const KEPT_FILES = [
   // The launches that ended in a fatal error (`startFailures.ts`): reset
   // away mid-loop, a FluidEQ that cannot start would never reach the report.
   'start-failures.json',
+  // Where the Library stood as FluidEQ closed with its page asleep: where
+  // they were, as the queue it belongs to (`libraryLeft.ts`).
+  'library-left.json',
   'index.json',
 ];
 
@@ -396,6 +405,10 @@ const NOT_SETTING_FILES = [
   // conversation about one comes back (`soundChat/soundSongSets.ts`): the
   // chat's own record, not a choice.
   'song-sets.json',
+  // The notes an assistant knows other players' songs by, kept so a
+  // conversation that names one goes on finding it
+  // (`soundChat/soundSongNotes.ts`): the chat's own record, not a choice.
+  'song-notes.json',
   // The window theme that comes with the app, read from its own resources
   // (`plus/bundledLooks.ts`): part of the install, never the member's.
   'blued-steel.look-pack.json',

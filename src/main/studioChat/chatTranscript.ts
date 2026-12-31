@@ -27,6 +27,22 @@ import {
   readChatHistoryMark,
   type IChatHistoryMark,
 } from '../studioShare/sharedChats';
+import {
+  CHAT_KEYS,
+  CONTEXT_KEYS,
+  HISTORY_KEYS,
+  keeping,
+  LIMIT_KEYS,
+  MADE_KEYS,
+  ME_KEYS,
+  PICKS_KEYS,
+  readSteps,
+  REPLY_KEYS,
+  STEP_KEYS,
+  TOKENS_KEYS,
+  withUnreadSteps,
+  writtenEntry,
+} from './chatOtherKeys';
 import { readChatContext } from './chatUsage';
 import { settledMade } from './higgsfieldJobs';
 import { PICTURE_HASH } from './picturesOnce';
@@ -37,7 +53,11 @@ import { PICTURE_HASH } from './picturesOnce';
  * conversation is there when the project is opened again.
  *
  * Read as untrusted: a file that does not parse, or entries that are not
- * what the chat draws, start the chat afresh rather than break the Studio.
+ * what the chat draws, start the chat afresh rather than break the Studio,
+ * with such a file kept beside the new one. A file that cannot be read at all
+ * is not an empty chat: the read throws, and nothing is written over it.
+ * Keys FluidEQ does not know, and steps it cannot read, are written back as
+ * they were (`chatOtherKeys.ts`).
  */
 
 export interface IChatTranscript {
@@ -149,7 +169,7 @@ const stopOfSaved = (raw: Record<string, unknown>) => {
   const limit = readStudioChatLimitHit(raw.limit);
   return {
     failure: raw.failure,
-    ...(limit ? { limit } : {}),
+    ...(limit ? { limit: keeping(raw.limit, limit, LIMIT_KEYS) } : {}),
     ...(typeof raw.said === 'string' && raw.said
       ? { said: raw.said.slice(0, STUDIO_CHAT_SAID_MAX) }
       : {}),
@@ -162,7 +182,13 @@ const tokensOf = (raw: unknown) =>
   typeof raw.after === 'number' &&
   Number.isFinite(raw.before) &&
   Number.isFinite(raw.after)
-    ? { tokens: { before: raw.before, after: raw.after } }
+    ? {
+        tokens: keeping(
+          raw,
+          { before: raw.before, after: raw.after },
+          TOKENS_KEYS,
+        ),
+      }
     : {};
 
 const MADE_STATES = new Set(['working', 'fetching', 'done', 'failed']);
@@ -193,7 +219,7 @@ const madeOf = (raw: unknown) => {
       ? { said: raw.said.slice(0, MAX_MADE_SAID) }
       : {}),
   };
-  return { made: settledMade(made) };
+  return { made: keeping(raw, settledMade(made), MADE_KEYS) };
 };
 
 /**
@@ -219,7 +245,7 @@ const readStep = (raw: unknown): IStudioChatStep | undefined => {
   ) {
     return undefined;
   }
-  return {
+  const step: IStudioChatStep = {
     id: raw.id,
     kind,
     state: raw.state as IStudioChatStep['state'],
@@ -236,6 +262,7 @@ const readStep = (raw: unknown): IStudioChatStep | undefined => {
       ? { pictureHash: raw.pictureHash }
       : {}),
   };
+  return keeping(raw, step, STEP_KEYS);
 };
 
 export const readEntry = (raw: unknown): TStudioChatEntry | undefined => {
@@ -247,26 +274,25 @@ export const readEntry = (raw: unknown): TStudioChatEntry | undefined => {
     return undefined;
   }
   if (raw.kind === 'me') {
-    return {
+    const mine: Extract<TStudioChatEntry, { kind: 'me' }> = {
       kind: 'me',
       id: raw.id,
       text: raw.text,
       ...pictureOf(raw.picture),
     };
+    return keeping(raw, mine, ME_KEYS);
   }
   if (raw.kind !== 'claude' || !REPLY_STATES.has(String(raw.state))) {
     return undefined;
   }
-  const steps = Array.isArray(raw.steps)
-    ? raw.steps.flatMap((step) => readStep(step) ?? [])
-    : [];
+  const { steps, unread } = readSteps(raw.steps, readStep);
   // A reply still working when the file was written was cut off by FluidEQ
   // closing: it reads as stopped.
   const state =
     raw.state === 'working'
       ? 'stopped'
       : (raw.state as 'done' | 'stopped' | 'failed');
-  return {
+  const reply: Extract<TStudioChatEntry, { kind: 'claude' }> = {
     kind: 'claude',
     id: raw.id,
     text: raw.text,
@@ -280,7 +306,41 @@ export const readEntry = (raw: unknown): TStudioChatEntry | undefined => {
       ? { version: raw.version }
       : {}),
   };
+  return withUnreadSteps(keeping(raw, reply, REPLY_KEYS), unread);
 };
+
+/** The chat a file's words hold; undefined where they are no chat. */
+const chatIn = (text: string): IChatTranscript | undefined => {
+  try {
+    const raw: unknown = JSON.parse(text);
+    if (!isRecord(raw) || !Array.isArray(raw.entries)) {
+      return undefined;
+    }
+    const context = readChatContext(raw.context);
+    const picks = readStudioChatPicks(raw.picks);
+    const history = readChatHistoryMark(raw.history);
+    const chat: IChatTranscript = {
+      ...(history
+        ? { history: keeping(raw.history, history, HISTORY_KEYS) }
+        : {}),
+      ...(context
+        ? { context: keeping(raw.context, context, CONTEXT_KEYS) }
+        : {}),
+      ...(picks ? { picks: keeping(raw.picks, picks, PICKS_KEYS) } : {}),
+      ...(typeof raw.sessionId === 'string' &&
+      /^[A-Za-z0-9-]{8,64}$/.test(raw.sessionId)
+        ? { sessionId: raw.sessionId }
+        : {}),
+      entries: raw.entries.flatMap((entry) => readEntry(entry) ?? []),
+    };
+    return keeping(raw, chat, CHAT_KEYS);
+  } catch {
+    return undefined;
+  }
+};
+
+const isMissing = (error: unknown) =>
+  (error as NodeJS.ErrnoException).code === 'ENOENT';
 
 /**
  * Each project's chat file: under `root`, in a folder named for the
@@ -289,6 +349,7 @@ export const readEntry = (raw: unknown): TStudioChatEntry | undefined => {
  */
 export const createTranscripts = (
   root: string | ((projectId: string) => string),
+  logger?: { warn(message: string): void },
 ) => {
   const dirOf =
     typeof root === 'string'
@@ -296,35 +357,60 @@ export const createTranscripts = (
       : root;
   const fileOf = (projectId: string) =>
     path.join(dirOf(projectId), 'chat.json');
+  /** The chats whose file, as last read, holds no chat. */
+  const damaged = new Set<string>();
 
+  /**
+   * No file is a chat not begun. A file that is there and cannot be read
+   * throws: taken for empty, the next write put an empty chat over it.
+   */
   const read = (projectId: string): IChatTranscript => {
+    let text = '';
     try {
-      const raw: unknown = JSON.parse(
-        fs.readFileSync(fileOf(projectId), 'utf8'),
-      );
-      if (!isRecord(raw) || !Array.isArray(raw.entries)) {
-        return { entries: [] };
+      text = fs.readFileSync(fileOf(projectId), 'utf8');
+    } catch (error) {
+      if (!isMissing(error)) {
+        throw error;
       }
-      const context = readChatContext(raw.context);
-      const picks = readStudioChatPicks(raw.picks);
-      const history = readChatHistoryMark(raw.history);
-      return {
-        ...(history ? { history } : {}),
-        ...(context ? { context } : {}),
-        ...(picks ? { picks } : {}),
-        ...(typeof raw.sessionId === 'string' &&
-        /^[A-Za-z0-9-]{8,64}$/.test(raw.sessionId)
-          ? { sessionId: raw.sessionId }
-          : {}),
-        entries: raw.entries.flatMap((entry) => readEntry(entry) ?? []),
-      };
-    } catch {
-      return { entries: [] };
     }
+    const chat = chatIn(text);
+    if (!chat && text.trim() !== '') {
+      damaged.add(projectId);
+    } else {
+      damaged.delete(projectId);
+    }
+    return chat ?? { entries: [] };
+  };
+
+  /**
+   * A file that holds no chat, renamed beside itself before another chat is
+   * written or moved there: what is in it may still be worth having.
+   */
+  const keepDamaged = (projectId: string) => {
+    if (!damaged.has(projectId)) {
+      return;
+    }
+    const file = fileOf(projectId);
+    const aside = path.join(
+      dirOf(projectId),
+      `chat.damaged-${Date.now()}.json`,
+    );
+    try {
+      fs.renameSync(file, aside);
+      logger?.warn(`The Studio's chat ${file} held none; kept as ${aside}`);
+    } catch (error) {
+      if (!isMissing(error)) {
+        throw error;
+      }
+    }
+    damaged.delete(projectId);
   };
 
   const write = (projectId: string, transcript: IChatTranscript) => {
-    const entries = transcript.entries.slice(-MAX_KEPT_ENTRIES);
+    keepDamaged(projectId);
+    const entries = transcript.entries
+      .slice(-MAX_KEPT_ENTRIES)
+      .map(writtenEntry);
     writeFileAtomically(
       fileOf(projectId),
       JSON.stringify({ ...transcript, entries }),
@@ -336,7 +422,7 @@ export const createTranscripts = (
   const versionsOf = (projectId: string) =>
     path.join(dirOf(projectId), 'versions');
 
-  return { read, write, versionsOf, fileOf, dirOf };
+  return { read, write, keepDamaged, versionsOf, fileOf, dirOf };
 };
 
 export type TTranscripts = ReturnType<typeof createTranscripts>;

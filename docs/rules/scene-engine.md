@@ -1,6 +1,6 @@
 # 3D worlds, look textures and model checks
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **A 3D world is a scene program like any shader, on the same context.**
   A pack's optional `world` (`common/sceneWorld.ts`, format in
@@ -31,8 +31,7 @@ Part of the project rules (`CLAUDE.md`, at the root). Read it before touching th
   agent door in English.
 
 - **A look's texture is printed by the engine, so every scene look marks its
-  body** (Ivan, 2026-11-26: "the picture background performance sucks",
-  "the patterns are slow"). A texture used to take a look off the engine and
+  body** (Ivan, 2026-11-26: "the patterns are slow"). A texture used to take a look off the engine and
   draw it whole on the page — 26-33 ms a frame in software raster against 7
   plain. Now the measuring views texture their bodies where `paintSpectrum`
   and `barRows` do (`anTexturedBody`, `lookTextured`), and each scene look

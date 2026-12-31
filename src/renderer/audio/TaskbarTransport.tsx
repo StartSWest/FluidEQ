@@ -6,10 +6,31 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import log from 'electron-log/renderer';
+import type { TTaskbarTransportAction } from 'common/taskbarTransport';
 import { useTranslation } from '../utils/I18nContext';
+import { holdWindow } from '../shell/useWindowHold';
 import { usePlaybackOwner, TPlaybackOwner } from './playbackOwner';
-import { useLastTransportOwner, useTransportSources } from './transportSource';
+import {
+  useLastTransportOwner,
+  useTransportSources,
+  type ITransportSource,
+} from './transportSource';
 import pickTransportOwner from './transportRouting';
+
+const press = (action: TTaskbarTransportAction, source: ITransportSource) => {
+  if (action === 'toggle' && source.canToggle !== false) {
+    source.toggle();
+  }
+  if (action === 'previous') {
+    source.previous?.();
+  }
+  if (action === 'next') {
+    source.next?.();
+  }
+  if (action === 'surprise') {
+    source.surprise?.();
+  }
+};
 
 /** Mounted once, alongside the bars, including while the window is minimized. */
 const TaskbarTransport = ({ tabOwner }: { tabOwner?: TPlaybackOwner }) => {
@@ -20,8 +41,23 @@ const TaskbarTransport = ({ tabOwner }: { tabOwner?: TPlaybackOwner }) => {
   const owner = pickTransportOwner(tabOwner, sources, playingOwner, lastOwner);
   const source = owner === undefined ? undefined : sources[owner];
   const sourceRef = useRef(source);
+  /**
+   * Pressed with no player here yet. The buttons stand on a window whose page
+   * has been let go; the press has it back, and its Library reads its list
+   * from disk a moment after the page is up. The press waits for it, and the
+   * window is held meanwhile, or it would go again with nothing done.
+   */
+  const waitingRef = useRef<
+    { action: TTaskbarTransportAction; letGo: () => void } | undefined
+  >(undefined);
   useLayoutEffect(() => {
     sourceRef.current = source;
+    const waiting = waitingRef.current;
+    if (source && waiting) {
+      waitingRef.current = undefined;
+      press(waiting.action, source);
+      waiting.letGo();
+    }
   }, [source]);
 
   useEffect(() => {
@@ -33,20 +69,22 @@ const TaskbarTransport = ({ tabOwner }: { tabOwner?: TPlaybackOwner }) => {
       // render would keep controlling its old queue after a player handoff.
       const { current } = sourceRef;
       log.info('Taskbar command received', { action, owner: current?.owner });
-      if (action === 'toggle' && current?.canToggle !== false) {
-        current?.toggle();
+      if (current) {
+        press(action, current);
+        return;
       }
-      if (action === 'previous') {
-        current?.previous?.();
-      }
-      if (action === 'next') {
-        current?.next?.();
-      }
-      if (action === 'surprise') {
-        current?.surprise?.();
-      }
+      // One press waits: the last one is what is wanted by now.
+      waitingRef.current?.letGo();
+      waitingRef.current = { action, letGo: holdWindow('library') };
     });
   }, []);
+  useEffect(
+    () => () => {
+      waitingRef.current?.letGo();
+      waitingRef.current = undefined;
+    },
+    [],
+  );
 
   const canToggle = source !== undefined && source.canToggle !== false;
   const canPrevious = source?.previous !== undefined;

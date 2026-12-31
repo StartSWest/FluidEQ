@@ -242,8 +242,11 @@ export interface IPackagedEngine {
   apoInstaller: Buffer | undefined;
   /** FluidEQ.exe and every FluidEQ-*.exe, which all carry our name. */
   programs: { name: string; signature: IAuthenticode }[];
-  /** The other DLLs beside the engine: Microsoft's, never ours to sign. */
-  runtimes: { name: string; signature: IAuthenticode }[];
+  /**
+   * The other DLLs beside the engine: Microsoft's, never ours to sign. Each
+   * with the SHA-256 of the whole file, which the helper has to know too.
+   */
+  runtimes: { name: string; signature: IAuthenticode; digest: string }[];
 }
 
 const describeSignature = ({ status, subject }: IAuthenticode) =>
@@ -280,6 +283,17 @@ export const packagedEngineProblems = (
         `engine (sha256 ${digest}): it would refuse to install it.`,
     );
   }
+  // It copies every DLL it finds beside it, and one it was not built with
+  // stops it before anything is installed: with the output list's helper there
+  // the signed 3.2.0 installed no engine on any machine (Sandbox, 2026-12-28).
+  packaged.runtimes
+    .filter(({ digest: one }) => !packaged.helper.includes(one, 0, 'ascii'))
+    .forEach(({ name }) =>
+      problems.push(
+        `The packaged ${name} is beside FluidEQ-Engine-Setup.exe, which was ` +
+          'not built with it: it would refuse to install the engine.',
+      ),
+    );
   if (!packaged.apoInstaller) {
     problems.push(
       'The packaged app carries no Equalizer APO installer: setup offers it.',

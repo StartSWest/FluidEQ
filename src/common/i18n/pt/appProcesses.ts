@@ -47,6 +47,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.gameCard': 'Notificação de jogo',
   'app.processes.what.gameCard':
     'A notificação na área de trabalho que diz que o som de um jogo está ativo quando ele começa e que o seu som de música voltou quando você o fecha. Aparece por alguns segundos e se fecha sozinha.',
+  'app.processes.name.awayCard': 'Pergunta de fora de vista',
+  'app.processes.what.awayCard':
+    'A notificação na área de trabalho que pergunta, quando um vídeo ou uma música de karaokê está tocando e o FluidEQ está fora de vista, se continua tocando ou para e libera a memória. Fica ali até você responder ou trazer a janela de volta.',
   'app.processes.name.ornaments': 'Enfeites da janela',
   'app.processes.what.ornaments':
     'As luzes e imagens que o tema pendura do lado de fora da janela.',
@@ -56,6 +59,9 @@ const appProcesses: Record<keyof typeof en, string> = {
   'app.processes.name.outputs': 'Vigia das saídas',
   'app.processes.what.outputs':
     'Ouve o Windows avisar que uma saída foi conectada, desconectada ou alterada, para que o FluidEQ passe ao perfil dessa saída mesmo com a janela escondida. Roda enquanto o FluidEQ estiver aberto.',
+  'app.processes.name.soundCore': 'Núcleo de som',
+  'app.processes.what.soundCore':
+    'Mantém o motor de áudio aplicando o seu som enquanto o FluidEQ estiver aberto, não importa o que a janela esteja fazendo, e tira o som de todas as saídas se o FluidEQ terminar sem fazer isso. Roda enquanto o FluidEQ estiver aberto.',
   'app.processes.name.mediaWatch': 'Mídia de outros apps',
   'app.processes.what.mediaWatch':
     'Lê o que o Spotify, um navegador ou outro player está reproduzindo, para que a barra do player possa mostrá-lo e controlá-lo. Fecha quando o FluidEQ não precisa mais dele.',

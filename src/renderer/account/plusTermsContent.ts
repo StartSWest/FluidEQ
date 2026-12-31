@@ -62,6 +62,14 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     who: 'terms.sent.signIn.who',
   },
   {
+    // The name each request carries (main/account/clientAgent.ts).
+    id: 'app-version',
+    glyph: 'monitor',
+    what: 'terms.sent.appVersion.what',
+    when: 'terms.sent.appVersion.when',
+    who: 'terms.sent.appVersion.who',
+  },
+  {
     // Plus, the scene subscription (revision 15; premium 0122): whether the
     // account has it, read on the same events as the store.
     id: 'subscription',
@@ -235,6 +243,23 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     who: 'terms.sent.sceneLike.who',
   },
   {
+    // The free week's emails, asked for by a box (premium 0215).
+    id: 'plus-news',
+    glyph: 'mail',
+    what: 'terms.sent.plusNews.what',
+    when: 'terms.sent.plusNews.when',
+    who: 'terms.sent.plusNews.who',
+  },
+  {
+    // One tap on why the free week ended without Plus (premium 0054): one
+    // answer an account, a listed reason and never a note.
+    id: 'trial-exit',
+    glyph: 'history',
+    what: 'terms.sent.trialExit.what',
+    when: 'terms.sent.trialExit.when',
+    who: 'terms.sent.trialExit.who',
+  },
+  {
     id: 'announcements',
     glyph: 'mail',
     what: 'terms.sent.announcements.what',
@@ -302,6 +327,15 @@ const sentRows = (payoutsOpen: boolean): readonly ITermsSentRow[] => [
     what: 'terms.sent.presetReport.what',
     when: 'terms.sent.presetReport.when',
     who: 'terms.sent.presetReport.who',
+  },
+  {
+    // Copy link on a Gaming profile, and opening one (premium 0145): the
+    // presets' short links again, in a table of their own.
+    id: 'gaming-link',
+    glyph: 'link',
+    what: 'terms.sent.gamingLink.what',
+    when: 'terms.sent.gamingLink.when',
+    who: 'terms.sent.gamingLink.who',
   },
   {
     // Not Plus, but not only GitHub either: reading and posting go to GitHub
@@ -388,6 +422,7 @@ const sections = (payoutsOpen: boolean): readonly ITermsSection[] => [
     lines: [
       'terms.account.p1',
       'terms.account.p2',
+      'terms.account.plusNews',
       'terms.account.p3',
       'terms.account.p4',
     ],
@@ -535,11 +570,15 @@ const sections = (payoutsOpen: boolean): readonly ITermsSection[] => [
       // Tune with AI's assistant, written after p10 and read beside the
       // Studio's: the numbers are identifiers, this list is the order.
       'terms.elsewhere.p11',
+      // The Studio's chat and, through it, Higgsfield.
+      'terms.elsewhere.p12',
       'terms.elsewhere.p4',
       'terms.elsewhere.p5',
       'terms.elsewhere.p6',
       'terms.elsewhere.p7',
       payoutsOpen ? 'terms.elsewhere.p8Payouts' : 'terms.elsewhere.p8',
+      // An album looked up on the web, another thing the browser opens.
+      'terms.elsewhere.p13',
     ],
   },
   {

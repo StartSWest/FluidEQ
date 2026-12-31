@@ -223,8 +223,8 @@ const tour: Partial<Dictionary> = {
     'Las escenas pueden ser mundos 3D de verdad que pisan al ritmo del bombo y saltan en el drop.',
   'tour.studio.point3':
     'Copia el prompt para la IA y tu asistente de IA podrá ver tu escena y oír cómo se mueve la canción.',
-  'tour.studio.how': 'Abre la Tienda, elige Escenas y pulsa Crear escena.',
-  'tour.studio.open': 'Abrir la Tienda',
+  'tour.studio.how': 'Abre Plus, elige Escenas y pulsa Crear escena.',
+  'tour.studio.open': 'Abrir Plus',
   'tour.studio.imageAlt':
     'El Estudio con Alpine en su escenario, un lago bajo picos nevados y una aurora, con los tres pasos para crear una escena con tu IA debajo, y dos notas: gratis para todas las cuentas, y una escena publicada suena gratis para quien la creó.',
   'tour.studio.earned': 'Publicada: suena gratis para ti',
@@ -295,14 +295,14 @@ const tour: Partial<Dictionary> = {
   'tour.plus.lead':
     'Una pestaña entera de extras que hace crecer FluidEQ: escenas dibujadas en tu tarjeta gráfica, un Estudio para crear las tuyas, fondos de escritorio e Iluminación dinámica. Una escena cuesta un crédito y se queda contigo, y el ecualizador, el rack y los reproductores siguen siendo gratis, como siempre.',
   'tour.plus.point1':
-    'Inicia sesión en la Tienda: una cuenta confirmada recibe un crédito gratis para empezar.',
+    'Inicia sesión en Plus: una cuenta confirmada recibe un crédito gratis para empezar.',
   'tour.plus.point2':
     'Los paquetes de créditos se pagan una sola vez, con condiciones en palabras claras antes de pagar. Nada se renueva, y la app nunca ve tu tarjeta.',
   'tour.plus.point3':
     'Cada escena se puede ver antes, y las que consigues suenan en cada equipo en el que inicias sesión.',
   'tour.plus.how':
-    'Abre la Tienda: en su lateral izquierdo tienes Escenas, los looks y la Iluminación dinámica, y Crear escena, en Escenas, abre el Estudio.',
-  'tour.plus.open': 'Abrir la Tienda',
+    'Abre Plus: en su lateral izquierdo tienes Escenas, los looks y la Iluminación dinámica, y Crear escena, en Escenas, abre el Estudio.',
+  'tour.plus.open': 'Abrir Plus',
   'tour.plus.imageAlt':
     'La pestaña Escenas: Galería, Estudio e Iluminación dinámica en el lateral, y la Galería con Cromo, Floración, Aurora, Alpino y Ciudad de neón.',
   'tour.scene.alpine': 'Alpino',
@@ -323,7 +323,7 @@ const tour: Partial<Dictionary> = {
   'tour.visualizers.point3':
     'Cambia de estilo automáticamente, pasa a pantalla completa y ajusta el ataque y la liberación de una escena en Vista.',
   'tour.visualizers.how':
-    'Haz clic en el nombre del estilo que hay sobre la gráfica y elige una en Escenas, o explóralas todas en la Tienda → Escenas.',
+    'Haz clic en el nombre del estilo que hay sobre la gráfica y elige una en Escenas, o explóralas todas en Plus → Escenas.',
   'tour.visualizers.open': 'Abrir EQ',
   'tour.visualizers.imageAlt':
     'Alpino, una escena de montañas sobre un lago nocturno, reproduciéndose en la gráfica detrás de las curvas de EQ, con otras cuatro escenas debajo.',
@@ -340,8 +340,8 @@ const tour: Partial<Dictionary> = {
   'tour.lighting.point3':
     'Una vista previa en directo dibuja tu propio escritorio mientras se ilumina. Está en beta: cuéntanos cómo se comportan tus dispositivos.',
   'tour.lighting.how':
-    'Abre la Tienda → Iluminación dinámica y actívala; después pon una escena en la gráfica.',
-  'tour.lighting.open': 'Abrir la Tienda',
+    'Abre Plus → Iluminación dinámica y actívala; después pon una escena en la gráfica.',
+  'tour.lighting.open': 'Abrir Plus',
   'tour.lighting.imageAlt':
     'Un teclado, un ratón y una alfombrilla iluminados con el rosa, el violeta y el cian de Ciudad de neón.',
 
@@ -598,12 +598,12 @@ const tour: Partial<Dictionary> = {
     'Luego dale forma. Piezas define cuántas barras hay, y los colores, los espacios y el movimiento también son cosa tuya.',
   'tour.film.looks.save':
     'Pulsa Guardar para quedártelo como un estilo propio, o compártelo como archivo.',
-  'tour.walkthrough.kicker': 'EL RECORRIDO COMPLETO',
-  'tour.walkthrough.title': 'Todo FluidEQ en un solo video',
+  'tour.walkthrough.kicker': 'UN RECORRIDO GUIADO',
+  'tour.walkthrough.title': 'Cómo funciona FluidEQ, en un solo video',
   'tour.walkthrough.subtitle': 'Míralo de principio a fin',
   'tour.walkthrough.lead':
-    'Un recorrido guiado por todo lo que hace FluidEQ, desde la primera banda que arrastras hasta las escenas, con una voz que te dice cómo usar cada parte.',
-  'tour.film.walkthrough.intro': 'Todo FluidEQ en un solo video',
+    'Un recorrido guiado por cómo funciona FluidEQ, desde la primera banda que arrastras, con una voz que te explica cada parte.',
+  'tour.film.walkthrough.intro': 'Cómo funciona FluidEQ, en un solo video',
   'tour.film.engine.intro':
     'FluidEQ tiene su propio motor de audio. Lleva tu EQ y el rack DSP a todo lo que suena en el ordenador.',
   'tour.film.engine.choose':
@@ -690,7 +690,7 @@ const tour: Partial<Dictionary> = {
     'Funciona con Claude Code instalado en este equipo, con tu propio plan, y muestra cuánto te queda de tus límites.',
   'tour.chat.how':
     'Abre {plus}, elige {studio} en su barra lateral, elige una escena o empieza una y escribe en el cuadro junto al escenario.',
-  'tour.chat.open': 'Abrir la Tienda',
+  'tour.chat.open': 'Abrir Plus',
   'tour.chat.imageAlt':
     'El escenario del Estudio junto a su chat: una petición para que las luces del escenario destellen con la caja, los pasos de la respuesta marcándose uno a uno, la versión 2 guardada con Recuperar, y las luces del escenario empezando a destellar cuando suena la versión 2.',
   'tour.chat.ask': 'Haz que las luces del escenario destellen con la caja.',

@@ -54,6 +54,7 @@ const memoryCatalog = (scenes: ICatalogScene[] | undefined) => {
         (entry) => entry.authorId === authorId && entry.sceneId === sceneId,
       ),
     revalidate,
+    renew: async () => true,
     subscribe: () => () => undefined,
   };
   return {

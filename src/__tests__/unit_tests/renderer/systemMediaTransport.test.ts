@@ -157,9 +157,11 @@ describe('the transport for another Windows player', () => {
     hook.unmount();
   });
 
-  it('quietens the album when a video is started over it', () => {
+  it("leaves two programs that are both somebody else's to main", () => {
     // One player at a time where neither player is this app's: Spotify going,
-    // a Netflix tab clicked, and nothing used to stop either of them.
+    // a Netflix tab clicked. Main keeps that half of the rule, beside the
+    // watcher, so it holds while this page is let go (`systemMediaRule.ts`);
+    // done here as well, the album was asked to stop twice.
     const hook = renderHook(() => useSystemMediaSource(), { wrapper: withApp });
     const reading = (app: string, playing: string[]): ISystemMediaSnapshot => ({
       app,
@@ -181,12 +183,6 @@ describe('the transport for another Windows player', () => {
     act(() =>
       publishSnapshot?.(reading('Spotify.exe', ['Spotify.exe', 'Chrome'])),
     );
-    expect(pauseOtherSystemPlayers).toHaveBeenCalledWith('Chrome');
-
-    // And not again while the same one keeps playing: the watcher reports a
-    // moving position, and every one of those readings still says playing.
-    pauseOtherSystemPlayers.mockClear();
-    act(() => publishSnapshot?.(reading('Chrome', ['Spotify.exe', 'Chrome'])));
     expect(pauseOtherSystemPlayers).not.toHaveBeenCalled();
 
     hook.unmount();

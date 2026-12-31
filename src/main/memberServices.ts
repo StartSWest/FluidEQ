@@ -22,7 +22,7 @@ import log from 'electron-log';
 import fs from 'fs';
 import path from 'path';
 import { premiumLookId } from '../common/scenePacks';
-import { ACCOUNT_CONFIG } from '../common/accountConfig';
+import { ACCOUNT_CONFIG, isAccountConfigured } from '../common/accountConfig';
 import type { TAudioEngine } from '../common/audioEngine';
 import { createEngineCount } from './account/engineCount';
 import { appVersion } from './appVersion';
@@ -50,7 +50,9 @@ import type { ILookPack } from '../common/lookPack';
 import { createLookFiles } from './plus/lookFiles';
 import { isLookStoreRecord } from './plus/keptLooks';
 import { createLookStore } from './plus/lookStore';
+import { createServerListings } from './plus/serverListings';
 import { pictureShelfDir } from './plus/keptPictures';
+import { ownedSceneDir } from './plus/ownedSceneCache';
 import openLookPage from './plus/lookPageFile';
 import { createLookPageDisk, createLookPageStore } from './plus/lookPageStore';
 import { createLookPreviewDiskCache } from './plus/lookPreviewDiskCache';
@@ -212,6 +214,8 @@ const registerMemberServices = ({
     getMainWindow,
     accountId: () => accountIpc.session.state().identity?.id,
     knownStore: () => sceneOwnership.known(),
+    // Late-bound, as the looks' is: both are asked at events, after this.
+    isTold: () => serverListings.isTold('gallery'),
     logger: log,
   });
   // Credits, a buy and a pack paid for in the browser, for the window.
@@ -275,6 +279,9 @@ const registerMemberServices = ({
     ),
     verify: verifyScenePackEnvelope,
     media: (auth, item, maxBytes) => fetchSceneMedia(auth, item, maxBytes),
+    appVersion: appVersion(),
+    isMaker: () => sceneOwnership.known()?.everything === true,
+    isTold: () => serverListings.isTold('looks'),
     // Store pictures kept between sessions (`plus/lookPreviewDiskCache.ts`).
     previewDisk: createLookPreviewDiskCache(
       pictureShelfDir(userDataDir, 'looks'),
@@ -284,6 +291,18 @@ const registerMemberServices = ({
     onSpent: () => {
       sceneOwnership.refreshNow().catch(() => undefined);
     },
+  });
+  // The server says when a list is another one, while the window is shown;
+  // with nobody saying so, each is asked by its age (`plus/serverListings.ts`).
+  const serverListings = createServerListings({
+    isConfigured: isAccountConfigured(ACCOUNT_CONFIG),
+    session: accountIpc.session,
+    auth: lookStore.auth,
+    isWindowShown: () => getMainWindow()?.isVisible() ?? false,
+    onIdentityChange: accountIpc.onIdentityChange,
+    looks: lookStore,
+    gallery: galleryCatalog.catalog,
+    logger: log,
   });
   const lookStoreIpc = registerLookStoreIpc({
     getMainWindow,
@@ -338,6 +357,7 @@ const registerMemberServices = ({
     refreshGalleryScenes: () => plusGalleryIpc.refreshIfDue(),
     // With the catalog held, a scene is updated when played, never swept.
     sweepsUpdates: () => galleryCatalog.catalog.scenes() === undefined,
+    gallery: galleryCatalog.catalog,
     onPlayed: (id) => galleryCatalog.played(premiumLookId(id)),
   });
 
@@ -524,7 +544,7 @@ const registerMemberServices = ({
     marks: galleryCatalog.marks,
     ownedOutright: galleryCatalog.ownedOutright,
     // An owner's previewed scene files, kept by version (`ownedSceneCache.ts`).
-    ownedSceneDir: path.join(userDataDir, 'gallery-owned-scenes'),
+    ownedSceneDir: ownedSceneDir(userDataDir),
   });
   galleryCatalog.bindPlayed((lookId) => {
     plusGalleryIpc.updateOnPlay(lookId).catch(() => undefined);
@@ -742,6 +762,7 @@ const registerMemberServices = ({
     sceneStoreIpc.dispose();
     disposeStoreSteps();
     lookStoreIpc.dispose();
+    serverListings.dispose();
     creatorIpc.dispose();
     plusSubscription.dispose();
     sceneOwnership.dispose();
@@ -775,6 +796,7 @@ const registerMemberServices = ({
   return {
     accountIpc,
     sceneOwnership,
+    serverListings,
     // What the lamps ask: the account's own scenes in its looks count, as
     // they play on the graph, approved or not.
     ownsAnyScene: () =>

@@ -6,6 +6,125 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
 
 ---
 
+## 3.2.0
+
+### FluidEQ
+
+#### The big news
+
+- **Far less memory when you are not looking.** Minimise FluidEQ, or close it
+  to the tray, and its window gives its memory back. The sound goes on exactly
+  as it was, with every curve and every filter, and the window is there again
+  when you open it, whole and moving.
+- **The engine starts on the PCs where it stayed silent.** On some computers
+  the FluidEQ Engine was installed, said it was on, and changed nothing: an
+  older Microsoft file, brought into Windows audio by another program, stopped
+  it before its first note. The engine now carries everything it needs inside
+  it, with nothing to download and nothing to set up. It needs the FluidEQ
+  Engine update in this version.
+- **Dress your FluidEQ, on your own window.** The button at the top of the
+  sound panel shows your window as it is, wearing a theme. Drag the line and
+  the theme unrolls over it, from the graph to the left column.
+
+#### Out of sight
+
+- **The music goes on.** System sound and the Library always play on with the
+  window put away. The Library goes from song to song by itself, in your
+  order or shuffled, and opening the window again does not cut the song.
+- **You decide about a video.** When Online media or Karaoke is playing as you
+  put the window away, FluidEQ asks on the desktop whether to keep it playing
+  or to stop it and free its memory. Close the question and it plays on; tick
+  **Don't ask me again** and your answer stays. **Out of sight**, in the main
+  menu, changes it whenever you like.
+- **One player in memory, not four.** Put on a song from the Library and the
+  video you had stopped in Online media gives its memory back, and the same
+  the other way round, in the Compact player too.
+- **A lighter Compact player.** With a theme on, the Compact player takes less
+  memory while it plays.
+- **Second outputs play from the start.** A second output you chose plays from
+  the moment FluidEQ starts, with its window open or not.
+
+#### The window
+
+- **It opens whole.** FluidEQ no longer shows a black, half-drawn window as it
+  starts, after an installation most of all. It appears once it is ready, and
+  it comes back from the taskbar or the tray the same way.
+- **What the engine is for.** The card that offers the engine's update says
+  that it is FluidEQ's audio engine and which parts of the sound wait for it.
+  After **Not now** it comes back only when you change one of those parts.
+- **A preset names every filter it runs,** Dialogue, Knob EQ and Dynamics
+  included, on its tile and in its notes.
+- The bar at the foot of the graph stays while your pointer is on it, and goes
+  a second after you leave it.
+- A theme's own colours are changed in **Edit look**, and no longer take a
+  part of the main menu too.
+
+#### Small things
+
+- FluidEQ takes about 200 MB less on your disk: each computer gets only the
+  files of its own system.
+- Taking the voice out of a song in Karaoke works on a PC without Microsoft's
+  redistributable.
+- Installing over Remote Desktop no longer ends in a warning when the only
+  output there takes no effects.
+- Windows no longer says that part of FluidEQ was blocked on PCs with Smart
+  App Control.
+- Equalizer APO is found on PCs without VBScript, which Microsoft is taking out
+  of Windows.
+- The FluidEQ Engine can be turned on for microphones that never had effects in
+  Windows, as some USB ones. It used to end in "Access denied".
+- Dynamics shows again while music plays, in the window with no theme and in
+  Blued Steel; the notes under Normalizer, Denoise, Master and Crossfade no
+  longer blink.
+- A past chat in a read-only folder, as OneDrive makes them, is deleted like
+  any other.
+- The Terms open at their beginning from the sign-in window too. Without an
+  account, their first half could not be reached.
+- Security improvements.
+
+### Scenes
+
+#### Plus and looks
+
+- **Plus is called Plus.** The place with the scenes and the looks had two
+  names, one on its tab and another inside. Now it has one, in every language.
+- **Step through everything before you choose.** In Dress your FluidEQ the
+  arrows go through themes, knobs, sliders, waves and meters, each on your own
+  window, and the large picture shows the whole theme.
+- **The free week says it all.** Wherever Plus is offered free for a week, it
+  now says that no card is asked for and that nothing is charged when it ends.
+- **The newest looks without an account.** The Plus page shows them to
+  somebody who has not signed in too.
+- **A scene rests with the window.** Put away, it gives its part of the
+  graphics card back, and goes on when you open the window.
+- **New looks show by themselves.** With FluidEQ open, a look that has just
+  come out appears in Plus without a restart, and only what changed is
+  downloaded.
+
+#### Studio
+
+- **The Studio's chat keeps all of itself.** A chat you also open in
+  FluidWallpapers no longer loses what that app keeps in it, and a chat that
+  another program is holding for a moment is no longer replaced by an empty
+  one.
+
+#### Terms
+
+- **Terms, revision 23.** What is new in it: if you ask for them after
+  your free week, FluidEQ may send you up to three emails about what is new in
+  Plus, each with a link that ends them. The free week is once for a person.
+  One Plus member earns a maker at most 5 credits in any 30 days; the scenes
+  they add beyond that play all the same. The free week brings up to 40 scenes
+  and 40 looks in all. If a renewal cannot be paid, Plus goes on for 7 days.
+  And if a pack is refunded, or its dispute is lost, what you got with its
+  credits goes back, and so does its maker’s part. It also says what stays
+  after an account is deleted: a record of its payments, without email or name,
+  and a fingerprint of the email so that the free week is once per person. And
+  it names the Gaming profiles you share as links, the answer you can give when
+  the free week ends, and what the AI you sign in to receives.
+
+---
+
 ## 3.1.0
 
 ### FluidEQ
@@ -488,10 +607,11 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   Claude Code's own card folds away the first time your assistant says
   hello, and so does the connection card, and the pane keeps what your
   assistant did when FluidEQ closes or restarts.
-- **Free, on your own Claude Code.** It runs on your own Claude Code,
-  signed in, as the Studio's chat does. Only numbers about your music reach
-  the assistant, never the audio. Under Equalizer APO only the curve part
-  plays across the system.
+- **On your own Claude Code.** It runs on your own Claude Code, signed in,
+  with your own paid Claude plan; FluidEQ charges nothing. What you write to
+  it, names, and numbers about your music and your sound reach the assistant,
+  never the audio. Under Equalizer APO only the curve part plays across the
+  system.
 - **Clear all past chats.** Tune with AI's Past chats has Clear all, which
   asks first; pinned chats stay.
 - **A tuning that waits says why.** It names whose draft is playing, and
@@ -1481,7 +1601,7 @@ link brings you here. **Help → What's new** opens the tour again any time; **H
   tells you when one is ready, and **Restart now** finishes it. Your
   settings stay.
 - **Free for everyone.** FluidEQ itself costs nothing, the same app for
-  everybody. Scenes in the Visualizers gallery are sold by their makers.
+  everybody. Scenes in the Visualizers gallery are sold separately.
 
 #### Sound and the app
 

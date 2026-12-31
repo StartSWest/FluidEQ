@@ -5,7 +5,7 @@ description: "Waiting, retrying or debouncing without timers."
 
 # Waiting on the thing, never on a clock
 
-The project rule (always on, in CLAUDE.md): no `setTimeout`, no `setInterval`,
+The project rule, always on: no `setTimeout`, no `setInterval`,
 no exceptions, not as a deadline, not as a fallback, not as a "watchdog"
 (`noTimers.test.ts` fails on one). A
 duration in milliseconds deciding WHEN something happens is a guess at another

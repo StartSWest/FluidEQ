@@ -36,19 +36,35 @@ import {
 import { CROSSFADE_TABLE_POINTS } from '../../common/dsp/crossfadeShape';
 import { findDspHostExecutable } from '../dspHost/hostPath';
 import { DspHostSupervisor, TDspHostState } from '../dspHost/supervisor';
-import {
-  createDeckRelease,
-  sameFile,
-  type TPutBack,
-} from '../dspHost/deckRelease';
+import { createDeckRelease, type TPutBack } from '../dspHost/deckRelease';
+import createDeckOrders from '../dspHost/deckOrders';
 import { createDspHostPublisher } from '../dspHost/windowPublisher';
 import registerDspHostLayerIpc from './dspHostLayers';
-import { IHostAnalysis, IHostStats } from '../dspHost/wire';
+import {
+  IHostAnalysis,
+  IHostStats,
+  type IHostTelemetry,
+} from '../dspHost/wire';
 import { tellSongLines } from '../channelLine';
+import {
+  LIBRARY_PLAYS_ON_CHANNEL,
+  PLAYING_DECK_CHANNEL,
+  type ILibraryLeftAt,
+  type IPlayingDeck,
+} from '../../common/libraryPlaysOn';
+import type { ILibraryTrack } from '../../common/library/types';
+import type { ISourceAnalysisPublisher } from '../sourceAnalysis';
+import createLibraryPlaysOn from '../libraryPlaysOn';
+import { isAppAsleep, wakeApp } from '../windowPage';
+import onWindowMessage from './windowMessages';
 
 export interface IDspHostIpcDeps {
   getMainWindow: () => BrowserWindow | null;
   onVoiceModelChanged?: () => Promise<void>;
+  /** Told of each song the Library goes on to with no page to tell it. */
+  source?: Pick<ISourceAnalysisPublisher, 'goOnTo' | 'now'>;
+  /** What only the window's page can do about a song (`libraryPlaysOn.ts`). */
+  songNeedsPage?: (song: ILibraryTrack) => string | undefined;
 }
 
 /**
@@ -66,6 +82,7 @@ let supervisor: DspHostSupervisor | undefined;
  */
 const deckRelease = createDeckRelease(() => supervisor);
 const { decks } = deckRelease;
+const orders = createDeckOrders(() => supervisor, deckRelease);
 
 /**
  * Whether the host is currently pushing audio at a device.
@@ -77,6 +94,132 @@ const { decks } = deckRelease;
  * nothing about that, since the host plays perfectly well with no window.
  */
 let isHostPlaying = false;
+
+/**
+ * What the Library knows of its songs, told once by the Library, which
+ * already reaches this module for its tag writes. A file or an id it does not
+ * hold is played with nothing known of it.
+ */
+export interface IDspHostLibrary {
+  /** `foldTrimDb` of the analysis of a file about to be played. */
+  foldTrimOf: (file: string) => number | undefined;
+  songOf: (trackId: string) => ILibraryTrack | undefined;
+  /** Measures a song and keeps it; false for one that could not be. */
+  measure: (song: ILibraryTrack, signal: AbortSignal) => Promise<boolean>;
+  /** A song listened to while the window's page was not there to say so. */
+  played: (trackId: string) => void;
+}
+let library: IDspHostLibrary = {
+  foldTrimOf: () => undefined,
+  songOf: () => undefined,
+  measure: async () => false,
+  played: () => undefined,
+};
+export const tellDspHostOfSongs = (songs: IDspHostLibrary): void => {
+  library = songs;
+};
+
+let getPage: () => Electron.WebContents | undefined = () => undefined;
+let source: IDspHostIpcDeps['source'];
+let songNeedsPage: (song: ILibraryTrack) => string | undefined = () =>
+  undefined;
+/** Told of the song that plays with no page, and its clock (Share Audio). */
+type THeardAsleep = (
+  song: ILibraryTrack,
+  positionMs: number,
+  durationMs: number,
+) => void;
+let tellHeard: THeardAsleep = () => undefined;
+export const followLibraryAsleep = (listener: THeardAsleep): void => {
+  tellHeard = listener;
+};
+/** The Library with the window's page let go (`libraryPlaysOn.ts`). */
+const playsOn = createLibraryPlaysOn({
+  songOf: (trackId) => library.songOf(trackId),
+  measure: (song, signal) => library.measure(song, signal),
+  needsPage: (song) =>
+    source === undefined
+      ? 'the output cannot be told of the next one'
+      : songNeedsPage(song),
+  play: async (path, startMs, fade) => {
+    if (fade?.table) {
+      // Before the load, as the window gives it: a load into a fade still
+      // running starts the new one with whatever shape is pending then.
+      await supervisor?.setCrossfadeTable(fade.table);
+    }
+    const deck = await orders.loadFor('handoff', path, startMs / 1_000);
+    if (deck === null) {
+      return false;
+    }
+    if (fade) {
+      return orders.crossfade(deck, fade.durationMs, fade.curve);
+    }
+    return (
+      (await orders.select(deck)) &&
+      (await supervisor?.setPlaying(true)) === true
+    );
+  },
+  ready: async (path, startMs) => {
+    await orders.loadFor('spare', path, startMs / 1_000);
+  },
+  again: async () => (await supervisor?.seekDeck(decks.heard, 0)) === true,
+  tellSource: (song) => {
+    source?.goOnTo(song.id, song.normalization).catch((error: unknown) => {
+      log.warn(
+        'The output could not be told of the Library’s next song',
+        error,
+      );
+    });
+  },
+  source: () =>
+    source?.now() ?? { version: 1, epoch: 0, libraryAudible: false },
+  played: (trackId) => library.played(trackId),
+  heard: (song, positionMs, durationMs) =>
+    tellHeard(song, positionMs, durationMs),
+  isHostPlaying: () => isDspHostPlaying(),
+  heardPath: () => decks.paths[decks.heard],
+  isAsleep: () => {
+    const page = getPage();
+    return page !== undefined && isAppAsleep(page);
+  },
+  wake: () => {
+    const page = getPage();
+    if (page) {
+      wakeApp(page);
+    }
+  },
+  log: (message) => log.info(message),
+});
+/** A Library song goes on without the page that is going, or has gone. */
+export const isLibraryPlayingOn = (): boolean => playsOn.goesOn();
+/** Where the Library stands, for a FluidEQ that closes with no page. */
+export const libraryLeftAt = (): ILibraryLeftAt | undefined => playsOn.leftAt();
+/** The host's last word: where its deck stands, and on which opening. */
+let lastFrame: IHostTelemetry | undefined;
+
+/** What the page had in the host ends with it, but a song that plays on. */
+export const endPageOfDspHost = async (): Promise<void> => {
+  if (playsOn.goesOn()) {
+    log.info('The Library plays on without the window’s page.');
+    return;
+  }
+  await shutdownDspHost();
+};
+
+/**
+ * Another program has started, and one player at a time is on: the Library's
+ * song gives way, as it does in the page while there is one
+ * (`shouldYieldToSystem`), and the page is had back to a song that is paused.
+ */
+export const pauseLibraryAsleep = async (): Promise<void> => {
+  const page = getPage();
+  if (!playsOn.goesOn() || !page || !isAppAsleep(page)) {
+    return;
+  }
+  isHostPlaying = false;
+  await supervisor?.setPlaying(false);
+  playsOn.stopped('another program started playing');
+};
 
 /**
  * Lets go of a file the host holds open so a tag write can replace it, and
@@ -91,16 +234,6 @@ export const releaseDspHostFile = async (
   return host
     ? deckRelease.release(host, filePath, isHostPlaying)
     : async () => undefined;
-};
-
-/**
- * What the Library knows of a file about to be played: `foldTrimDb` of its
- * analysis. Told once, by the Library, which already reaches this module for
- * its tag writes; a file it does not hold is played with nothing known of it.
- */
-let foldTrimOf: (file: string) => number | undefined = () => undefined;
-export const tellDspHostOfSongs = (read: typeof foldTrimOf): void => {
-  foldTrimOf = read;
 };
 
 let rawSharing = false;
@@ -157,10 +290,43 @@ const isFiniteNumber = (value: unknown): value is number =>
 export const registerDspHostIpc = ({
   getMainWindow,
   onVoiceModelChanged,
+  source: toldOfSongs,
+  songNeedsPage: needsPage = () => undefined,
 }: IDspHostIpcDeps): void => {
+  source = toldOfSongs;
+  songNeedsPage = needsPage;
   // Telemetry has its own rule behind a minimised window, because the Library
   // player runs on it. See `windowPublisher`.
   const { publish, publishTelemetry } = createDspHostPublisher(getMainWindow);
+
+  getPage = () => {
+    const window = getMainWindow();
+    return window && !window.isDestroyed() ? window.webContents : undefined;
+  };
+  onWindowMessage(LIBRARY_PLAYS_ON_CHANNEL, (event, arg: unknown) => {
+    if (event.sender === getPage()) {
+      playsOn.pageSaid(Array.isArray(arg) ? arg[0] : undefined);
+    }
+  });
+  ipcMain.handle(
+    PLAYING_DECK_CHANNEL,
+    async (): Promise<IPlayingDeck | undefined> => {
+      const moved = await playsOn.taken();
+      const path = decks.paths[decks.heard];
+      return path !== undefined &&
+        lastFrame !== undefined &&
+        supervisor?.getState() === 'ready'
+        ? {
+            path,
+            deck: decks.heard,
+            positionSeconds: lastFrame.deckPositionSeconds,
+            isPlaying: isHostPlaying,
+            deviceGeneration: lastFrame.deviceGeneration,
+            ...(moved ? { moved } : {}),
+          }
+        : undefined;
+    },
+  );
 
   const ensureSupervisor = (): DspHostSupervisor | undefined => {
     if (supervisor) {
@@ -177,9 +343,12 @@ export const registerDspHostIpc = ({
     supervisor = new DspHostSupervisor({
       executablePath,
       expectedParameterCount: NATIVE_DSP_PARAMETERS.length,
-      foldTrimDb: (file) => foldTrimOf(file),
-      onTelemetry: (telemetry) =>
-        publishTelemetry(deckRelease.windowTelemetry(telemetry)),
+      foldTrimDb: (file) => library.foldTrimOf(file),
+      onTelemetry: (telemetry) => {
+        lastFrame = telemetry;
+        publishTelemetry(deckRelease.windowTelemetry(telemetry));
+        playsOn.heardFrame(telemetry);
+      },
       /**
        * Forwarded raw, and only sent at all while the panel has asked for it.
        *
@@ -193,7 +362,12 @@ export const registerDspHostIpc = ({
         publish('dsp-host-channels', channels);
         tellSongLines(channels);
       },
-      onStateChange: (state: TDspHostState) => publish('dsp-host-state', state),
+      onStateChange: (state: TDspHostState) => {
+        publish('dsp-host-state', state);
+        if (state !== 'ready') {
+          playsOn.stopped('its host is not there');
+        }
+      },
       onLifecycle: (event) => {
         const entry = { event: event.event, ...event.values };
         if (event.event === 'stderr') {
@@ -522,13 +696,8 @@ export const registerDspHostIpc = ({
           case 'pause':
             isHostPlaying = false;
             return await supervisor.setPlaying(false);
-          case 'select': {
-            const selected = await supervisor.selectDeck(slot);
-            if (selected) {
-              decks.heard = slot === 0 ? 0 : 1;
-            }
-            return selected;
-          }
+          case 'select':
+            return await orders.select(slot === 0 ? 0 : 1);
           case 'unload':
             // An unload while playing is a stop by another name; the renderer
             // does not always pause first.
@@ -545,15 +714,11 @@ export const registerDspHostIpc = ({
             if (!isFiniteNumber(value) || !Number.isInteger(extra)) {
               return false;
             }
-            const faded = await supervisor.crossfade(
-              slot,
+            return await orders.crossfade(
+              slot === 0 ? 0 : 1,
               value,
               extra as number,
             );
-            if (faded) {
-              decks.heard = slot === 0 ? 0 : 1;
-            }
-            return faded;
           }
           case 'volume':
             // Clamped again in the host; a renderer is the half of this app
@@ -656,22 +821,7 @@ export const registerDspHostIpc = ({
           ? startSeconds
           : 0;
       try {
-        if (purpose === 'handoff') {
-          deckRelease.noteLoad();
-        }
-        const deck = await supervisor.loadDeckFor(purpose, mediaPath, start);
-        if (purpose === 'spare') {
-          decks.spare = { path: mediaPath, seconds: start };
-        } else {
-          if (deck === 0 || deck === 1) {
-            decks.paths[deck] = mediaPath;
-          }
-          if (decks.spare && sameFile(decks.spare.path, mediaPath)) {
-            decks.spare = undefined;
-          }
-        }
-        // Held to the two decks there are, whatever the host said.
-        return deck === 0 || deck === 1 ? deck : null;
+        return await orders.loadFor(purpose, mediaPath, start);
       } catch {
         return null;
       }
@@ -757,5 +907,6 @@ export const shutdownDspHost = async (): Promise<void> => {
   const host = supervisor;
   supervisor = undefined;
   isHostPlaying = false;
+  lastFrame = undefined;
   await host?.stop();
 };

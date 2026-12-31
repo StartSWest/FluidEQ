@@ -24,16 +24,17 @@ import { join } from 'node:path';
 // below in the same commit.
 
 /**
- * FluidWallpapers' commit the copy was taken from: 1c5c080, the chats shared
- * by both apps (2026-12-02), and FluidEQ's old chat, read in place by
- * FluidWallpapers, joined when FluidEQ brings it in.
+ * FluidWallpapers' commit the copy was taken from: e9ef883, where a chat, a
+ * lock or a mark another program holds is never taken for an empty or a broken
+ * one, and a chat's folder is moved to another drive and taken away one thing
+ * at a time, a read-only one too (2026-12-26).
  */
-const UPSTREAM_COMMIT = '1c5c08077b3a35f1d018d20e55e23275fb721eb2';
+const UPSTREAM_COMMIT = 'e9ef883ac1e5b4442e591b60151674b18fa15a2f';
 
 /** Each copy, at the same path in both repos, and its bytes' SHA-256. */
 const COPIES: Readonly<Record<string, string>> = {
   'src/main/studioShare/sharedChats.ts':
-    'aee86041dfd0b48968b8226c62c332a35518f1ef7f948aa947ecf63218cd6d5d',
+    '5661d49ee33f8ba4a35cad3d75239acb4f0e549a74925194d0c8fa8d9156033a',
 };
 
 const FOLDER = 'src/main/studioShare';

@@ -311,7 +311,10 @@ describe('FluidEQ scenes this account may play and this computer lacks', () => {
     fs.mkdirSync(path.join(root, 'scene-packs'), { recursive: true });
     fs.writeFileSync(
       path.join(root, 'scene-packs', 'catalogue.json'),
-      JSON.stringify(['alpine', 'aurora', 'coral'].map(entry)),
+      JSON.stringify({
+        askedAt: Date.now(),
+        rows: ['alpine', 'aurora', 'coral'].map(entry),
+      }),
     );
     const registration = registerScenePacksIpc({
       getMainWindow: () => null,
@@ -355,5 +358,83 @@ describe('FluidEQ scenes this account may play and this computer lacks', () => {
     } finally {
       registration.dispose();
     }
+  });
+});
+
+// 2026-12-28: the server was asked for its catalogue at every launch and every
+// opening of the picker, for names the gallery's listing kept here has.
+describe('the locked scenes, with the gallery’s listing held', () => {
+  it('come from it, again when it changes, and the server is asked nothing', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-listed-'));
+    const scene = (sceneId: string) => ({
+      sceneId,
+      official: true,
+      version: 1,
+      names: { en: sceneId },
+      swatch: ['#000000', '#ffffff'],
+    });
+    let scenes = [scene('aurora')];
+    const listeners = new Set<() => void>();
+    const urls: string[] = [];
+    const send = jest.fn();
+    const registration = registerScenePacksIpc({
+      getMainWindow: () => ({ webContents: { send } }) as never,
+      userDataDir: root,
+      config: {
+        supabaseUrl: 'https://project.supabase.co',
+        supabaseAnonKey: 'anon',
+      } as IScenePacksIpcDeps['config'],
+      session: {
+        accessToken: async () => undefined,
+      } as unknown as IScenePacksIpcDeps['session'],
+      entitlement: {
+        status: () => ({ state: 'none' }),
+        subscribe: () => () => {},
+      } as unknown as IScenePacksIpcDeps['entitlement'],
+      ownership: { owns: () => false, subscribe: () => () => undefined },
+      gallery: {
+        scenes: () => scenes as never,
+        revalidate: async () => false,
+        subscribe: (listener) => {
+          listeners.add(listener);
+          return () => {
+            listeners.delete(listener);
+          };
+        },
+      },
+      fetchImpl: (async (url: string) => {
+        urls.push(String(url));
+        return fakeResponse(200, []);
+      }) as unknown as typeof fetch,
+    });
+    const locked = async () => {
+      const listing = (await handlers.get('scene-packs-list')?.({})) as {
+        locked: { id: string }[];
+      };
+      return listing.locked.map(({ id }) => id);
+    };
+    const changes = () =>
+      send.mock.calls.filter(([channel]) => channel === 'scene-packs-changed');
+    try {
+      expect(await locked()).toEqual(['aurora']);
+      await registration.refreshIfDue('focus');
+      // Likes moved, or a member's scene came: no news to the picker.
+      scenes = [scene('aurora')];
+      listeners.forEach((listener) => listener());
+      expect(changes()).toHaveLength(0);
+      // The control: one of FluidEQ's own came out.
+      scenes = [scene('aurora'), scene('borealis')];
+      listeners.forEach((listener) => listener());
+      expect(changes()).toHaveLength(1);
+      expect(
+        changes()[0][1].locked.map(({ id }: { id: string }) => id),
+      ).toEqual(['aurora', 'borealis']);
+      expect(await locked()).toEqual(['aurora', 'borealis']);
+      expect(urls.filter((url) => url.includes('scene_catalogue'))).toEqual([]);
+    } finally {
+      registration.dispose();
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+    expect(listeners.size).toBe(0);
   });
 });

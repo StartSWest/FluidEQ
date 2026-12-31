@@ -24,7 +24,7 @@ import zhTerms from 'common/i18n/zh/terms';
 import zhNotice from 'common/i18n/zh/termsNotice';
 import zhHantTerms from 'common/i18n/zh-Hant/terms';
 import zhHantNotice from 'common/i18n/zh-Hant/termsNotice';
-import { PLUS_TERMS_VERSION } from 'common/plusTerms';
+import { PLUS_TERMS_EDITION, PLUS_TERMS_VERSION } from 'common/plusTerms';
 
 /**
  * The terms, and the notice that they changed, in every language FluidEQ
@@ -252,7 +252,8 @@ describe('terms revision 17: FluidEQ keeps no desktop backgrounds', () => {
 describe('terms revision 16: a free trial of Plus, once, seven days, no card', () => {
   it('say in every language that the trial is once, seven days, with no card, and ends by itself', () => {
     expect(enTerms['terms.subscription.p2']).toContain(
-      'may be offered one free trial of Plus, once: seven days, with no card.',
+      // Revision 23 says whose once it is: a person's, not an account's.
+      'may be offered one free trial of Plus, once, whatever account or spelling of their email address they use: seven days, with no card.',
     );
     expect(enTerms['terms.subscription.p2']).toContain(
       'it simply ends, unless you get Plus.',
@@ -351,15 +352,19 @@ describe('terms revision 15: Plus is the scene subscription', () => {
     // "the presets you share(d) as links" is a free feature of every account
     // that the intro and the deletion list name beside Plus (2.6, terms 15
     // amended 2026-11-29); naming it there sells nothing with Plus. "Rack
-    // skins" are looks the Store sells for credits, which the sentence that
+    // skins" are looks the Plus tab sells for credits, which the sentence that
     // names them says are not part of Plus (revision 18): a look, not sound.
-    const sellsSound = (text: string) =>
-      /\bPlus\b/.test(text) &&
-      /\b(?:presets?|dials?|Room|EQ|equali[sz]er|rack|sound)\b/.test(
-        text
-          .replace(/\bthe presets you shared? as links\b/g, '')
-          .replace(/\brack skins\b/g, ''),
+    // "The Plus tab" is the place, not the subscription.
+    const sellsSound = (text: string) => {
+      const said = text
+        .replace(/\b[Tt]he Plus tab\b/g, '')
+        .replace(/\bthe presets you shared? as links\b/g, '')
+        .replace(/\brack skins\b/g, '');
+      return (
+        /\bPlus\b/.test(said) &&
+        /\b(?:presets?|dials?|Room|EQ|equali[sz]er|rack|sound)\b/.test(said)
       );
+    };
     const sound = Object.entries(enTerms).filter(([, text]) =>
       sellsSound(text),
     );
@@ -367,6 +372,9 @@ describe('terms revision 15: Plus is the scene subscription', () => {
     // The positive controls: a sentence that names both is found, and the
     // sentence about the free equaliser, which names no Plus, is not.
     expect(sellsSound('Plus unlocks every preset')).toBe(true);
+    expect(sellsSound('From the Plus tab, Plus unlocks every preset')).toBe(
+      true,
+    );
     expect(
       sellsSound('Plus, and the presets you share as links, unlock every EQ'),
     ).toBe(true);
@@ -398,25 +406,42 @@ describe('terms revision 15: Plus is the scene subscription', () => {
 
 /**
  * Revision 18: the Store (Ivan, 2026-12-11/12, "Approved"). Every language
- * has the section, says a look never changes what is heard, names the Store
+ * has the section, says a look never changes what is heard, names the place
  * by its tab's own word where the terms named the Scenes tab, and has the
- * notice's sentence.
+ * notice's sentence. The tab is Plus since 3.2 (Ivan, 2026-12-26: "cambia Store
+ * por Plus en todos los idiomas"), and is called a tab here: in the terms Plus
+ * alone is the subscription.
  */
 describe('terms revision 18: looks from the Store', () => {
-  // The Store tab's word in each language, as the terms quote it.
-  const STORE: Readonly<Record<TCode, string>> = {
-    en: 'the Store',
-    es: 'la Tienda',
-    pt: 'a Loja',
-    fr: 'la Boutique',
-    de: '„Shop“',
-    it: 'il Negozio',
-    ru: '«Магазину»',
-    ja: '「ストア」',
-    ko: '‘스토어’',
-    zh: '“商店”',
-    'zh-Hant': '「商店」',
-    hi: '“स्टोर”',
+  // The tab's name in each language, as the terms quote it.
+  const PLACE: Readonly<Record<TCode, string>> = {
+    en: 'the Plus tab',
+    es: 'la pestaña Plus',
+    pt: 'a aba Plus',
+    fr: 'l’onglet Plus',
+    de: 'Tab „Plus“',
+    it: 'la scheda Plus',
+    ru: 'вкладке «Plus»',
+    ja: '「Plus」タブ',
+    ko: '‘Plus’ 탭',
+    zh: '“Plus”标签页',
+    'zh-Hant': '「Plus」分頁',
+    hi: 'Plus टैब',
+  };
+  /** What it was called, in each language: no text names it so any more. */
+  const STORE: Readonly<Record<TCode, RegExp>> = {
+    en: /\bStore\b/,
+    es: /\bTienda\b/,
+    pt: /\bLoja\b/,
+    fr: /\bBoutique\b/,
+    de: /\bShops?\b/,
+    it: /\bNegozio\b/,
+    ru: /Магазин/,
+    ja: /ストア/,
+    ko: /스토어/,
+    zh: /商店/,
+    'zh-Hant': /商店/,
+    hi: /स्टोर/,
   };
   const CODES = Object.keys(TERMS) as TCode[];
 
@@ -440,15 +465,27 @@ describe('terms revision 18: looks from the Store', () => {
     );
   });
 
-  it('names the Store where the intro named the Scenes tab', () => {
+  it('names the Plus tab where the intro named the Scenes tab', () => {
     const unnamed = CODES.flatMap((code) =>
       (['terms.intro', 'terms.introPayouts'] as const)
-        .filter((key) => !TERMS[code][key].includes(STORE[code]))
+        .filter((key) => !TERMS[code][key].includes(PLACE[code]))
         .map((key) => `${code} ${key}`),
     );
     expect(unnamed).toEqual([]);
     // The control: the old tab's word is gone from the English intro.
     expect(enTerms['terms.intro']).not.toMatch(/Plus subscription, Scenes,/);
+  });
+
+  it('never calls it a store, in any language', () => {
+    const still = CODES.flatMap((code) =>
+      Object.entries({ ...TERMS[code], ...NOTICE[code] })
+        .filter(([, text]) => STORE[code].test(text))
+        .map(([key]) => `${code} ${key}`),
+    );
+    expect(still).toEqual([]);
+    // The control: each word is found in what the terms used to say.
+    expect('Looks from the Store').toMatch(STORE.en);
+    expect('Los looks de la Tienda').toMatch(STORE.es);
   });
 
   it('says what changed, in every language', () => {
@@ -476,7 +513,7 @@ describe('terms revision 19: what Tune with AI sends', () => {
 
   it('makes the exception where it says what never leaves', () => {
     expect(enTerms['terms.never.p1']).toMatch(
-      /except the names you ask Tune with AI to tune/,
+      /except what Tune with AI receives when you use it/,
     );
     // The control: the line still says the audio and the names never leave.
     expect(enTerms['terms.never.p1']).toMatch(
@@ -551,7 +588,7 @@ describe('terms revision 20: the looks you wear', () => {
       /how many times each account has put on each of its looks/,
     );
     expect(enTerms['terms.protect.p4']).toMatch(
-      /how many times each look and scene in the Store was opened, previewed or taken to Buy or Get Plus each day, both kept only as anonymous totals/,
+      /how many times each look and scene in the Plus tab was opened, previewed or taken to Buy or Get Plus each day, both kept only as anonymous totals/,
     );
     // The control: what is never kept is still said, in place of "there is
     // no tracking", which the counts made too broad to be true.
@@ -559,20 +596,20 @@ describe('terms revision 20: the looks you wear', () => {
       /never keeps what you play, what you search for or how long you use FluidEQ/,
     );
     expect(enTerms['terms.protect.p4']).not.toMatch(/tracking/);
-    // Where a language numbered the counts, it numbers four now.
-    expect(TERMS.ru['terms.protect.p4']).toMatch(/Подсчётов только четыре/);
-    expect(TERMS.zh['terms.protect.p4']).toMatch(/统计只有四项/);
-    expect(TERMS['zh-Hant']['terms.protect.p4']).toMatch(/統計只有四項/);
+    // Where a language numbered the counts, it numbers five now: the accounts seen each day too.
+    expect(TERMS.ru['terms.protect.p4']).toMatch(/Подсчётов только пять/);
+    expect(TERMS.zh['terms.protect.p4']).toMatch(/统计只有五项/);
+    expect(TERMS['zh-Hant']['terms.protect.p4']).toMatch(/統計只有五項/);
   });
 
   // The lines the counts and the places a sale starts from would have made
   // false had they stayed as they were (premium 0194).
-  it('says the same where it speaks of the Store, of a payment and of a deleted account', () => {
+  it('says the same where it speaks of the Plus tab, of a payment and of a deleted account', () => {
     expect(enTerms['terms.sent.gallery.who']).toMatch(
-      /^Searches are not kept\. What you open is kept only in the Store’s daily totals/,
+      /^Searches are not kept\. What you open is kept only in the Plus tab’s daily totals/,
     );
     expect(enTerms['terms.sent.lookStore.who']).toMatch(
-      /Which looks you look at is kept only in the Store’s daily totals/,
+      /Which looks you look at is kept only in the Plus tab’s daily totals/,
     );
     expect(enTerms['terms.sent.subscriptionPayment.what']).toMatch(
       /where in it you pressed Get Plus and on which look or scene/,
@@ -600,10 +637,6 @@ describe('terms revision 20: the looks you wear', () => {
 describe('terms revision 21: likes on looks', () => {
   const CODES = Object.keys(TERMS) as TCode[];
 
-  it('is the revision this build carries', () => {
-    expect(PLUS_TERMS_VERSION).toBe(21);
-  });
-
   it('says what is sent, when and who sees it, in every language in its own words', () => {
     const KEYS = ['what', 'when', 'who'].map(
       (part) => `terms.sent.lookLike.${part}`,
@@ -626,6 +659,233 @@ describe('terms revision 21: likes on looks', () => {
   it('says what changed, in every language', () => {
     expect(
       CODES.filter((code) => !NOTICE[code]['termsNotice.change.21']),
+    ).toEqual([]);
+  });
+});
+
+/**
+ * Revision 23 (Ivan, 2026-12-25; premium 0215): the emails about Plus that
+ * somebody asks for after their free week, and the two limits of the payments
+ * review (2026-12-22; premium 0209 and 0210). 22 is FluidWallpapers' own.
+ */
+describe('terms revision 23: the emails about Plus, and two limits', () => {
+  const CODES = Object.keys(TERMS) as TCode[];
+
+  it('is the revision this build carries', () => {
+    expect(PLUS_TERMS_VERSION).toBe(23);
+  });
+
+  it('says they exist, what is kept and who sees it, in every language in its own words', () => {
+    const KEYS = [
+      'terms.account.plusNews',
+      ...['what', 'when', 'who'].map((part) => `terms.sent.plusNews.${part}`),
+    ];
+    const wrong = CODES.flatMap((code) =>
+      KEYS.filter(
+        (key) =>
+          !TERMS[code][key] ||
+          (code !== 'en' && TERMS[code][key] === TERMS.en[key]),
+      ).map((key) => `${code} ${key}`),
+    );
+    expect(wrong).toEqual([]);
+    expect(enTerms['terms.account.plusNews']).toMatch(
+      /up to three.*without that tick.*a link that stops them/,
+    );
+    // The promise beside it no longer says that nothing at all is.
+    expect(enTerms['terms.protect.p4']).toMatch(
+      /used for advertising, beyond the emails about Plus you ask for/,
+    );
+  });
+
+  it('says what one member earns a maker at most, wherever a maker reads what they earn', () => {
+    const silent = CODES.flatMap((code) =>
+      ['terms.scenes.p4', 'terms.scenes.p4Payouts']
+        .filter(
+          (key) =>
+            !/(?<!\d)5(?!\d).*30|30.*(?<!\d)5(?!\d)/.test(TERMS[code][key]),
+        )
+        .map((key) => `${code} ${key}`),
+    );
+    expect(silent).toEqual([]);
+    expect(enTerms['terms.scenes.p4']).toMatch(
+      /at most 5 credits this way in any 30 days/,
+    );
+  });
+
+  it('offers the free week once for a person, whatever account they use', () => {
+    expect(enTerms['terms.subscription.p2']).toMatch(
+      /Somebody who has never had Plus .* once, whatever account or spelling/,
+    );
+  });
+
+  it('names every other thing the app sends, in every language in its own words', () => {
+    const KEYS = [
+      ...['gamingLink', 'trialExit'].flatMap((row) =>
+        ['what', 'when', 'who'].map((part) => `terms.sent.${row}.${part}`),
+      ),
+      'terms.elsewhere.p12',
+      'terms.elsewhere.p13',
+    ];
+    const wrong = CODES.flatMap((code) =>
+      KEYS.filter(
+        (key) =>
+          !TERMS[code][key] ||
+          (code !== 'en' && TERMS[code][key] === TERMS.en[key]),
+      ).map((key) => `${code} ${key}`),
+    );
+    expect(wrong).toEqual([]);
+    // The services are named the same in every language.
+    expect(
+      CODES.filter(
+        (code) =>
+          !/Claude Code.*Higgsfield/.test(TERMS[code]['terms.elsewhere.p12']) ||
+          !/Google.*MusicBrainz/.test(TERMS[code]['terms.elsewhere.p13']),
+      ),
+    ).toEqual([]);
+  });
+
+  it('says that Tune with AI reads the sound that is on, not only the music', () => {
+    expect(enTerms['terms.elsewhere.p11']).toMatch(
+      /its output, its curve and its filters.*presets.*your Library/,
+    );
+  });
+
+  // Read in the code 2026-12-29: `read_sound` names the output device and the
+  // headphones, `find_tracks` each song's genre and year, a `@songs` pin a
+  // folder or a playlist, and the box takes a picture. A song from outside the
+  // Library goes by the title and artist its player gives and by a note in
+  // place of its id (`soundSongNotes.ts`), and `read_sound` says whether the
+  // Karaoke or another program plays it (`soundMusic.ts`).
+  it('names all that Tune with AI sends', () => {
+    [
+      /any picture you add/,
+      /the names of the output device and of your headphones/,
+      /title, artist, album, genre and year/,
+      /a genre, a playlist, a folder, a preset/,
+      /not in your Library, its title and artist are those its player gives.*title of a page or the name of a file.*whether the Karaoke or another program plays it/,
+    ].forEach((said) => {
+      expect(enTerms['terms.elsewhere.p11']).toMatch(said);
+    });
+    // What the note took the place of is no longer sent.
+    expect(enTerms['terms.elsewhere.p11']).not.toMatch(
+      /address of the page|computer it comes from/,
+    );
+  });
+
+  it('makes the exception for a shared Gaming profile where it says the EQ is never received', () => {
+    expect(enTerms['terms.never.p2']).toMatch(/a preset or a Gaming profile/);
+    expect(enTerms['terms.short.music.body']).toMatch(
+      /a preset or a Gaming profile/,
+    );
+  });
+
+  it('says what changed, in every language', () => {
+    expect(
+      CODES.filter((code) => !NOTICE[code]['termsNotice.change.23']),
+    ).toEqual([]);
+  });
+
+  /**
+   * Premium 0206, 0227, 0228 and 0229, with their numbers in every language:
+   * 40 and 40, 7 days, and the version the packs count from.
+   */
+  it('says the free week’s total, the 7 days and what a refund takes back, in every language', () => {
+    const NUMBERS: Readonly<Record<string, RegExp>> = {
+      'terms.subscription.p2': /(?<!\d)40(?!\d).*(?<!\d)40(?!\d)/,
+      'terms.subscription.p3': /(?<!\d)7(?!\d)/,
+      'terms.credits.p3': new RegExp(`(?<!\\d)${PLUS_TERMS_EDITION}(?!\\d)`),
+    };
+    const silent = CODES.flatMap((code) =>
+      Object.entries(NUMBERS)
+        .filter(([key, numbers]) => !numbers.test(TERMS[code][key]))
+        .map(([key]) => `${code} ${key}`),
+    );
+    expect(silent).toEqual([]);
+    expect(
+      CODES.filter(
+        (code) =>
+          !/40.*40.*(?<!\d)7(?!\d)/.test(NOTICE[code]['termsNotice.change.23']),
+      ),
+    ).toEqual([]);
+    expect(enTerms['terms.subscription.p2']).toMatch(
+      /up to 40 different scenes and 40 different looks, until your first payment/,
+    );
+    expect(enTerms['terms.subscription.p3']).toMatch(
+      /keeps working for 7 days.*first one after a free trial, there are no such days/,
+    );
+    expect(enTerms['terms.credits.p3']).toMatch(
+      /the newest first, each one whole, and every credit it cost returns/,
+    );
+    (['terms.scenes.p4', 'terms.scenes.p4Payouts'] as const).forEach((key) => {
+      expect(enTerms[key]).toMatch(
+        /payment for the credits it was made with is refunded or disputed.*come off the next ones you earn/,
+      );
+    });
+    // What limits sign-ups and code emails is named, and still no address kept.
+    expect(enTerms['terms.protect.p6']).toMatch(
+      /keeps no IP addresses.*a fingerprint nobody can read back.*about two days.*about a day/,
+    );
+    // The old promises are gone: no text keeps what a refund now takes back.
+    expect(enTerms['terms.credits.p3']).not.toMatch(/already have stay yours/);
+    expect(enTerms['terms.store.p6']).not.toMatch(/the looks stay yours/);
+    expect(enTerms['terms.subscription.p3']).not.toMatch(
+      /two weeks while Plus keeps working/,
+    );
+  });
+
+  // The record of the money and the free trial's fingerprint outlive the
+  // account, and the text said "All of it is deleted with your account"
+  // (2026-12-29).
+  it('says in every language what stays after an account is deleted', () => {
+    expect(enTerms['terms.keep.p7']).toMatch(
+      /When your account is deleted, a record of its payments stays.*without your email or your name/,
+    );
+    expect(enTerms['terms.keep.p7']).not.toMatch(/All of it is deleted/);
+    expect(enTerms['terms.keep.p3']).toMatch(
+      /a fingerprint made from your email address.*Both stay after your account is deleted/,
+    );
+    expect(enTerms['terms.keep.p8']).not.toMatch(
+      /are deleted with your account/,
+    );
+    // 30 days is the least a seen notice is kept, never the most, and a
+    // refund's record holds the account's number beside the payment.
+    expect(enTerms['terms.keep.p9']).toMatch(
+      /for at least 30 days after.*the amount and the account’s number, without its email or name/,
+    );
+    expect(enTerms['terms.protect.p4']).toMatch(
+      /how many accounts were seen each day.*totals that name nobody/,
+    );
+    Object.values(TERMS).forEach((words) => {
+      // Stripe's ids for each payment, and the record that stays with them.
+      expect(words['terms.keep.p7'].split('Stripe').length).toBeGreaterThan(2);
+    });
+  });
+
+  it('tells an account that agreed to an earlier revision so, in every language', () => {
+    expect(NOTICE.en['termsNotice.change.23']).toMatch(
+      /what stays after an account is deleted: a record of its payments, without email or name, and a fingerprint of the email/,
+    );
+    // The last thing each notice says, in its own word for the fingerprint.
+    const FINGERPRINT: Readonly<Record<string, RegExp>> = {
+      en: /fingerprint/,
+      de: /Fingerabdruck/,
+      es: /huella/,
+      fr: /empreinte/,
+      hi: /फ़िंगरप्रिंट/,
+      it: /impronta/,
+      ja: /フィンガープリント/,
+      ko: /지문/,
+      pt: /impressão digital/,
+      ru: /отпечаток/,
+      zh: /指纹/,
+      'zh-Hant': /指紋/,
+    };
+    expect(
+      CODES.filter(
+        (code) =>
+          !FINGERPRINT[code].test(NOTICE[code]['termsNotice.change.23']) ||
+          !FINGERPRINT[code].test(TERMS[code]['terms.keep.p3']),
+      ),
     ).toEqual([]);
   });
 });

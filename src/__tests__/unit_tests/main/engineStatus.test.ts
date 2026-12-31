@@ -330,6 +330,25 @@ describe('parsing the status document', () => {
     ]);
   });
 
+  it('reads whether a device has an effects key, and why mics are missing', () => {
+    const parse = (raw: Record<string, unknown>) =>
+      parseFluidEngineStatus(JSON.stringify({ installed: true, ...raw }));
+    const mic = { guid: '{MIC}', name: 'USB Mic', attached: false };
+    const keyOf = (effectsKey?: unknown) =>
+      parse({ microphones: [{ ...mic, effectsKey }] }).microphones?.[0]
+        .effectsKey;
+    expect(keyOf(false)).toBe(false);
+    expect(keyOf(true)).toBe(true);
+    // An older helper says nothing, and that is not "no".
+    expect(keyOf()).toBeUndefined();
+    expect(keyOf('false')).toBeUndefined();
+    expect(
+      parse({ microphones: [], microphonesError: 'Element not found.' })
+        .microphonesError,
+    ).toBe('Element not found.');
+    expect(parse({ microphones: [] })).not.toHaveProperty('microphonesError');
+  });
+
   it('says nothing of own effects the helper did not report', () => {
     const status = parseFluidEngineStatus(
       JSON.stringify({

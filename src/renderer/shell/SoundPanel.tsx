@@ -30,7 +30,7 @@ import DriverPicker from '../components/DriverPicker';
 import EqModeCard from '../components/eqMode/EqModeCard';
 import DressKey from '../dress/DressKey';
 import DressPanel, { DressHead } from '../dress/DressPanel';
-import DressPreview from '../dress/DressPreview';
+import DressStage from '../dress/DressStage';
 import { useDressView } from '../dress/dressView';
 import DeviceProfiles from '../DeviceProfiles';
 import ExtraOutputs from '../ExtraOutputs';
@@ -102,8 +102,8 @@ const SoundPanel = ({
         isShown ? ' is-shown' : ''
       }${isSliding ? ' is-sliding' : ''}${isDressing ? ' is-dressing' : ''}`}
     >
-      {/* The look the panel is open on, over the page beside it. */}
-      {isShown && <DressPreview />}
+      {/* Their window being dressed, over the page beside it. */}
+      {isShown && <DressStage />}
       <div className="right-content__panel" ref={panelRef}>
         {/* The panel's own button, at its top left, where the rail keeps
             it when the panel is folded (Ivan, 2026-09-27: "remove that
@@ -173,9 +173,10 @@ const SoundPanel = ({
           {/* Directly under the output picker: it is the same question asked
               twice over — that one chooses where the sound goes, this one
               adds a second somewhere. */}
-          {/* Awake behind the amp: it plays the mirror to the second output
-              (`useOutputMirror`), and asleep it would silence that output
-              the moment the window became the amp. */}
+          {/* Awake behind the amp. Where the page itself plays the second
+              outputs (`usePageMirrors`: anywhere but Windows, where main
+              keeps and plays them), asleep it would silence them the moment
+              the window became the amp. */}
           <ExtraOutputs engine={engine} isPaneShown={isShown} />
           {/* Sits with the output device because it answers the same question:
               what is this sound coming out of. */}

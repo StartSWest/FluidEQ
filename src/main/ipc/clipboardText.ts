@@ -37,13 +37,13 @@ const registerClipboardTextIpc = (
   };
 
   // Formats only: no text crosses for this question (`common/clipboardText`).
-  ipcMain.handle(
-    CLIPBOARD_HAS_TEXT,
-    (event): boolean =>
-      fromWindow(event) && clipboard.availableFormats().includes('text/plain'),
+  // A clipboard another program is holding refuses for a moment: it is read as
+  // one with no text on it.
+  ipcMain.handle(CLIPBOARD_HAS_TEXT, async (event): Promise<boolean> =>
+    fromWindow(event) ? clipboard.has('text/plain').catch(() => false) : false,
   );
-  ipcMain.handle(CLIPBOARD_READ_TEXT, (event): string =>
-    fromWindow(event) ? clipboard.readText() : '',
+  ipcMain.handle(CLIPBOARD_READ_TEXT, async (event): Promise<string> =>
+    fromWindow(event) ? clipboard.readText().catch(() => '') : '',
   );
 
   return {

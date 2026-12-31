@@ -56,7 +56,7 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.sheet.eyebrow': 'सीन और लुक',
   'subscription.sheet.description':
-    'सीन में हर सीन, FluidEQ के अपने और समुदाय के, और स्टोर के लुक (विंडो थीम, DSP स्किन, नॉब, स्लाइडर, ग्राफ़ स्टाइल, ऊपरी तरंगें और मीटर), हर एक Plus में अपने दिन से।',
+    'सीन में हर सीन, FluidEQ के अपने और समुदाय के, और Plus के लुक (विंडो थीम, DSP स्किन, नॉब, स्लाइडर, ग्राफ़ स्टाइल, ऊपरी तरंगें और मीटर), हर एक Plus में अपने दिन से।',
   'subscription.sheet.heading': 'जब तक Plus आपके पास है, हर सीन और Plus के लुक',
   'subscription.sheet.lead':
     'सीन यहाँ आपके ग्राफ़ और लाइटों पर, और FluidWallpapers में आपके डेस्कटॉप पर चलते हैं; लुक खुद FluidEQ को सजाते हैं। हर उस कंप्यूटर पर जहाँ आप साइन इन करते हैं।',
@@ -125,7 +125,7 @@ const subscription: Partial<Dictionary> = {
     'एक सदस्यता, FluidEQ और FluidWallpapers में: हर सीन, नए भी, और लुक (विंडो थीम, DSP स्किन, नॉब, स्लाइडर, ग्राफ़ स्टाइल, ऊपरी तरंगें और मीटर), हर एक Plus में अपने दिन से।',
   'subscription.welcome.signIn': 'Plus लेने के लिए साइन इन करें',
   'subscription.welcome.trial':
-    'Plus पहली बार? {days} दिन मुफ़्त आज़माएँ, कोई कार्ड नहीं।',
+    'Plus पहली बार? {days} दिन मुफ़्त आज़माएँ: कोई कार्ड नहीं, और खत्म होने पर कोई पैसा नहीं कटता।',
   'subscription.renew': 'Plus नवीनीकृत करें',
   'subscription.pass.member': 'सदस्य',
   'subscription.pass.ending': 'रद्द · तब तक आपका ही',
@@ -137,7 +137,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.dialFree': 'दिन मुफ़्त',
   'subscription.trial.title': 'Plus, {days} दिन मुफ़्त',
   'subscription.trial.lead':
-    'हर सीन और Plus के लुक, FluidEQ और FluidWallpapers में, पूरे एक हफ़्ते।',
+    'Plus के 40 तक सीन और 40 तक लुक, FluidEQ और FluidWallpapers में, पूरे एक हफ़्ते।',
   'subscription.trial.noCard': 'कार्ड नहीं',
   'subscription.trial.noCardDetail': 'कुछ भरना नहीं, कोई शुल्क नहीं।',
   'subscription.trial.ends': 'यह बस ख़त्म हो जाता है',
@@ -150,10 +150,10 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.starting': 'शुरू हो रहा है…',
   'subscription.trial.plans': 'इसके बजाय प्लान देखें',
   'subscription.trial.once':
-    'हर खाते के लिए एक मुफ़्त हफ़्ता। शुरू करके आप इनसे सहमत होते हैं:',
+    'हर व्यक्ति के लिए एक मुफ़्त हफ़्ता। शुरू करके आप इनसे सहमत होते हैं:',
   'subscription.trial.startedTitle': 'आपका मुफ़्त हफ़्ता शुरू हो गया',
   'subscription.trial.startedBody':
-    '{date} तक हर सीन और Plus के लुक आपके हैं। कुछ भी नहीं लिया जाएगा।',
+    '{date} तक Plus के 40 तक सीन और 40 तक लुक आपके हैं। कुछ भी नहीं लिया जाएगा।',
   'subscription.trial.explore': 'दृश्य देखें',
   'subscription.trial.daysLeft': 'मुफ़्त हफ़्ता · {count} दिन बाकी',
   'subscription.trial.lastDay': 'मुफ़्त हफ़्ता · आख़िरी दिन',
@@ -163,7 +163,7 @@ const subscription: Partial<Dictionary> = {
     'आपका मुफ़्त हफ़्ता चल रहा है। {date} के बाद Plus रखने के लिए एक प्लान चुनें।',
   'subscription.trial.reminderTitle': 'आपका मुफ़्त हफ़्ता {date} को ख़त्म होगा',
   'subscription.trial.reminderBody':
-    'हर सीन और Plus के लुक रखने के लिए Plus चुनें। नहीं तो यह बस ख़त्म हो जाता है, और कुछ भी नहीं लिया जाता।',
+    'हर सीन और Plus के लुक पाने के लिए Plus चुनें। नहीं तो यह बस ख़त्म हो जाता है, और कुछ भी नहीं लिया जाता।',
   'subscription.trial.reminderDismiss': 'छिपाएँ',
   'subscription.trial.endedTitle': 'आपका मुफ़्त हफ़्ता ख़त्म हो गया',
   'subscription.trial.endedBody':

@@ -5,6 +5,7 @@ import {
   normalizeCatalogueEntry,
   type IScenePackCatalogueEntry,
 } from '../common/scenePacks';
+import { CATALOG_ON_EVENT_MS, type ISceneCatalog } from './plus/sceneCatalog';
 
 /**
  * The Plus looks that exist, for an account that cannot draw them.
@@ -12,13 +13,20 @@ import {
  * The picker shows every Plus look as a locked row before anyone subscribes —
  * the name, the icon, the tag — so the free app says what Plus is instead of
  * hiding it, and choosing a locked row opens the upgrade card. This is the
- * list those rows are painted from: the server's public catalogue, which
- * answers names and colours and never a shader. It is asked with the app's
- * publishable key alone, because the picker exists before there is an
- * account to speak for.
+ * list those rows are painted from: names and colours, never a shader.
  *
- * Kept on disk so the rows are there at the next launch before the network
- * answers, and there at all when it never does. A plain file, not
+ * THE GALLERY'S LISTING SAYS IT ALREADY (`plus/sceneCatalog.ts`). FluidEQ's
+ * own rows in it are the same scenes with the same names and colours, read
+ * from the same table, and that file comes from fluideq.com, is kept here and
+ * is answered with a 304 while nothing changed. The server was asked for the
+ * same names again, whole and with no way to hear "nothing new", at every
+ * launch and every opening of the picker.
+ *
+ * The server's public catalogue is asked only while no gallery listing is
+ * held: a first launch the site did not answer. It is asked with the app's
+ * publishable key alone, because the picker exists before there is an account
+ * to speak for, at most once in `CATALOGUE_STALE_AFTER_MS`, launches
+ * included: its answer is kept on disk with when it came. A plain file, not
  * `safeStorage`: there is nothing in it that is not on the product page.
  *
  * Nothing here counts down. The IPC layer asks for a refresh at the same
@@ -28,16 +36,27 @@ import {
 
 const FILE = path.join('scene-packs', 'catalogue.json');
 
+/** How old the server's answer may be before an event asks for it again. */
+export const CATALOGUE_STALE_AFTER_MS = 4 * 60 * 60 * 1000;
+
+export type TOfficialListing = Pick<
+  ISceneCatalog,
+  'scenes' | 'revalidate' | 'subscribe'
+>;
+
 export interface IScenePackCatalogue {
-  /** What the server last said exists, verified for shape. */
+  /** The scenes that exist, as last heard, verified for shape. */
   list(): IScenePackCatalogueEntry[];
-  /** Ask the server again. Resolves to whether the list changed. */
+  /** Hear again what exists, if it is time. Resolves to whether the list changed. */
   refresh(): Promise<boolean>;
 }
 
 export interface IScenePackCatalogueOptions {
   userDataDir: string;
   config: IAccountConfig;
+  /** The gallery's listing, which names FluidEQ's own scenes too. */
+  gallery?: TOfficialListing;
+  now?: () => number;
   fetchImpl?: typeof fetch;
   logger?: { info(message: string): void; warn(message: string): void };
 }
@@ -76,6 +95,24 @@ const sameList = (
   b: readonly IScenePackCatalogueEntry[],
 ) => JSON.stringify(a) === JSON.stringify(b);
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** The gallery's rows of FluidEQ's own, as the server's catalogue lists them: by id. */
+const officialOf = (
+  scenes: ReturnType<ISceneCatalog['scenes']>,
+): IScenePackCatalogueEntry[] =>
+  readEntries(
+    (scenes ?? [])
+      .filter(({ official }) => official)
+      .map(({ sceneId, version, names, swatch }) => ({
+        id: sceneId,
+        version,
+        names,
+        swatch,
+      })),
+  ).sort((a, b) => (a.id < b.id ? -1 : 1));
+
 /** Atomic write, as every other cache under userData does it. */
 const writeAtomically = (filePath: string, contents: string) => {
   const temporaryPath = `${filePath}.tmp`;
@@ -96,25 +133,68 @@ const writeAtomically = (filePath: string, contents: string) => {
 export const createScenePackCatalogue = ({
   userDataDir,
   config,
+  gallery,
+  now = Date.now,
   fetchImpl = fetch,
   logger,
 }: IScenePackCatalogueOptions): IScenePackCatalogue => {
   const filePath = path.join(userDataDir, FILE);
 
-  const readCached = (): IScenePackCatalogueEntry[] => {
+  const readCached = (): {
+    entries: IScenePackCatalogueEntry[];
+    askedAt: number;
+  } => {
+    const none = { entries: [], askedAt: -Infinity };
     try {
-      return readEntries(JSON.parse(fs.readFileSync(filePath, 'utf8')));
+      const kept: unknown = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      return isRecord(kept) && typeof kept.askedAt === 'number'
+        ? { entries: readEntries(kept.rows), askedAt: kept.askedAt }
+        : none;
     } catch {
-      return [];
+      return none;
     }
   };
 
-  let entries = readCached();
+  let { entries, askedAt } = readCached();
+
+  // Read again only when the gallery's listing is another one.
+  let readFrom: ReturnType<ISceneCatalog['scenes']>;
+  let official: IScenePackCatalogueEntry[] = [];
+  const fromGallery = () => {
+    const scenes = gallery?.scenes();
+    if (scenes !== readFrom) {
+      readFrom = scenes;
+      official = officialOf(scenes);
+    }
+    return official;
+  };
+  /** The gallery's word first; the server's while there is none. */
+  const list = () => {
+    const named = fromGallery();
+    return named.length > 0 ? named : entries;
+  };
+
+  /** Behind the last answer, the clock was ahead then and is right now. */
+  const isStale = () =>
+    now() < askedAt || now() - askedAt >= CATALOGUE_STALE_AFTER_MS;
 
   return {
-    list: () => entries,
+    list,
 
     refresh: async () => {
+      if (gallery) {
+        const before = list();
+        // Never rejects, and asks the site at most hourly (`sceneCatalog.ts`).
+        await gallery.revalidate(CATALOG_ON_EVENT_MS);
+        if (fromGallery().length > 0) {
+          return !sameList(before, list());
+        }
+      }
+      if (!isStale()) {
+        return false;
+      }
+      // One that fails waits its turn too, but is not remembered on disk.
+      askedAt = now();
       let response: Response;
       try {
         // A remote procedure rather than a table: the packs table is readable
@@ -139,8 +219,8 @@ export const createScenePackCatalogue = ({
       }
       let body: unknown;
       try {
-        // Whole body, never streamed: see CLAUDE.md on `pipeline` and Node's
-        // HTTP parser. A catalogue is a few kilobytes.
+        // Whole body, never streamed: see `scripted-edits.md` on `pipeline`
+        // and Node's HTTP parser. A catalogue is a few kilobytes.
         body = JSON.parse(
           Buffer.from(await response.arrayBuffer()).toString('utf8'),
         );
@@ -148,17 +228,21 @@ export const createScenePackCatalogue = ({
         return false;
       }
       const next = readEntries(body);
-      if (sameList(entries, next)) {
-        return false;
-      }
+      const isNews = !sameList(entries, next);
       entries = next;
+      // Written when nothing changed too: when it was asked is part of it.
       try {
-        writeAtomically(filePath, JSON.stringify(next.map(toRow)));
+        writeAtomically(
+          filePath,
+          JSON.stringify({ askedAt, rows: next.map(toRow) }),
+        );
       } catch (error) {
         logger?.warn(`Scene catalogue could not be cached: ${error}`);
       }
-      logger?.info(`Scene catalogue: ${next.length} looks listed.`);
-      return true;
+      if (isNews) {
+        logger?.info(`Scene catalogue: ${next.length} looks listed.`);
+      }
+      return isNews;
     },
   };
 };

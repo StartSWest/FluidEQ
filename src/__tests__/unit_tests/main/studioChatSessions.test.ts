@@ -81,6 +81,7 @@ const setUp = (
     offered,
     refuse,
     logger,
+    closedOf,
   }: {
     restarting?: boolean;
     held?: ((adopt: (adoption: IChatAdoption) => void) => void)[];
@@ -88,6 +89,7 @@ const setUp = (
     offered?: (model: TStudioChatModel) => boolean;
     refuse?: (model: TStudioChatModel) => void;
     logger?: { info(message: string): void; warn(message: string): void };
+    closedOf?: Parameters<typeof createChatSessions>[0]['closedOf'];
   } = {},
 ) => {
   const transcripts = new Map<string, IChatTranscript>();
@@ -117,13 +119,19 @@ const setUp = (
     dropAsks: () => undefined,
   });
   const started: (IChatProcess & { end: jest.Mock })[] = [];
+  const written: string[] = [];
   const commands: { args: string[] }[] = [];
   const attached: { events: IChatProcessEvents }[] = [];
   const launcher: IChatLauncher & { close: jest.Mock } = {
     start: (_projectId, command, events) => {
       commands.push(command);
       attached.push({ events });
-      const process = fakeProcess();
+      const process = {
+        ...fakeProcess(),
+        write: (text: string) => {
+          written.push(text);
+        },
+      };
       started.push(process);
       return process;
     },
@@ -165,6 +173,7 @@ const setUp = (
     ...(offered ? { offered } : {}),
     ...(refuse ? { refuse } : {}),
     ...(logger ? { logger } : {}),
+    ...(closedOf ? { closedOf } : {}),
   });
   return {
     chat,
@@ -173,6 +182,7 @@ const setUp = (
     turns,
     launcher,
     started,
+    written,
     commands,
     attached,
     address,
@@ -266,6 +276,103 @@ describe('the model a chat is started on', () => {
       );
       expect([...refused]).toEqual(['fable']);
       expect(fluid.started[0].end).toHaveBeenCalled();
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('what a sound chat keeps from its Claude Code', () => {
+  const closedOf = (projectId: string) =>
+    projectId === 'sound'
+      ? {
+          closed: { tools: '', allowed: [] },
+          address: async () => ({ url: 'http://127.0.0.1:1/mcp', key: 'k' }),
+          notes: {
+            hide: (text: string) => text.replace(/REAL/g, 'NOTE'),
+            show: (text: string) => text.replace(/NOTE/g, 'REAL'),
+          },
+        }
+      : undefined;
+
+  it('is written as a note and read back as itself, and a scene’s chat is left alone', async () => {
+    const root = tmp();
+    try {
+      const fluid = setUp(root, { closedOf });
+      const answered = async (projectId: string) => {
+        const session = await fluid.chat.sessionFor(
+          projectId,
+          'C:/Here',
+          message(''),
+        );
+        if (!session) {
+          throw new Error('no session');
+        }
+        fluid.turns.begin(projectId, session, [message('tune REAL')]);
+        fluid.attached[fluid.attached.length - 1].events.line(
+          words('NOTE is done.'),
+        );
+        return session.reply;
+      };
+      expect(await answered('sound')).toMatchObject({ text: 'REAL is done.' });
+      expect(fluid.written.join('')).toContain('tune NOTE');
+      expect(fluid.written.join('')).not.toContain('REAL');
+      fluid.written.length = 0;
+      expect(await answered('lake')).toMatchObject({ text: 'NOTE is done.' });
+      expect(fluid.written.join('')).toContain('tune REAL');
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('stays so in a chat taken up across a restart', async () => {
+    const root = tmp();
+    try {
+      const before = setUp(root, { restarting: true, closedOf });
+      const session = await before.chat.sessionFor(
+        'sound',
+        'C:/Here',
+        message(''),
+      );
+      if (!session) {
+        throw new Error('no session');
+      }
+      before.turns.begin('sound', session, [message('tune REAL')]);
+      before.chat.dispose();
+
+      const written: string[] = [];
+      let position = 0;
+      const after = setUp(root, {
+        closedOf,
+        held: [
+          (adopt) =>
+            adopt({
+              child: {
+                id: 'sound',
+                lines: [],
+                next: 0,
+                ended: false,
+                failed: false,
+              },
+              process: {
+                ...fakeProcess(),
+                write: (text) => {
+                  written.push(text);
+                },
+                position: () => position,
+              },
+              attach: (events) => {
+                position = 1;
+                events.line(words('NOTE is done.'));
+              },
+            }),
+        ],
+      });
+      await after.chat.sessionFor('sound', 'C:/Here', message(''));
+      const taken = after.sessions.get('sound');
+      expect(taken?.reply).toMatchObject({ text: 'REAL is done.' });
+      taken?.process.write('tune REAL');
+      expect(written).toEqual(['tune NOTE']);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

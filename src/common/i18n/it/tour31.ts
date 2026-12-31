@@ -78,7 +78,7 @@ const tour31 = {
   'tour.v31.also.seasonLights':
     'A Natale il tema Acciaio azzurrato appende luci al grafico, e la mascotte porta il berretto. Si spegne nel menu principale.',
   'tour.v31.alsoScenes.dress':
-    'Senza Plus, «Vesti il tuo FluidEQ», in cima al pannello audio, mostra in grande i temi, grafici, scene e manopole, e la tua settimana gratis inizia con quello che scegli.',
+    'Senza Plus, «Vesti il tuo FluidEQ», in cima al pannello audio, mostra in grande i temi, grafici, scene e manopole, e la tua settimana gratis inizia con quello che scegli. Senza carta, e alla fine non si paga nulla.',
   'tour.v31.alsoScenes.publish':
     'Pubblica ti dice se la tua scena è in viaggio, oppure che non è arrivata e perché.',
   'tour.v31.alsoScenes.suggestion':

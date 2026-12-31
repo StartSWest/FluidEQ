@@ -135,6 +135,7 @@ const ANSWERED_IN: Partial<Record<TranslationKey, readonly string[]>> = {
     'player/PlayerPunch.tsx',
   ],
   'keys.plus.scene': ['plus/SceneSteps.tsx'],
+  'keys.plus.look': ['dress/DressStage.tsx'],
   'keys.plus.send': ['forum/MarkdownEditor.tsx'],
 };
 

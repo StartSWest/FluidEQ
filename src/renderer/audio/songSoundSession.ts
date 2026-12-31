@@ -26,6 +26,7 @@ import {
   saveSongSound,
 } from '../utils/songSoundApi';
 import { matchedEvent, putSongSoundOn } from './songSoundPutOn';
+import followSongSound from './songSoundWindowHold';
 import { readOutputEditor } from '../utils/outputEditor';
 import { readAutoEqParts, writeAutoEqParts } from './autoEqParts';
 import { dismissSongSoundNotice, showSongSoundNotice } from './songSoundNotice';
@@ -125,6 +126,9 @@ const returnHeldSongSound = async (target: IOutputEditor | undefined) => {
   await refresh();
 };
 
+/** Lookups main has not answered yet. */
+let lookups = 0;
+
 const performEffects = (effects: TSongSoundEffect[]): Promise<void> => {
   // Capture when requested, before the queue waits for another sound. Reading
   // the editor inside a queued task would address an old request to a new output.
@@ -138,6 +142,7 @@ const performEffects = (effects: TSongSoundEffect[]): Promise<void> => {
         if (!isCurrentEditor(target)) {
           break;
         }
+        lookups += 1;
         lookupSongSound(identity)
           // The identity the lookup was asked about, never whatever plays
           // when the answer lands: the reducer turns a stale answer away by
@@ -192,6 +197,10 @@ const performEffects = (effects: TSongSoundEffect[]): Promise<void> => {
               identity,
               ...(isPick ? { isPick } : {}),
             });
+          })
+          .finally(() => {
+            lookups -= 1;
+            followSongSound(state, lookups);
           });
         break;
       }
@@ -317,6 +326,7 @@ const dispatchSongSound = (event: TSongSoundEvent): Promise<void> => {
       ? effects.filter(({ kind }) => kind !== 'apply' && kind !== 'keep')
       : effects,
   );
+  followSongSound(state, lookups);
   if (isNews) {
     emit();
   }

@@ -127,6 +127,7 @@ const keys = {
   'keys.amp.grid': '그리드',
   'keys.amp.home': '슬라이더를 원래 값으로',
   'keys.plus.scene': '이전 장면과 다음 장면',
+  'keys.plus.look': 'FluidEQ 꾸미기에서 이전 및 다음 스타일',
   'keys.plus.send': '쓴 글 게시',
 };
 

@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <vector>
 
 #include "com_paths.h"
+#include "effects_key.h"
 #include "fs.h"
 #include "multi_sz.h"
 #include "reg_key.h"
@@ -183,8 +184,10 @@ std::wstring endpoint_path(const std::wstring& guid) {
   return key_exists(capture) ? capture : render;
 }
 
+const wchar_t kFxKey[] = L"FxProperties";
+
 std::wstring fx_path(const std::wstring& guid) {
-  return endpoint_path(guid) + L"\\FxProperties";
+  return endpoint_path(guid) + L"\\" + kFxKey;
 }
 
 /** Whether the plan asks for this composite slot to go back as a `REG_SZ`. */
@@ -304,6 +307,30 @@ bool read_fx_values(const std::wstring& guid, FxValues& out,
   return true;
 }
 
+bool effects_key_exists(const std::wstring& guid) {
+  if (!is_valid_endpoint_guid(guid)) {
+    return false;
+  }
+  RegKey key;
+  return open_read(fx_path(guid), key) != ERROR_FILE_NOT_FOUND;
+}
+
+bool remove_effects_key_if_empty(const std::wstring& guid,
+                                 std::wstring& error) {
+  if (!is_valid_endpoint_guid(guid)) {
+    error = L"not an endpoint id: " + guid;
+    return false;
+  }
+  const LSTATUS removed =
+      delete_child_if_empty(HKEY_LOCAL_MACHINE, endpoint_path(guid), kFxKey);
+  if (removed != ERROR_SUCCESS) {
+    error = L"could not remove the empty effect properties of " + guid +
+            L": " + describe_error(static_cast<unsigned long>(removed));
+    return false;
+  }
+  return true;
+}
+
 bool write_fx_values(const std::wstring& guid, const FxValues& before,
                      const FxValues& after, std::wstring& error,
                      const FxValues* own_record,
@@ -326,10 +353,12 @@ bool write_fx_values(const std::wstring& guid, const FxValues& before,
   }
 
   RegKey key;
-  const LSTATUS opened = create_write(fx_path(guid), key);
+  const LSTATUS opened = open_or_make_child(
+      HKEY_LOCAL_MACHINE, endpoint_path(guid), kFxKey, key);
   if (opened != ERROR_SUCCESS) {
-    error = L"could not open the effect properties of " + guid + L": " +
-            describe_error(static_cast<unsigned long>(opened));
+    // Not the words the read above uses: a report has to say which it was.
+    error = L"could not open or create the effect properties of " + guid +
+            L": " + describe_error(static_cast<unsigned long>(opened));
     return false;
   }
   // Equalizer APO's own entries leaving the old slots or going back into

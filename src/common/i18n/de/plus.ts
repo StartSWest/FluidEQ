@@ -207,13 +207,13 @@ const plus = {
   'plus.welcome.scene.reefLight': 'Rifflicht',
   'plus.welcome.scene.lanternLake': 'Laternensee',
   'plus.welcome.scene.prismBloom': 'Prismenblüte',
-  'plus.welcome.look.jadeTemple': 'Jadetempel',
-  'plus.welcome.look.walnutValves': 'Nussbaum und Röhren',
-  'plus.welcome.look.chronograph': 'Chronograph',
-  'plus.welcome.look.jadeHandle': 'Jade',
-  'plus.welcome.look.sakura': 'Kirschblüte',
-  'plus.welcome.look.aurora': 'Polarlicht',
-  'plus.welcome.look.studioLed': 'Studio-LED',
+  'plus.welcome.look.cardTable': 'Spieltisch',
+  'plus.welcome.look.lapisGold': 'Lapislazuli und Gold',
+  'plus.welcome.look.jukebox': 'Jukebox',
+  'plus.welcome.look.springGarden': 'Frühlingsgarten',
+  'plus.welcome.look.kintsugi': 'Kintsugi',
+  'plus.welcome.look.arcade': 'Spielhalle',
+  'plus.welcome.look.cathedral': 'Kathedrale',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': 'Szenen und Looks für Ihr FluidEQ.',
@@ -224,7 +224,7 @@ const plus = {
     'Der Equalizer, die Audioeffekte, die Musikwiedergabe und die Standardstile des Diagramms von FluidEQ. Ganz ohne Anmeldung.',
   'plus.signedOut.account.title': 'Mit einem kostenlosen Konto',
   'plus.signedOut.account.body':
-    'Szenen und Looks im Shop holen, die erste Szene gratis, und im Studio eigene Szenen bauen.',
+    'Szenen und Looks in Plus holen, die erste Szene gratis, und im Studio eigene Szenen bauen.',
   'plus.signedOut.create': 'Kostenloses Konto erstellen',
   'plus.signedOut.createSub.one': 'und {count} Szene holen',
   'plus.signedOut.createSub.few': 'und {count} Szenen holen',
@@ -233,10 +233,10 @@ const plus = {
   'plus.signedOut.haveAccount': 'Sie haben schon ein Konto?',
   'plus.signedOut.sceneGet':
     '{name}: Erstellen Sie ein Konto, um sie zu bekommen',
-  'plus.signedOut.storeKinds': 'Alles im Shop',
+  'plus.signedOut.storeKinds': 'Alles in Plus',
   'plus.signedOut.gallery.title': 'Von FluidEQ und seinen Machern',
   'plus.signedOut.gallery.body':
-    'Jede Woche neue Szenen, dazu neue Themen, Skins, Regler, Wellen und Pegelanzeigen im Shop.',
+    'Jede Woche neue Szenen, dazu neue Themen, Skins, Regler, Wellen und Pegelanzeigen in Plus.',
   'plus.signedOut.studio.title': 'Bauen Sie Ihre eigene im Studio',
   'plus.signedOut.studio.body':
     'Veröffentlichen Sie sie und erhalten Sie einen halben Credit, wann immer jemand sie mit einem bezahlten Credit holt, bis zu 3 Credits pro Szene, bis der Marktplatz öffnet.',

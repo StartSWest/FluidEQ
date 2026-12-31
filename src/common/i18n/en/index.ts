@@ -44,6 +44,7 @@ import karaokeScore from './karaokeScore';
 import eq from './eq';
 import app from './app';
 import appProcesses from './appProcesses';
+import outOfSight from './outOfSight';
 import look from './look';
 import video from './video';
 import library from './library';
@@ -71,6 +72,7 @@ import tour24 from './tour24';
 import tour26 from './tour26';
 import tour27 from './tour27';
 import tour31 from './tour31';
+import tour32 from './tour32';
 import help from './help';
 import helpDetails from './helpDetails';
 import keys from './keys';
@@ -132,6 +134,7 @@ const en = {
   ...eq,
   ...app,
   ...appProcesses,
+  ...outOfSight,
   ...look,
   ...video,
   ...library,
@@ -159,6 +162,7 @@ const en = {
   ...tour26,
   ...tour27,
   ...tour31,
+  ...tour32,
   ...help,
   ...helpDetails,
   ...keys,

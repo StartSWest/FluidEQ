@@ -56,7 +56,7 @@ const subscription: Partial<Dictionary> = {
 
   'subscription.sheet.eyebrow': 'シーンとルック',
   'subscription.sheet.description':
-    'シーンにあるすべてのシーン（FluidEQ のものもコミュニティのものも）と、ストアのルック（ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイル、上部の波形、メーター）を、それぞれ Plus に入った日から。',
+    'シーンにあるすべてのシーン（FluidEQ のものもコミュニティのものも）と、Plus のルック（ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイル、上部の波形、メーター）を、それぞれ Plus に入った日から。',
   'subscription.sheet.heading': 'Plus がある間、すべてのシーンと Plus のルック',
   'subscription.sheet.lead':
     'シーンはここでグラフとライトに、FluidWallpapers ではデスクトップに流れます。ルックは FluidEQ そのものを飾ります。サインインするどのコンピューターでも。',
@@ -130,7 +130,7 @@ const subscription: Partial<Dictionary> = {
     'FluidEQ と FluidWallpapers でひとつのサブスクリプション。新しいものも含むすべてのシーンと、ルック（ウィンドウテーマ、DSP スキン、ノブ、スライダー、グラフスタイル、上部の波形、メーター）を、それぞれ Plus に入った日から。',
   'subscription.welcome.signIn': 'サインインして Plus に登録',
   'subscription.welcome.trial':
-    'Plus は初めてですか？{days} 日間無料で試せます。カード不要。',
+    'Plus は初めてですか？{days} 日間無料で試せます。カード不要で、終了後も請求はありません。',
   'subscription.renew': 'Plus を再開',
   'subscription.pass.member': 'メンバー',
   'subscription.pass.ending': '解約済み · その日までは使えます',
@@ -142,7 +142,7 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.dialFree': '日間無料',
   'subscription.trial.title': 'Plus を {days} 日間無料で',
   'subscription.trial.lead':
-    'すべてのシーンと Plus のルックを、FluidEQ でも FluidWallpapers でも、まる 1 週間。',
+    'Plus のシーンを 40 個、ルックを 40 個まで、FluidEQ でも FluidWallpapers でも、まる 1 週間。',
   'subscription.trial.noCard': 'カード不要',
   'subscription.trial.noCardDetail': '入力するものはなく、請求もありません。',
   'subscription.trial.ends': 'そのまま終わります',
@@ -155,10 +155,10 @@ const subscription: Partial<Dictionary> = {
   'subscription.trial.starting': '開始しています…',
   'subscription.trial.plans': 'プランを見る',
   'subscription.trial.once':
-    '無料の 1 週間はアカウントごとに 1 回です。始めると、次に同意したことになります:',
+    '無料の 1 週間はお一人様 1 回です。始めると、次に同意したことになります:',
   'subscription.trial.startedTitle': '無料の 1 週間が始まりました',
   'subscription.trial.startedBody':
-    '{date} まで、すべてのシーンと Plus のルックが使えます。料金はかかりません。',
+    '{date} まで、Plus のシーンを 40 個、ルックを 40 個まで使えます。料金はかかりません。',
   'subscription.trial.explore': 'シーンを見る',
   'subscription.trial.daysLeft': '無料期間 · 残り {count} 日',
   'subscription.trial.lastDay': '無料期間 · 最終日',
@@ -168,7 +168,7 @@ const subscription: Partial<Dictionary> = {
     '無料の 1 週間を利用中です。{date} 以降も Plus を続けるにはプランを選んでください。',
   'subscription.trial.reminderTitle': '無料の 1 週間は {date} に終わります',
   'subscription.trial.reminderBody':
-    'すべてのシーンと Plus のルックを続けるには Plus を選んでください。選ばなければそのまま終わり、料金はかかりません。',
+    'すべてのシーンと Plus のルックを使うには Plus を選んでください。選ばなければそのまま終わり、料金はかかりません。',
   'subscription.trial.reminderDismiss': '閉じる',
   'subscription.trial.endedTitle': '無料の 1 週間が終わりました',
   'subscription.trial.endedBody':

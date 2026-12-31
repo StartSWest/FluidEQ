@@ -1,6 +1,6 @@
 # The Game filter (Footsteps on the wire)
 
-Part of the project rules (`CLAUDE.md`, at the root). Read it before touching this area; a new rule about it goes here, in the same commit as the code.
+Read it before touching this area; a new rule about it goes here, in the same commit as the code.
 
 - **Footsteps lifts what arrives, never what lingers, with one gain for
   every side** (Ivan, 2026-10-31: "so they can hear the footsteps"). Three

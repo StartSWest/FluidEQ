@@ -1,51 +1,63 @@
 /* FluidEQ — GPL-3.0-or-later */
 import { ipcRenderer, type IpcRendererEvent } from 'electron';
 import type { TOutputDelayKind } from '../common/outputDelay';
+import {
+  type ISecondOutputChoice,
+  type ISecondOutputsState,
+  SECOND_OUTPUTS_ADOPT,
+  SECOND_OUTPUTS_DELAY,
+  SECOND_OUTPUTS_GET,
+  SECOND_OUTPUTS_STATE,
+  SECOND_OUTPUTS_TOGGLE,
+  SECOND_OUTPUTS_VOLUME,
+} from '../common/secondOutputs';
 
+/**
+ * The window's side of the second outputs. Main keeps them and keeps them
+ * playing (`secondOutputKeeper.ts`); the page asks what is chosen and what
+ * plays, is told when that changes, and sends what a hand changed.
+ */
 export const outputMirrorBridge = {
   getOutputMirrorProfiles: (
     deviceId: string,
   ): Promise<{ current: string; names: string[] }> =>
     ipcRenderer.invoke('output-mirror-profiles', deviceId),
-  startOutputMirror: (
-    token: string,
-    guid: string,
-    volume: number,
-  ): Promise<boolean> =>
-    ipcRenderer.invoke('output-mirror-start', token, guid, volume),
-  stopOutputMirror: (token: string): Promise<void> =>
-    ipcRenderer.invoke('output-mirror-stop', token),
-  setOutputMirrorVolume: (token: string, volume: number): Promise<void> =>
-    ipcRenderer.invoke('output-mirror-volume', token, volume),
-  /** A format/engine teardown needs new tokens; a main retarget does not. */
-  onOutputMirrorsReset: (listener: () => void) => {
-    ipcRenderer.on('output-mirrors-reset', listener);
+  /** Undefined from a main that does not answer this page. */
+  getSecondOutputs: (): Promise<ISecondOutputsState | undefined> =>
+    ipcRenderer.invoke(SECOND_OUTPUTS_GET),
+  toggleSecondOutput: (guid: string): Promise<void> =>
+    ipcRenderer.invoke(SECOND_OUTPUTS_TOGGLE, guid),
+  setSecondOutputVolume: (guid: string, volume: number): Promise<void> =>
+    ipcRenderer.invoke(SECOND_OUTPUTS_VOLUME, guid, volume),
+  /** The choice this page kept before main kept one; taken once, if at all. */
+  adoptSecondOutputs: (choice: ISecondOutputChoice): Promise<void> =>
+    ipcRenderer.invoke(SECOND_OUTPUTS_ADOPT, choice),
+  onSecondOutputs: (listener: (state: ISecondOutputsState) => void) => {
+    const receive = (_event: IpcRendererEvent, state: ISecondOutputsState) =>
+      listener(state);
+    ipcRenderer.on(SECOND_OUTPUTS_STATE, receive);
     return () => {
-      ipcRenderer.removeListener('output-mirrors-reset', listener);
+      ipcRenderer.removeListener(SECOND_OUTPUTS_STATE, receive);
     };
   },
-  onOutputMirrorFailed: (listener: (token: string) => void) => {
-    const receive = (_event: IpcRendererEvent, token: string) =>
-      listener(token);
-    ipcRenderer.on('output-mirror-failed', receive);
-    return () => ipcRenderer.removeListener('output-mirror-failed', receive);
-  },
-  /** How far behind each running mirror plays, in milliseconds, about twice
+  /** How far behind each running output plays, in milliseconds, about twice
    * a second (`mirror_control.h`). */
-  onOutputMirrorDelay: (
+  onSecondOutputDelay: (
     listener: (
-      token: string,
+      guid: string,
       milliseconds: number,
       kind?: TOutputDelayKind,
     ) => void,
   ) => {
     const receive = (
       _event: IpcRendererEvent,
-      token: string,
+      guid: string,
       milliseconds: number,
       kind?: TOutputDelayKind,
-    ) => listener(token, milliseconds, kind);
-    ipcRenderer.on('output-mirror-delay', receive);
-    return () => ipcRenderer.removeListener('output-mirror-delay', receive);
+    ) => listener(guid, milliseconds, kind);
+    ipcRenderer.on(SECOND_OUTPUTS_DELAY, receive);
+    return () => {
+      ipcRenderer.removeListener(SECOND_OUTPUTS_DELAY, receive);
+    };
   },
 };

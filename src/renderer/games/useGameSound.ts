@@ -24,11 +24,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * It runs for the life of the window rather than the page: a game is in
  * front while somebody is playing, which is exactly when the Gaming Lab is
  * not the page on screen.
+ *
+ * AND NOT FOR THE LIFE OF THE WINDOW'S PAGE EITHER. A window put away has its
+ * page let go, and game sound switched on with a game in the list used to
+ * keep it from ever going. Now main knows the list (`GAME_LIST_CHANNEL`) and
+ * wakes the page only for one of its games come forward, or for the end of
+ * the one waited on; the window is kept while a sound is being switched and
+ * said, and no longer. Which is why what is waited on is kept through the
+ * sleep (`gameHeld.ts`), and why which sound is on is read from main before
+ * anything is decided: a page woken for a game has been told nothing yet.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { IGameSoundState } from '../../common/gaming';
 import {
+  GAME_HEARD_CHANNEL,
+  GAME_LIST_CHANNEL,
+  gameListOf,
   gameProfileFor,
   gamingProfileOf,
   IGameProfile,
@@ -53,6 +65,8 @@ import {
 } from './gameSoundStore';
 import { requestGameWatch } from './gameWatchRequest';
 import { useFeatureOn } from '../utils/features';
+import { holdWindow } from '../shell/useWindowHold';
+import { keepGameHeld, readGameHeld, type IGameHeld } from './gameHeld';
 
 export const GAME_FOREGROUND_CHANNEL = 'game-foreground';
 export const GAME_ENDED_CHANNEL = 'game-ended';
@@ -189,23 +203,41 @@ export const useGameSound = ({
   const isMainEditedRef = useRef(isMainEdited);
   isMainEditedRef.current = isMainEdited;
   const enterMainEditor = useMainOutputEditor();
-  const owed = useRef<Array<() => void>>([]);
+  const owed = useRef<{ step: () => void; release: () => void }[]>([]);
+  const [front, setFront] = useState<IGameProgram | undefined>(undefined);
+  const [switched, setSwitched] = useState<IGameSwitch | undefined>(undefined);
+  const switches = useRef(0);
+  /**
+   * The game being waited on the end of, so a stale end changes nothing.
+   * Kept through this page's sleep (`gameHeld.ts`).
+   */
+  const held = useRef<IGameHeld | undefined>(
+    applies ? readGameHeld() : undefined,
+  );
+  const hold = useCallback((next: IGameHeld | undefined) => {
+    held.current = next;
+    keepGameHeld(next);
+  }, []);
+  const enabled = useGamesEnabled();
+  // The window's page stays while a sound is being switched and said, and
+  // only then: from a game heard to its card sent. Held at once and not by an
+  // effect, so that main is told of it before it is told the game was taken
+  // up. What is held for the card is kept here, however many switches the one
+  // card that is drawn says.
+  const unsaid = useRef<(() => void)[]>([]);
+  // Owed until the editor is back on the main output, and the window is kept
+  // for it: the end of a game is said once, and let go here it would leave
+  // the game's sound on for good.
   const owe = useCallback(
     (step: () => void) => {
-      owed.current.push(step);
+      owed.current.push({ step, release: holdWindow('games') });
       enterMainEditor().catch((error: unknown) => {
-        owed.current = [];
+        owed.current.splice(0).forEach(({ release }) => release());
         reportError('Could not put a game’s sound on the main output', error);
       });
     },
     [enterMainEditor],
   );
-  const [front, setFront] = useState<IGameProgram | undefined>(undefined);
-  const [switched, setSwitched] = useState<IGameSwitch | undefined>(undefined);
-  const switches = useRef(0);
-  /** The game being waited on the end of, so a stale end changes nothing. */
-  const held = useRef<{ pid: number; gameId: string } | undefined>(undefined);
-  const enabled = useGamesEnabled();
   // Read at the moment a handler fires: the list and the rack change while a
   // game runs, and a handler holding a copy from when it subscribed would
   // start a copy from an hour-old rack.
@@ -217,8 +249,19 @@ export const useGameSound = ({
   const wanted = enabled && (always || profiles.length > 0);
   useEffect(() => (wanted ? requestGameWatch() : undefined), [wanted]);
 
+  // Main is told which programs are games, so that with this page let go it
+  // wakes it for one of them and for nothing else (`main/ipc/games.ts`).
+  useEffect(() => {
+    if (applies) {
+      window.electron?.ipcRenderer?.sendMessage?.(GAME_LIST_CHANNEL, [
+        gameListOf(enabled, profiles),
+      ]);
+    }
+  }, [applies, enabled, profiles]);
+
   const announce = useCallback(
-    (game: IGameProfile, kind: IGameSwitch['kind']) => {
+    (game: IGameProfile, kind: IGameSwitch['kind'], release: () => void) => {
+      unsaid.current.push(release);
       switches.current += 1;
       const current = readLoadedGame();
       const confirmed =
@@ -269,7 +312,7 @@ export const useGameSound = ({
       // again when its window comes forward. Waiting on every process under
       // the folder would need Windows to announce process starts, which it
       // does not do without a service; this is the honest edge of the rule.
-      held.current = { pid: program.pid, gameId: game.id };
+      hold({ pid: program.pid, gameId: game.id });
       const bridge = window.electron?.ipcRenderer as
         IGameHoldBridge | undefined;
       bridge?.holdGameProcess?.(program.pid);
@@ -278,13 +321,25 @@ export const useGameSound = ({
       if (readLoadedGame().gameId === game.id) {
         return;
       }
-      putGameSoundOn(game, latest.current.rack)
-        .then(() => announce(game, 'loaded'))
-        .catch((error: unknown) => {
-          reportError(`Could not put ${game.name}’s sound on`, error);
-        });
+      const release = holdWindow('games');
+      // Asked of main first: a page woken for this game has not been told
+      // which sound is on, and "none" would put the same one on again and
+      // say so with a second card.
+      const putOn = async () => {
+        await refreshGameSoundState();
+        if (readLoadedGame().gameId === game.id) {
+          release();
+          return;
+        }
+        await putGameSoundOn(game, latest.current.rack);
+        announce(game, 'loaded', release);
+      };
+      putOn().catch((error: unknown) => {
+        release();
+        reportError(`Could not put ${game.name}’s sound on`, error);
+      });
     },
-    [applies, owe, announce],
+    [applies, owe, announce, hold],
   );
 
   /** The game whose sound is on has ended, so the music sound comes back. */
@@ -298,25 +353,32 @@ export const useGameSound = ({
         return;
       }
       const { gameId } = held.current;
-      held.current = undefined;
-      // Only the game's own sound goes; one the listener tried on in the
-      // Gaming Lab since, or the music sound they put back by hand, stays.
-      if (readLoadedGame().gameId !== gameId) {
-        return;
-      }
-      const game = latest.current.profiles.find((one) => one.id === gameId);
-      putMusicSoundBack()
-        .then(() => {
-          if (game) {
-            announce(game, 'restored');
-          }
-          return undefined;
-        })
-        .catch((error: unknown) => {
-          reportError('Could not give the music sound back', error);
-        });
+      hold(undefined);
+      const release = holdWindow('games');
+      // Asked of main first, as when a game is heard: a page woken for this
+      // end knows of no sound on, and would leave the game's on for good.
+      const giveBack = async () => {
+        await refreshGameSoundState();
+        // Only the game's own sound goes; one the listener tried on in the
+        // Gaming Lab since, or the music sound they put back by hand, stays.
+        if (readLoadedGame().gameId !== gameId) {
+          release();
+          return;
+        }
+        const game = latest.current.profiles.find((one) => one.id === gameId);
+        await putMusicSoundBack();
+        if (game) {
+          announce(game, 'restored', release);
+        } else {
+          release();
+        }
+      };
+      giveBack().catch((error: unknown) => {
+        release();
+        reportError('Could not give the music sound back', error);
+      });
     },
-    [applies, owe, announce],
+    [applies, owe, announce, hold],
   );
 
   /**
@@ -329,7 +391,7 @@ export const useGameSound = ({
       return;
     }
     if (held.current) {
-      held.current = undefined;
+      hold(undefined);
       const bridge = window.electron?.ipcRenderer as
         IGameHoldBridge | undefined;
       bridge?.holdGameProcess?.(0);
@@ -344,7 +406,7 @@ export const useGameSound = ({
     putMusicSoundBack().catch((error: unknown) => {
       reportError('Could not give the music sound back', error);
     });
-  }, [applies, owe]);
+  }, [applies, owe, hold]);
 
   useEffect(() => {
     if (!enabled) {
@@ -359,9 +421,10 @@ export const useGameSound = ({
     if (!isMainEdited || owed.current.length === 0) {
       return;
     }
-    const steps = owed.current;
-    owed.current = [];
-    steps.forEach((step) => step());
+    owed.current.splice(0).forEach(({ step, release }) => {
+      step();
+      release();
+    });
   }, [isMainEdited]);
 
   useEffect(() => {
@@ -369,25 +432,42 @@ export const useGameSound = ({
     if (!listen) {
       return undefined;
     }
+    // Said after whatever this page holds itself by for it, which goes out in
+    // the microtask booked first (`useWindowHold.ts`).
+    const takenUp = (ask: unknown) => {
+      if (applies && typeof ask === 'number') {
+        queueMicrotask(() =>
+          window.electron?.ipcRenderer?.sendMessage?.(GAME_HEARD_CHANNEL, [
+            ask,
+          ]),
+        );
+      }
+    };
     const off = listen(GAME_FOREGROUND_CHANNEL, (...args: unknown[]) => {
-      const [program] = args;
+      const [program, ask] = args;
       if (isProgram(program)) {
         heard(program);
       }
+      takenUp(ask);
     });
     const offEnded = listen(GAME_ENDED_CHANNEL, (...args: unknown[]) => {
-      const [pid] = args;
+      const [pid, ask] = args;
       if (typeof pid === 'number') {
         ended(pid);
       }
+      takenUp(ask);
     });
     return () => {
       off();
       offEnded();
     };
-  }, [heard, ended]);
+  }, [applies, heard, ended]);
 
-  const forgetSwitch = useCallback(() => setSwitched(undefined), []);
+  // Said, the switch is done: the window is no longer kept for it.
+  const forgetSwitch = useCallback(() => {
+    setSwitched(undefined);
+    unsaid.current.splice(0).forEach((release) => release());
+  }, []);
 
   return {
     profiles,

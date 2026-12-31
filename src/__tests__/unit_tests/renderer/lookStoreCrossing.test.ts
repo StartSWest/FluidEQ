@@ -32,7 +32,7 @@ const MEADOW = pack('meadow');
 /** The window's store, on a bridge whose answers and words the test gives. */
 const open = async (answers: ILookStore[]) => {
   let push: (store: ILookStore | null) => void = () => undefined;
-  const getLookStore = jest.fn(async (_have: string[]) => ({
+  const getLookStore = jest.fn(async (_have: string[], _isIn: boolean) => ({
     ok: true as const,
     store: answers.shift() ?? said([]),
   }));
@@ -69,7 +69,10 @@ it('says which it has when it asks, and keeps them when they do not come', async
   ]);
   const before = store.ownedLookPack('harbour');
   await store.refreshLookStore();
-  expect(getLookStore).toHaveBeenLastCalledWith(['harbour@1', 'meadow@1']);
+  expect(getLookStore).toHaveBeenLastCalledWith(
+    ['harbour@1', 'meadow@1'],
+    false,
+  );
   expect(ids()).toEqual(['harbour', 'meadow']);
   expect(store.ownedLookPack('harbour')).toBe(before);
 });

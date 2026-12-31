@@ -13,6 +13,7 @@ import {
   type IStudioChatPast,
 } from '../../common/studioChat';
 import writeFileAtomically from '../atomicWrite';
+import removeWithoutFollowing from '../removeWithoutFollowing';
 import type { TAgentProject } from '../studioAgent/agentProject';
 import type { TTranscripts } from './chatTranscript';
 import { listClaudeHistory, loadClaudeHistory, titleOf } from './claudeHistory';
@@ -104,6 +105,11 @@ export interface IPastChatsDeps {
    */
   letGo(projectId: string): void;
   activeChat(): IStudioChat | undefined;
+  /**
+   * What Claude Code kept of a project's chat, as the chat knows it: a sound
+   * chat's songs by their ids again (`soundSongNotes.ts`).
+   */
+  asChat?: (projectId: string, text: string) => string;
   logger?: { warn(message: string): void };
 }
 
@@ -116,6 +122,7 @@ export const createPastChats = ({
   isBusy,
   letGo,
   activeChat,
+  asChat,
   logger,
 }: IPastChatsDeps) => {
   const projectDir = (projectId: string) =>
@@ -145,10 +152,7 @@ export const createPastChats = ({
     kept(projectId)
       .slice(MAX_PAST_CHATS)
       .forEach(({ id }) =>
-        fs.rmSync(path.join(pastDir(projectId), id), {
-          recursive: true,
-          force: true,
-        }),
+        removeWithoutFollowing(path.join(pastDir(projectId), id)),
       );
   };
 
@@ -156,6 +160,8 @@ export const createPastChats = ({
   const putAside = (projectId: string) => {
     const transcript = transcripts.read(projectId);
     if (transcript.entries.length === 0) {
+      // A file that holds no chat stays: another may be moved over it next.
+      transcripts.keepDamaged(projectId);
       return;
     }
     const id = randomUUID();
@@ -179,6 +185,19 @@ export const createPastChats = ({
   };
 
   /**
+   * The open chat's conversation; undefined too while its file cannot be
+   * read, and the list of earlier chats is shown all the same.
+   */
+  const openSession = (projectId: string) => {
+    try {
+      return transcripts.read(projectId).sessionId;
+    } catch (error) {
+      logger?.warn(`The Studio's chat cannot be read now: ${String(error)}`);
+      return undefined;
+    }
+  };
+
+  /**
    * Every conversation FluidEQ has for the project, by Claude Code's id -
    * and the old animators' (`oldAnimatorChats.ts`): they ran in its folder
    * too, so Claude Code keeps them beside the scene's, and they were never
@@ -187,7 +206,7 @@ export const createPastChats = ({
   const knownSessions = (projectId: string) =>
     new Set(
       [
-        transcripts.read(projectId).sessionId,
+        openSession(projectId),
         ...kept(projectId).map((chat) => chat.sessionId),
         ...readRetiredSessions(root),
       ].filter((id): id is string => id !== undefined),
@@ -232,6 +251,7 @@ export const createPastChats = ({
         const transcript = await loadClaudeHistory(
           project.folder,
           id.slice(HISTORY_PREFIX.length),
+          asChat && ((text) => asChat(projectId, text)),
         );
         if (!transcript) {
           return activeChat();
@@ -254,7 +274,7 @@ export const createPastChats = ({
           path.join(dir, VERSIONS_DIR),
           transcripts.versionsOf(projectId),
         );
-        fs.rmSync(dir, { recursive: true, force: true });
+        removeWithoutFollowing(dir);
       }
     } catch (error) {
       logger?.warn(`A past Studio chat could not be opened: ${String(error)}`);
@@ -265,10 +285,7 @@ export const createPastChats = ({
   const remove = async (id: unknown): Promise<IStudioChatPast[]> => {
     const project = agentProject();
     if (project.ok && typeof id === 'string' && PAST_ID.test(id)) {
-      fs.rmSync(path.join(pastDir(project.id), id), {
-        recursive: true,
-        force: true,
-      });
+      removeWithoutFollowing(path.join(pastDir(project.id), id));
     }
     return list();
   };

@@ -306,6 +306,8 @@ export const listClaudeHistory = async (
 export const loadClaudeHistory = async (
   folder: string,
   sessionId: string,
+  /** Its text as the chat knows it, where Claude Code was given another. */
+  asChat: (text: string) => string = (text) => text,
 ): Promise<IChatTranscript | undefined> => {
   if (!SESSION_ID.test(sessionId)) {
     return undefined;
@@ -317,7 +319,7 @@ export const loadClaudeHistory = async (
       return undefined;
     }
     const read = readClaudeHistory(
-      await fs.promises.readFile(file, 'utf8'),
+      asChat(await fs.promises.readFile(file, 'utf8')),
       folder,
     );
     return read ? { sessionId, entries: read.entries } : undefined;

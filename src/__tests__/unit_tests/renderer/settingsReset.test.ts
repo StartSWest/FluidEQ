@@ -160,6 +160,8 @@ const KEPT = [
   // The window as it was before that week (`dress/beforeWeek.ts`): a window
   // reset in the week wears nothing of Plus at its end, so nothing goes back.
   'fluideq.beforeWeek',
+  // And the themes worn in it, for its end to show (`dress/weekThemes.ts`).
+  'fluideq.weekThemes',
   'fluideq.store.lookToldThisRun',
   // When the gallery was last opened, which the look picker counts new
   // scenes from: a reset is not a reason to call the whole gallery new.
@@ -172,6 +174,12 @@ const KEPT = [
   'fluideq.karaoke.whisperDownloaded.v4.large-v3-turbo',
   'fluideq.scene.prebuilt',
   'fluideq.sceneTint.skies',
+  // Left by a page that sleeps for the one that wakes: the song playing on,
+  // the game being held, and the picture it comes back behind. Gone with the
+  // window, and where they were rather than a choice.
+  'fluideq.songLeftPlaying',
+  'fluideq.gameHeld',
+  'fluideq.windowRestPicture',
 ];
 
 /** Written out in the source, and never a stored name. */

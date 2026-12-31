@@ -13,7 +13,9 @@ import { act, renderHook } from '@testing-library/react';
 import { isRemoteAudioSignal } from 'common/remoteAudio';
 import { resetPlaybackOwner } from 'renderer/audio/playbackOwner';
 import { resetTransportSource } from 'renderer/audio/transportSource';
-import useRemoteNowPlayingBroadcast from 'renderer/remoteAudio/useRemoteNowPlayingBroadcast';
+import useRemoteNowPlayingBroadcast, {
+  type TSeenPlayers,
+} from 'renderer/remoteAudio/useRemoteNowPlayingBroadcast';
 import {
   isSinglePlayerEnabled,
   setSinglePlayer,
@@ -51,9 +53,17 @@ beforeEach(() => {
   act(() => setSinglePlayer(true));
 });
 
+/** What the page has seen its players do: a new page has seen nothing. */
+let seenPlayers: { current: TSeenPlayers };
+beforeEach(() => {
+  seenPlayers = { current: new Map() };
+});
+
 describe('the one-player switch across links', () => {
   it('tells every linked computer when it is changed here', () => {
-    renderHook(() => useRemoteNowPlayingBroadcast(['alpha', 'beta']));
+    renderHook(() =>
+      useRemoteNowPlayingBroadcast(['alpha', 'beta'], seenPlayers),
+    );
     act(() => setSinglePlayer(false));
     expect(told().sort()).toEqual([
       ['alpha', false],
@@ -62,7 +72,9 @@ describe('the one-player switch across links', () => {
   });
 
   it('takes a change from a link, and passes it on to the others only', () => {
-    renderHook(() => useRemoteNowPlayingBroadcast(['alpha', 'beta']));
+    renderHook(() =>
+      useRemoteNowPlayingBroadcast(['alpha', 'beta'], seenPlayers),
+    );
     act(() => setSinglePlayerFromLink(false, 'alpha'));
     expect(isSinglePlayerEnabled()).toBe(false);
     expect(told()).toEqual([['beta', false]]);
@@ -70,14 +82,14 @@ describe('the one-player switch across links', () => {
 
   it('sends nothing when the switch did not move', () => {
     // Which is also what ends a change going round a ring of links.
-    renderHook(() => useRemoteNowPlayingBroadcast(['alpha']));
+    renderHook(() => useRemoteNowPlayingBroadcast(['alpha'], seenPlayers));
     act(() => setSinglePlayerFromLink(true, 'alpha'));
     act(() => setSinglePlayer(true));
     expect(told()).toEqual([]);
   });
 
   it('never says where the switch stands in an ordinary description', () => {
-    renderHook(() => useRemoteNowPlayingBroadcast(['alpha']));
+    renderHook(() => useRemoteNowPlayingBroadcast(['alpha'], seenPlayers));
     expect(sendRemoteAudioLanSignal).toHaveBeenCalled();
     expect(told()).toEqual([]);
   });

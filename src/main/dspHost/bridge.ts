@@ -18,6 +18,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
  * the same note at the head of `api.ts`.
  */
 import { ipcRenderer, IpcRendererEvent } from 'electron';
+import {
+  LIBRARY_LEFT_AT_CHANNEL,
+  PLAYING_DECK_CHANNEL,
+  type ILibraryLeftAt,
+  type IPlayingDeck,
+} from '../../common/libraryPlaysOn';
 import type { IDspDiagnosticEvent } from '../../common/dsp/diagnostics';
 import type { IDspHostStatus } from '../ipc/dspHost';
 import {
@@ -353,16 +359,13 @@ const readEngineKey = (): Promise<unknown> =>
 const setEngineKey = (accelerator: string): Promise<unknown> =>
   ipcRenderer.invoke('engine-key-set', accelerator);
 
-/** The on/off key was pressed, wherever the listener was. */
-const onEngineKeyPressed = (listener: () => void): (() => void) => {
-  const wrapped = () => listener();
-  ipcRenderer.on('engine-key-pressed', wrapped);
-  return () => {
-    ipcRenderer.removeListener('engine-key-pressed', wrapped);
-  };
-};
-
 export const dspHostBridge = {
+  /** The song the host is playing, for a page that takes it over. */
+  readPlayingDeck: (): Promise<IPlayingDeck | undefined> =>
+    ipcRenderer.invoke(PLAYING_DECK_CHANNEL),
+  /** Where the Library stood as FluidEQ was closed with no page; said once. */
+  readLibraryLeftAt: (): Promise<ILibraryLeftAt | undefined> =>
+    ipcRenderer.invoke(LIBRARY_LEFT_AT_CHANNEL),
   /**
    * Each channel of an output with more than two, measured by the engine since
    * the last time it was asked: nothing where nothing new was heard, and null
@@ -406,7 +409,6 @@ export const dspHostBridge = {
   holdGameProcess,
   readEngineKey,
   setEngineKey,
-  onEngineKeyPressed,
 
   getDspHostStatus,
   startDspHost,

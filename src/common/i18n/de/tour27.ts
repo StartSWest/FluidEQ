@@ -20,7 +20,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · MIT KI ABSTIMMEN',
   'tour.v27.tune.title': 'Klang nennen, Profil hören',
   'tour.v27.tune.lead':
-    'Nennen Sie einen Titel, ein Album oder einen Künstler, oder sagen Sie, wie es klingen soll. Der Assistent stellt Kurve und Filter ein, kostenlos, mit Ihrem eigenen Claude Code oder aus der KI, die Sie schon nutzen, etwa Codex oder Copilot.',
+    'Nennen Sie einen Titel, ein Album oder einen Künstler, oder sagen Sie, wie es klingen soll. Der Assistent stellt Kurve und Filter ein, mit Ihrem eigenen kostenpflichtigen Claude-Abo oder aus der KI, die Sie schon nutzen, etwa Codex oder Copilot. FluidEQ berechnet nichts.',
   'tour.v27.tune.point1':
     'Drücken Sie auf der DSP-Seite „Mit KI abstimmen“. Der Chat öffnet sich neben der Seite.',
   'tour.v27.tune.point2':
@@ -362,7 +362,7 @@ const tour27 = {
     'Dasselbe Plus spielt in FluidEQ und FluidWallpapers, auf jedem Computer, an dem Sie sich anmelden.',
   'tour.v27.getPlus.joins': 'Ab seinem Datum in Plus',
   'tour.v27.getPlus.trial':
-    'Neu bei Plus? {days} Tage kostenlos testen, ohne Karte.',
+    'Neu bei Plus? {days} Tage kostenlos testen: ohne Karte, und am Ende wird nichts berechnet.',
   'tour.v27.getPlus.credits':
     'Credits behalten eine Szene oder einen Look für immer.',
 } as const;

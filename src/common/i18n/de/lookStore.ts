@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 /** The Store's looks; see `../en/lookStore.ts`. */
 const lookStore = {
   'lookStore.place.featured': 'Empfohlen',
-  'lookStore.place.featured.blurb': 'Neu im Shop',
+  'lookStore.place.featured.blurb': 'Neu in Plus',
   'lookStore.place.scenes': 'Szenen',
   'lookStore.place.graphs': 'Diagrammstile',
   'lookStore.place.graphs.blurb':
@@ -87,7 +87,7 @@ const lookStore = {
   'lookStore.plus.soonIn.other':
     'Holen Sie es jetzt und es gehört Ihnen für immer, oder es kommt in {count} Tagen zu Plus.',
   'lookStore.page.plusNote':
-    'Es ist in Plus: Mit Plus oder seiner kostenlosen Woche tragen Sie es sofort. Mit Credits gehört es Ihnen für immer.',
+    'Es ist in Plus: Mit Plus tragen Sie es sofort. Mit Credits gehört es Ihnen für immer.',
   'lookStore.band.eyebrow': 'Fensterthemen · Plus',
   'lookStore.band.title': 'Alle Themen, mit Plus',
   'lookStore.band.body':
@@ -115,7 +115,7 @@ const lookStore = {
   'lookStore.band.previous': 'Vorheriges Thema',
   'lookStore.band.next': 'Nächstes Thema',
   'lookStore.arrival.title': 'Sie tragen {name}',
-  'lookStore.arrival.back': 'Zurück zum Shop',
+  'lookStore.arrival.back': 'Zurück zu Plus',
   'lookStore.soon.title': 'Demnächst',
   'lookStore.soon.on': 'Erscheint am {date}',
   'lookStore.soon.yours': 'Ihrer · kommt am {date}',
@@ -135,10 +135,10 @@ const lookStore = {
   'lookStore.shelfParade.body.scene':
     'Die jüngsten Szenen von FluidEQ und der Community, die neuesten zuerst.',
   'lookStore.new': 'Neu',
-  'lookStore.notice.title': 'Neu im Shop: {name}',
+  'lookStore.notice.title': 'Neu in Plus: {name}',
   'lookStore.notice.yours': 'Es ist in Ihrem Plus: Tragen Sie es jetzt.',
   'lookStore.notice.see': 'Ansehen',
-  'lookStore.notice.manyTitle': 'Neu im Store ({count})',
+  'lookStore.notice.manyTitle': 'Neu in Plus ({count})',
   'lookStore.notice.manyMore': '{names} und {count} weitere',
   'lookStore.notice.seeAll': 'Ansehen',
   'lookStore.open': '{name} ansehen',
@@ -146,12 +146,12 @@ const lookStore = {
   'lookStore.featured.seeAll': 'Alle ansehen',
   'lookStore.coming.title': 'Looks sind unterwegs',
   'lookStore.coming.body':
-    'Dieses Regal füllt sich, sobald der Shop es öffnet. Szenen gibt es schon jetzt.',
+    'Dieses Regal füllt sich, sobald Plus es öffnet. Szenen gibt es schon jetzt.',
   'lookStore.coming.scenes': 'Szenen ansehen',
   'lookStore.search': 'Nach Namen suchen',
   'lookStore.search.clear': 'Suche löschen',
   'lookStore.failed':
-    'Der Shop ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
+    'Plus ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
   'lookStore.retry': 'Erneut versuchen',
   'lookStore.worn.title': 'Aussehen',
   'lookStore.worn.own': 'FluidEQs eigenes',

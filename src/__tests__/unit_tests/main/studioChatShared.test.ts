@@ -104,6 +104,7 @@ import {
   readChatLock,
   sharedChatDir,
 } from '../../../main/studioShare/sharedChats';
+import { holdFile, releaseHeldFiles } from '../../utils/studioChatModules';
 /* eslint-enable import/first */
 
 const PROJECT = 'night-drive';
@@ -210,6 +211,7 @@ beforeEach(() => {
 afterEach(() => {
   chat?.dispose();
   chat = undefined;
+  releaseHeldFiles();
   fs.rmSync(base, { recursive: true, force: true });
 });
 
@@ -403,6 +405,82 @@ describe('a chat shared with FluidWallpapers', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(shown.elsewhere).toBeUndefined();
     expect(readChatLock(sharedDir())?.app).toBe('fluideq');
+  });
+
+  /** A conversation two apps have been writing, with one message in it. */
+  const writeShared = (entries: unknown[]) => {
+    fs.mkdirSync(sharedDir(), { recursive: true });
+    fs.writeFileSync(
+      sharedFile(),
+      JSON.stringify({ sessionId: SESSION, entries }),
+    );
+  };
+  const rain = { kind: 'me', id: 'me-1', text: 'Rain on the glass' };
+
+  it.each([
+    ['as the chat is first opened', false],
+    ['after another app wrote what was read before', true],
+  ])(
+    'never writes over a chat it cannot read, %s: what is sent waits',
+    async (_when, readBefore) => {
+      writeShared([rain]);
+      start();
+      if (readBefore) {
+        await call('studio-chat-load');
+        writeShared([rain, { kind: 'me', id: 'me-2', text: 'Slower' }]);
+      }
+      const before = fs.readFileSync(sharedFile(), 'utf8');
+      const release = holdFile(sharedFile());
+
+      await call('studio-chat-load');
+      await ask('And thunder');
+      release();
+
+      // Nothing answered on a chat it could not read, nothing written over.
+      expect(fs.readFileSync(sharedFile(), 'utf8')).toBe(before);
+      expect(started).toEqual([]);
+
+      // Read at the next look: the window is told to load it again, and what
+      // waited goes on the conversation it was written for.
+      sent = [];
+      await call('studio-chat-load');
+      // Told as it is read, before any watcher of the folder can have spoken.
+      expect(sent).toContainEqual({
+        channel: 'studio-chat-shared',
+        payload: { projectId: PROJECT },
+      });
+      await until(() => started.length === 1);
+      expect(started[0].command.args.join(' ')).toContain(
+        `--resume ${SESSION}`,
+      );
+      const shown = await call<IStudioChat>('studio-chat-load');
+      expect(
+        shown.entries.flatMap((entry) =>
+          entry.kind === 'me' ? [entry.text] : [],
+        ),
+      ).toEqual([
+        'Rain on the glass',
+        ...(readBefore ? ['Slower'] : []),
+        'And thunder',
+      ]);
+    },
+  );
+
+  it('puts no chat aside that it cannot read, and keeps what waits for it', async () => {
+    writeShared([rain]);
+    const before = fs.readFileSync(sharedFile(), 'utf8');
+    start();
+    const release = holdFile(sharedFile());
+    await ask('And thunder');
+
+    await expect(call('studio-chat-past')).resolves.toEqual([]);
+    await call('studio-chat-new');
+    release();
+
+    expect(fs.readFileSync(sharedFile(), 'utf8')).toBe(before);
+    expect(fs.existsSync(path.join(sharedDir(), 'past'))).toBe(false);
+    await call('studio-chat-load');
+    await until(() => started.length === 1);
   });
 
   it('keeps a project no list names a folder for in its own chat folder', async () => {

@@ -105,6 +105,7 @@ const launch = () => {
     },
     newChat: () => ask('studio-chat-new'),
     openPast: (id: string) => ask('studio-chat-open-past', id),
+    deletePast: (id: string) => ask('studio-chat-delete-past', id),
     /** The open project's earlier chats, by their first line. */
     pastByTitle: () => {
       const dir = path.join(root, encodeURIComponent(open), 'past');
@@ -130,6 +131,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  jest.restoreAllMocks();
   fs.rmSync(outer, { recursive: true, force: true });
 });
 
@@ -235,5 +237,45 @@ describe("a chat's own model and effort, as main keeps them", () => {
     // The reply joins the chat itself only when it ends.
     main.writing(undefined);
     expect(main.chat().entries.map(({ id }) => id)).not.toContain('reply');
+  });
+});
+
+describe('an earlier chat whose folder is read-only', () => {
+  // The Node inside Electron refuses to take one away whole
+  // (`removeWithoutFollowing.ts`); the one running this test does not.
+  const asInElectron = () =>
+    jest.spyOn(fs, 'rmSync').mockImplementation(() => {
+      throw Object.assign(new Error('EPERM, Permission denied'), {
+        code: 'EPERM',
+      });
+    });
+
+  it('is deleted when the member deletes it', async () => {
+    const main = launch();
+    main.say('the first chat');
+    await main.newChat();
+    const { 'the first chat': id } = main.pastByTitle();
+    asInElectron();
+
+    await expect(main.deletePast(id)).resolves.toEqual([]);
+
+    expect(main.pastByTitle()).toEqual({});
+  });
+
+  it('is opened, and leaves nothing behind among the earlier ones', async () => {
+    const main = launch();
+    main.say('the first chat');
+    await main.newChat();
+    const { 'the first chat': id } = main.pastByTitle();
+    asInElectron();
+
+    await main.openPast(id);
+
+    expect(main.chat().entries.map(({ text }) => text)).toEqual([
+      'the first chat',
+    ]);
+    expect(
+      fs.existsSync(path.join(root, encodeURIComponent(A), 'past', id)),
+    ).toBe(false);
   });
 });

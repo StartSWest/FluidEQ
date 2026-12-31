@@ -117,6 +117,7 @@ using fluideq_engine::setup::RunningEffect;
 using fluideq_engine::setup::apo_info;
 using fluideq_engine::setup::dll_version;
 using fluideq_engine::setup::effect_json;
+using fluideq_engine::setup::effects_key_exists;
 using fluideq_engine::setup::effects_running;
 using fluideq_engine::setup::equal_ci;
 using fluideq_engine::setup::load_mic_own_off;
@@ -224,14 +225,21 @@ bool parse(int argc, wchar_t** argv, Options& options) {
  * stack could not be asked at all.
  */
 /**
- * Whether the C++ runtime the effect is linked against sits beside it.
+ * Whether the C++ runtime files that ship with the effect are where it looks.
  *
- * `audiodg.exe` searches its own directory and the system directory, never
- * ours, so these three have to be in the engine's own folder. `install`
- * copies every DLL next to the helper, which is where they ship — but a
- * folder left behind by an older version, or a cleaner, can leave the effect
- * on disk with nothing to load it against, and the failure is silent: the
+ * Windows does not come with them. From 1.45 the effect has the runtime inside
+ * and the files are the voice library's (`onnxruntime.dll`); up to 1.44 the
+ * effect asked for them itself, and without them the failure is silent: the
  * class is registered, the endpoint names it, and Windows creates nothing.
+ * `install` copies every DLL next to the helper, which is where they ship —
+ * but a folder left behind by an older version, or a cleaner, can leave the
+ * effect on disk without them.
+ *
+ * The first three have always shipped, so they have to be in its folder. The
+ * other two joined them after 3.1.0, which asked for
+ * `msvcp140_atomic_wait.dll` and did not carry it: an engine from before that
+ * finds them wherever System32 has them, and only where it does not is there
+ * something to mend.
  */
 bool runtime_beside(const std::wstring& dll_path) {
   const size_t slash = dll_path.find_last_of(L'\\');
@@ -239,10 +247,18 @@ bool runtime_beside(const std::wstring& dll_path) {
     return false;
   }
   const std::wstring directory = dll_path.substr(0, slash);
-  const wchar_t* const names[] = {L"msvcp140.dll", L"vcruntime140.dll",
-                                  L"vcruntime140_1.dll"};
-  for (const wchar_t* name : names) {
+  for (const wchar_t* name :
+       {L"msvcp140.dll", L"vcruntime140.dll", L"vcruntime140_1.dll"}) {
     if (!path_exists(directory + L"\\" + name)) {
+      return false;
+    }
+  }
+  wchar_t system[MAX_PATH] = {};
+  const UINT length = GetSystemDirectoryW(system, MAX_PATH);
+  const std::wstring windows(system, length < MAX_PATH ? length : 0);
+  for (const wchar_t* name : {L"msvcp140_1.dll", L"msvcp140_atomic_wait.dll"}) {
+    if (!path_exists(directory + L"\\" + name) &&
+        !path_exists(windows + L"\\" + name)) {
       return false;
     }
   }
@@ -301,6 +317,11 @@ std::wstring endpoint_json(const Endpoint& endpoint,
   out += attached ? L"true" : L"false";
   out += L",\"backupExists\":";
   out += backup_exists(endpoint.guid) ? L"true" : L"false";
+  // Whether Windows has a key for its effects at all: a device whose driver
+  // registers none has no such key, and an attach has to make it
+  // (`effects_key.h`). A bug report about a refused one turns on this.
+  out += L",\"effectsKey\":";
+  out += effects_key_exists(endpoint.guid) ? L"true" : L"false";
   // Which slot it sits in, because that is the one thing the app can
   // change about an output where the engine is attached and never loaded:
   // a driver that creates no endpoint effect still creates a mode effect.
@@ -562,6 +583,9 @@ void note_run(const std::vector<std::wstring>& arguments,
   for (const EndpointResult& one : result.endpoints) {
     line += L"\n    " + one.guid +
             (one.attached ? L" attached" : L" not attached");
+    if (one.no_effects) {
+      line += L": Windows runs no effects on this output";
+    }
     if (!one.error.empty()) {
       line += L": " + one.error;
     }

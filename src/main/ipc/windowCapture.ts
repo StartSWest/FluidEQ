@@ -1,7 +1,9 @@
 /* Copyright (C) 2026 Ivan Carmenates Garcia. SPDX-License-Identifier: GPL-3.0-or-later */
 
+import log from 'electron-log';
 import {
   clipboard,
+  ClipboardItem,
   ipcMain,
   type BrowserWindow,
   type IpcMainInvokeEvent,
@@ -15,6 +17,24 @@ import {
   WINDOW_CAPTURE_TAKE,
   type IWindowCapture,
 } from '../../common/windowCapture';
+
+/**
+ * A picture on the clipboard, and whether it is there: a clipboard another
+ * program is holding refuses. Written as a PNG, which Electron puts there as
+ * the bitmap every program pastes too.
+ */
+const copyPicture = async (picture: NativeImage): Promise<boolean> => {
+  try {
+    const png = new Blob([new Uint8Array(picture.toPNG())], {
+      type: 'image/png',
+    });
+    await clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    return true;
+  } catch (error) {
+    log.warn('The window’s picture could not be copied', error);
+    return false;
+  }
+};
 
 /**
  * The window's own picture, for the forum (`common/windowCapture.ts`). The
@@ -64,7 +84,9 @@ const registerWindowCaptureIpc = (
       return false;
     }
     const picture = taken;
-    clipboard.writeImage(picture);
+    // Not waited for: the dialog shows the picture whatever becomes of the
+    // copy, and puts it on the clipboard again as the topic is opened.
+    copyPicture(picture).catch(() => undefined);
     const { width, height } = picture.getSize();
     const small =
       width > WINDOW_CAPTURE_PREVIEW_WIDTH
@@ -75,12 +97,11 @@ const registerWindowCaptureIpc = (
         : picture;
     return { preview: small.toDataURL(), width, height };
   });
-  ipcMain.handle(WINDOW_CAPTURE_COPY, (event): boolean => {
+  ipcMain.handle(WINDOW_CAPTURE_COPY, async (event): Promise<boolean> => {
     if (!windowOf(event) || !taken) {
       return false;
     }
-    clipboard.writeImage(taken);
-    return true;
+    return copyPicture(taken);
   });
   ipcMain.handle(WINDOW_CAPTURE_DROP, (event): void => {
     if (windowOf(event)) {

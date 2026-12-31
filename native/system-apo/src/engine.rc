@@ -188,6 +188,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
  *        (`channel_meter.h`) and answers with them on its display connection.
  *        ENGINE_CHANNEL_LEVELS_SINCE stays at 1.44: an older engine is never
  *        asked, and its output keeps the meter of two.
+ *   1.45 carries Microsoft's C++ runtime inside it, so an old copy another
+ *        program's effect brought into audiodg.exe no longer stops it at its
+ *        first line, and keeps the voice library out where that copy would
+ *        fault it (`foreign_runtime.h`). The app asks nothing new of it; the
+ *        number tells a report's engine from the ones that could not start.
  * ENGINE_STATUS_SINCE stays at 1.1: older status-capable engines still report
  * their health even when the new display connection is unavailable.
  */
@@ -199,8 +204,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #endif
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1, 44, 0, 0
-PRODUCTVERSION 1, 44, 0, 0
+FILEVERSION 1, 45, 0, 0
+PRODUCTVERSION 1, 45, 0, 0
 FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 FILEFLAGS 0
 FILEOS VOS_NT_WINDOWS32

@@ -77,6 +77,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <atomic>
 #include <cstdio>
 
+#include "../../common/inherited_pipes.h"
 #include "spatial_watch.h"
 
 namespace {
@@ -520,4 +521,7 @@ int run() {
 
 }  // namespace
 
-int main() { return run(); }
+int main() {
+  feq::close_inherited_pipes();
+  return run();
+}

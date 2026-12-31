@@ -84,7 +84,10 @@ const createChatShown = ({
     ) {
       return;
     }
-    transcriptOf(chat.key).picks = picks;
+    const transcript = transcriptOf(chat.key);
+    // Over the ones there, not in their place: what FluidEQ does not know in
+    // them stays (`chatOtherKeys.ts`).
+    transcript.picks = { ...transcript.picks, ...picks };
     const reply = replyOf(chat.key);
     if (reply) {
       saveWith(chat.key, reply);

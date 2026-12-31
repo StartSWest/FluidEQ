@@ -200,13 +200,13 @@ const plus = {
   'plus.welcome.scene.reefLight': 'Lumière du récif',
   'plus.welcome.scene.lanternLake': 'Lac aux lanternes',
   'plus.welcome.scene.prismBloom': 'Fleur de prisme',
-  'plus.welcome.look.jadeTemple': 'Temple de jade',
-  'plus.welcome.look.walnutValves': 'Noyer et lampes',
-  'plus.welcome.look.chronograph': 'Chronographe',
-  'plus.welcome.look.jadeHandle': 'Jade',
-  'plus.welcome.look.sakura': 'Fleurs de cerisier',
-  'plus.welcome.look.aurora': 'Aurore',
-  'plus.welcome.look.studioLed': 'LED de studio',
+  'plus.welcome.look.cardTable': 'Table de jeu',
+  'plus.welcome.look.lapisGold': 'Lapis et or',
+  'plus.welcome.look.jukebox': 'Juke-box',
+  'plus.welcome.look.springGarden': 'Jardin de printemps',
+  'plus.welcome.look.kintsugi': 'Kintsugi',
+  'plus.welcome.look.arcade': 'Arcade',
+  'plus.welcome.look.cathedral': 'Cathédrale',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': 'Des scènes et des looks pour votre FluidEQ.',
@@ -217,7 +217,7 @@ const plus = {
     'L’égaliseur, les effets audio, la lecture de musique et les styles standard du graphique de FluidEQ. Sans jamais vous inscrire.',
   'plus.signedOut.account.title': 'Avec un compte gratuit',
   'plus.signedOut.account.body':
-    'Obtenez des scènes et des looks dans la Boutique, la première scène offerte, et créez vos propres scènes dans le Studio.',
+    'Obtenez des scènes et des looks dans Plus, la première scène offerte, et créez vos propres scènes dans le Studio.',
   'plus.signedOut.create': 'Créer votre compte gratuit',
   'plus.signedOut.createSub.one': 'et obtenir {count} scène',
   'plus.signedOut.createSub.few': 'et obtenir {count} scènes',
@@ -225,10 +225,10 @@ const plus = {
   'plus.signedOut.createSub.other': 'et obtenir {count} scènes',
   'plus.signedOut.haveAccount': 'Vous avez déjà un compte ?',
   'plus.signedOut.sceneGet': '{name} : créez un compte pour l’obtenir',
-  'plus.signedOut.storeKinds': 'Tout dans la Boutique',
+  'plus.signedOut.storeKinds': 'Tout dans Plus',
   'plus.signedOut.gallery.title': 'Créées par FluidEQ et ses créateurs',
   'plus.signedOut.gallery.body':
-    'De nouvelles scènes chaque semaine, et de nouveaux thèmes, habillages, commandes, ondes et vumètres dans la Boutique.',
+    'De nouvelles scènes chaque semaine, et de nouveaux thèmes, habillages, commandes, ondes et vumètres dans Plus.',
   'plus.signedOut.studio.title': 'Créez la vôtre dans le Studio',
   'plus.signedOut.studio.body':
     'Publiez-la et gagnez un demi-crédit chaque fois que quelqu’un l’obtient avec un crédit payé, jusqu’à 3 crédits par scène tant que la place de marché n’est pas ouverte.',

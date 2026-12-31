@@ -9,10 +9,10 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import {
   bindInstallCalls,
-  bindUserRegistry,
   createInstalledCheck,
   type IInstallCalls,
 } from '../../../main/fluidWallpapers/installed';
+import { readRegistryText } from '../../../main/windowsRegistry';
 
 // FluidEQ looks for FluidWallpapers to say "Open FluidWallpapers" rather than
 // "Get FluidWallpapers" where it sends a listener for desktop wallpapers: its
@@ -173,7 +173,8 @@ onWindows('the real Windows reads', () => {
   });
 
   it('reads an HKCU string as the registry has it', () => {
-    const read = bindUserRegistry();
+    const read = (key: string, value: string) =>
+      readRegistryText('HKCU', key, value);
     const expected = powershell(
       "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name Wallpaper).Wallpaper",
     );

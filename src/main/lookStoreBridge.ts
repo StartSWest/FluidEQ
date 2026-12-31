@@ -33,9 +33,16 @@ const heard =
 
 // The Store's looks (premium 0156): what is listed and owned, a buy, a picture.
 export const lookStoreBridge = {
-  /** `have`: the packs the window holds already (`lookKey`), which do not cross again. */
-  getLookStore: (have: string[]): Promise<TLookStoreOutcome> =>
-    ipcRenderer.invoke('look-store-get', have),
+  /**
+   * `have`: the packs the window holds already (`lookKey`), which do not
+   * cross again. `isInStore`: the Store is on the screen, and is shown nothing
+   * older than main lets it (`plus/lookStore.ts`).
+   */
+  getLookStore: (
+    have: string[],
+    isInStore: boolean,
+  ): Promise<TLookStoreOutcome> =>
+    ipcRenderer.invoke('look-store-get', have, isInStore),
   buyLookPack: (packId: string, price: number): Promise<TLookBuyOutcome> =>
     ipcRenderer.invoke('look-store-buy', packId, price),
   /** Likes a look or takes it back: the server's count, or undefined when it did not take. */

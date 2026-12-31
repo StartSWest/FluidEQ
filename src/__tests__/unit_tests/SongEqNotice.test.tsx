@@ -126,7 +126,7 @@ describe('SongEqNotice', () => {
 
   /**
    * Fails if either button's class list loses `subtle` — the exact defect
-   * CLAUDE.md names by example, and one this notice must not repeat now that
+   * of a declined button gone loud, and one this notice must not repeat now that
    * neither action is the recommendation.
    */
   it('offers undo and forget, both quiet', () => {

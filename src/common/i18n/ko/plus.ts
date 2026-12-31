@@ -190,13 +190,13 @@ const plus = {
   'plus.welcome.scene.reefLight': '리프 라이트',
   'plus.welcome.scene.lanternLake': '랜턴 레이크',
   'plus.welcome.scene.prismBloom': '프리즘 블룸',
-  'plus.welcome.look.jadeTemple': '비취 사원',
-  'plus.welcome.look.walnutValves': '월넛과 진공관',
-  'plus.welcome.look.chronograph': '크로노그래프',
-  'plus.welcome.look.jadeHandle': '비취',
-  'plus.welcome.look.sakura': '벚꽃',
-  'plus.welcome.look.aurora': '오로라',
-  'plus.welcome.look.studioLed': '스튜디오 LED',
+  'plus.welcome.look.cardTable': '카드 테이블',
+  'plus.welcome.look.lapisGold': '청금석과 금',
+  'plus.welcome.look.jukebox': '주크박스',
+  'plus.welcome.look.springGarden': '봄 정원',
+  'plus.welcome.look.kintsugi': '긴쓰기',
+  'plus.welcome.look.arcade': '오락실',
+  'plus.welcome.look.cathedral': '대성당',
 
   // The tab before signing in (`VisualizersSignedOut`).
   'plus.signedOut.storeTitle': 'FluidEQ를 위한 장면과 룩.',
@@ -207,7 +207,7 @@ const plus = {
     'FluidEQ의 이퀄라이저, 오디오 효과, 음악 재생, 그래프의 기본 스타일. 가입하지 않아도 쓸 수 있습니다.',
   'plus.signedOut.account.title': '무료 계정이 있으면',
   'plus.signedOut.account.body':
-    '스토어에서 장면과 룩을 받고(첫 장면은 무료), 스튜디오에서 나만의 장면을 만들 수 있습니다.',
+    'Plus에서 장면과 룩을 받고(첫 장면은 무료), 스튜디오에서 나만의 장면을 만들 수 있습니다.',
   'plus.signedOut.create': '무료 계정 만들기',
   'plus.signedOut.createSub.one': '장면 {count}개 받기',
   'plus.signedOut.createSub.few': '장면 {count}개 받기',
@@ -215,10 +215,10 @@ const plus = {
   'plus.signedOut.createSub.other': '장면 {count}개 받기',
   'plus.signedOut.haveAccount': '이미 계정이 있나요?',
   'plus.signedOut.sceneGet': '{name}: 받으려면 계정을 만드세요',
-  'plus.signedOut.storeKinds': '스토어의 모든 것',
+  'plus.signedOut.storeKinds': 'Plus의 모든 것',
   'plus.signedOut.gallery.title': 'FluidEQ와 제작자들이 만든 장면',
   'plus.signedOut.gallery.body':
-    '매주 새로운 장면, 그리고 스토어에는 새 테마, 스킨, 컨트롤, 파형, 미터.',
+    '매주 새로운 장면, 그리고 Plus에는 새 테마, 스킨, 컨트롤, 파형, 미터.',
   'plus.signedOut.studio.title': '스튜디오에서 직접 만들기',
   'plus.signedOut.studio.body':
     '게시하면 누군가 유료 크레딧으로 받을 때마다 크레딧 반 개를 받습니다. 마켓플레이스가 열릴 때까지 장면당 최대 3크레딧입니다.',

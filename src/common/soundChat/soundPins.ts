@@ -218,7 +218,8 @@ export const pinKindsFor = (word: string): TPickedPinKind[] =>
  * album's ID" and measured seven songs one by one). It travels as the hex of
  * its UTF-8 bytes behind an `x`, which is a word in any line. So does a song
  * of another player (`soundPlaying.ts`), whose key holds an app's name or a
- * page's address.
+ * page's address: anyone can read it back, so no assistant is given that one
+ * (`songNote.ts`).
  */
 export const hexPinId = (text: string): string =>
   `x${Array.from(new TextEncoder().encode(text), (byte) =>

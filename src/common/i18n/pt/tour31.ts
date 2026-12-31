@@ -78,7 +78,7 @@ const tour31 = {
   'tour.v31.also.seasonLights':
     'No Natal, o tema Aço azulado pendura luzes no gráfico, e o mascote usa gorro. Dá para desligar no menu principal.',
   'tour.v31.alsoScenes.dress':
-    'Sem o Plus, “Vista o seu FluidEQ”, no alto do painel de som, mostra em tamanho grande os temas, gráficos, cenas e botões giratórios, e sua semana grátis começa com o que você escolher.',
+    'Sem o Plus, “Vista o seu FluidEQ”, no alto do painel de som, mostra em tamanho grande os temas, gráficos, cenas e botões giratórios, e sua semana grátis começa com o que você escolher. Não pede cartão, e nada é cobrado no final.',
   'tour.v31.alsoScenes.publish':
     'Publicar diz se sua cena está a caminho, ou que ela não chegou e por quê.',
   'tour.v31.alsoScenes.suggestion':

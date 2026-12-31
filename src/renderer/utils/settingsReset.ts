@@ -142,6 +142,9 @@ export const SETTING_STEMS: readonly string[] = [
   'fluideq.autoEq.parts',
   // Smart correction, Auto EQ's third switch (`continuousEq.ts`).
   'fluideq.continuousEq',
+  // What a video and a Karaoke song do when the window is put away
+  // (`outOfSight.ts`): asked again, as on a new install.
+  'fluideq.outOfSight',
   'fluideq.songSound',
   'fluideq.autoEq.movedNoteSeen',
   'fluideq.dsp.phaseView',

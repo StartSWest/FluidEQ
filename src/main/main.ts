@@ -55,7 +55,7 @@ import {
 import { createSongLevelStore } from './songLevels';
 import { createSongProgramme } from './songProgramme';
 import { resetEngineAtSessionEnd, resetEngineForQuit } from './engineQuitReset';
-import { startEngineOwnerPipe } from './engineOwnerPipe';
+import { holdEngineLine, IEngineLine } from './soundCore/engineLine';
 import startEngineAnalysisPipe, {
   measureEngineProcesses,
   outputChannels,
@@ -71,6 +71,7 @@ import { setUpVideoBrowser } from './videoBrowser';
 import {
   beginQuit,
   destroyTray,
+  getTrayLocale,
   isAppQuitting,
   revealMainWindow,
   setTrayTintedIcon,
@@ -80,6 +81,14 @@ import {
 import { consumeUnattendedRestart } from './unattendedUpdate';
 import { accountComeBackSteps, createComeBackWatch } from './comeBackSignals';
 import { createMainWindowFactory } from './mainWindow';
+import type { IWindowPage } from './windowPage';
+import { createWindowUnload, followMainHolds } from './windowUnload';
+import { createGraphicsRest, pageNameOf } from './graphicsRest';
+import endProcessAsDone from './endProcess';
+import { createSleepWeights } from './sleepWeights';
+import { registerWindowHoldsIpc } from './ipc/windowHolds';
+import { registerOutOfSightIpc } from './ipc/outOfSight';
+import { megabytesOf } from './awayCard';
 import { startCrashDumps } from './crashDumps';
 import { installCrashLogging } from './crashRecovery';
 import { showStartFailureReport } from './startFailureReport';
@@ -89,8 +98,13 @@ import { registerTransferIpc } from './ipc/transfer';
 import { registerReferencesIpc } from './ipc/references';
 import { registerKaraokeIpc } from './ipc/karaoke';
 import { registerWindowIpc } from './ipc/window';
-import { hearTrayMenuWindow } from './trayMenu';
+import {
+  hearTrayMenuWindow,
+  lastWindowColours,
+  sayTrayMenuPower,
+} from './trayMenu';
 import { createWindowModes } from './windowMode';
+import { createWindowSwitch } from './windowSwitch';
 import { createWindowZoom } from './windowZoom';
 import { registerFiltersIpc } from './ipc/filters';
 import registerBandDesignsIpc from './ipc/bandDesigns';
@@ -98,6 +112,7 @@ import { registerLayersIpc } from './ipc/layers';
 import { registerSmartEqStepIpc } from './ipc/smartEqStep';
 import registerSongEqHandlers from './ipc/songEq';
 import registerSongSoundIpc from './ipc/songSound';
+import { registerSongSoundWake } from './ipc/songSoundWake';
 import registerSongSoundLibraryIpc from './ipc/songSoundLibrary';
 import { createSongSoundHolder } from './songSoundHolder';
 import { registerPreampIpc } from './ipc/preamp';
@@ -117,12 +132,17 @@ import {
   registerDspHostIpc,
   shutdownDspHost,
   setDspHostRawLibrary,
+  isLibraryPlayingOn,
+  libraryLeftAt,
 } from './ipc/dspHost';
 import { registerProcessIpc } from './ipc/processes';
 import { registerLibraryPlaylistsIpc } from './ipc/libraryPlaylists';
 import { registerEngineHealthIpc } from './ipc/engineHealth';
 import { registerLightingIpc } from './ipc/lighting';
-import { registerRemoteAudioIpc } from './ipc/remoteAudio';
+import {
+  registerRemoteAudioIpc,
+  tellRemoteAudioOfMedia,
+} from './ipc/remoteAudio';
 import { registerForumIpc } from './ipc/forum';
 import { registerMotionPreferenceIpc } from './ipc/motionPreference';
 import { registerFeatureSwitches, turned } from './featureSwitches';
@@ -147,7 +167,9 @@ import {
   START_IN_TRAY_ARG,
 } from './startWithWindows';
 import { registerSettingsResetIpc } from './ipc/settingsReset';
-import { resetEngineKey } from './engineKey';
+import installEngineKey, { resetEngineKey } from './engineKey';
+import { createPowerSwitch, powerCard } from './powerSwitch';
+import { POWER_CHANGED } from '../common/power';
 import { registerTaskbarIconIpc } from './taskbarIcon';
 import {
   launcherIconPaths,
@@ -156,7 +178,18 @@ import {
 import { DEFAULT_LIGHTING_SETTINGS } from '../common/lighting/lightingModel';
 import { MOTION_SWITCHES, readMotionPreference } from './motionPreference';
 import { startOnTheFastGpu } from './highPerformanceGpu';
-import { registerOutputMirrorIpc } from './ipc/outputMirror';
+import {
+  createSecondOutputRoutes,
+  registerSecondOutputsIpc,
+} from './ipc/outputMirror';
+import {
+  createSecondOutputKeeper,
+  secondOutputChoiceFile,
+} from './secondOutputKeeper';
+import {
+  SECOND_OUTPUTS_DELAY,
+  SECOND_OUTPUTS_STATE,
+} from '../common/secondOutputs';
 import {
   handleLibraryMedia,
   registerPrivilegedSchemes,
@@ -180,6 +213,8 @@ import createMainSession, { outputEditorOf } from './mainSession';
 import { getStateForAudioDevice } from './deviceProfiles';
 import { createSourceAnalysisPublisher } from './sourceAnalysis';
 import { registerSourceAnalysisIpc } from './ipc/sourceAnalysis';
+import registerLibraryLeft from './libraryLeft';
+import { libraryTrackIdentity } from '../common/songIdentity';
 import {
   createProfileStore,
   isAutomaticPresetName,
@@ -196,6 +231,7 @@ import registerEngineStateIpc from './ipc/engineState';
 import registerNativeDialogsIpc from './ipc/nativeDialogs';
 import registerWindowsAudioIpc from './ipc/windowsAudio';
 import registerSystemMediaIpc from './ipc/systemMedia';
+import { pauseOtherSystemPlayers } from './systemMedia';
 import registerMemberServices from './memberServices';
 import type { ISoundLibrary } from './soundChat/soundChat';
 import { applyLaunchSwitches, isDebug } from './launchSwitches';
@@ -329,7 +365,11 @@ const placement = createWindowPlacement({
 
 const state: IState = fetchSettings(userDataDir);
 const deviceProfileSettings = loadDeviceProfileSettings(userDataDir);
-const session = createMainSession();
+/** Who holds the engine's line, once the launch has decided (`soundCore/`). */
+let engineLine: IEngineLine | undefined;
+const session = createMainSession((configPath) =>
+  engineLine?.setConfigPath(configPath),
+);
 
 // A game's sound left on by a quit, a crash or a power cut mid-game gives every
 // output its own profile back before the first output is read and played: a
@@ -676,6 +716,11 @@ registerSongSoundIpc({
   stageOutputDsp,
 });
 registerSongSoundLibraryIpc(songSounds);
+// A song of another program with a sound of its own wakes the window's page.
+const songSoundWake = registerSongSoundWake({
+  holder: songSounds,
+  getMainWindow,
+});
 
 onWindowMessage(ChannelEnum.SET_WINDOW_SIZE, async (event, arg) => {
   const channel = ChannelEnum.SET_WINDOW_SIZE;
@@ -722,12 +767,15 @@ const songProgramme = createSongProgramme({
   watchEngine: () => engineHealth.read(),
 });
 
-registerSystemMediaIpc({
+const systemMedia = registerSystemMediaIpc({
   onMedia: (snapshot) => {
     soundNow.onMedia(snapshot);
+    songSoundWake.heard(snapshot);
+    tellRemoteAudioOfMedia(snapshot);
     return songProgramme.onMedia(snapshot);
   },
   onStopped: () => soundNow.onMedia(undefined),
+  getMainWindow,
 });
 
 // Every switch between the app and the player is written down at once — a
@@ -749,7 +797,94 @@ windowModes.listen(() => {
 // From the start, before there is a tray: the window says what the tray's
 // menu shows of it as it loads (`trayMenu.ts`).
 hearTrayMenuWindow(getMainWindow);
-registerWindowIpc({
+// A window put away lets its page go when nothing needs it, and has it
+// again when it is opened (`windowUnload.ts`, `windowPage.ts`). From the
+// start: the page says what it holds as it loads, and a door an assistant
+// comes in by holds it before there is a window at all.
+let windowPage: IWindowPage | undefined;
+// What each sleep gave back, said in the log (`sleepWeights.ts`).
+const sleepWeights = createSleepWeights({
+  processes: () => app.getAppMetrics(),
+  pagePid: () => {
+    const window = getMainWindow();
+    return window && !window.isDestroyed()
+      ? window.webContents.getOSProcessId()
+      : undefined;
+  },
+  log: (message) => log.info(message),
+});
+const windowUnload = createWindowUnload({
+  unload: () => {
+    // It may be asked again of a page already gone.
+    if (windowPage?.isAsleep() === false) {
+      sleepWeights.leaving();
+    }
+    // Its own failures end in the app loaded again (`windowPage.ts`).
+    windowPage?.letGo().catch((error: unknown) => {
+      log.error('Letting the page of the window go failed', error);
+    });
+  },
+  stay: () => windowPage?.stay(),
+  log: (message) => log.info(message),
+});
+followMainHolds(windowUnload);
+// What Chromium's graphics process still holds for a window that sleeps,
+// given back each time it goes to sleep, with an Electron that keeps its
+// drawing programs: 43 does not, and ends none (`graphicsRest.ts`).
+const graphicsRest = createGraphicsRest({
+  platform: process.platform,
+  graphicsPid: () =>
+    app.getAppMetrics().find(({ type }) => type === 'GPU')?.pid,
+  end: endProcessAsDone,
+  isSleeping: () => windowPage?.isSleeping() === true,
+  keepsPrograms: () =>
+    fs.existsSync(path.join(app.getPath('userData'), 'GrShaderCache')),
+  isDrawnByTheCard: () =>
+    app.getGPUFeatureStatus().gpu_compositing === 'enabled',
+  otherWindowInSight: () => {
+    const other = BrowserWindow.getAllWindows().find(
+      (window) =>
+        window !== getMainWindow() &&
+        !window.isDestroyed() &&
+        window.isVisible(),
+    );
+    // Its page's file, which is one of the app's own, and never an address:
+    // a sign-in's says whose it is.
+    return other && pageNameOf(other.webContents.getURL());
+  },
+  onReplaced: () => {
+    // Wanted meanwhile, it is an app on its way back that would be weighed.
+    if (windowPage?.isSleeping()) {
+      windowPage.redrawSleeper();
+      sleepWeights.asleep();
+    }
+  },
+  log: (message) => log.info(message),
+});
+app.on('gpu-info-update', graphicsRest.news);
+app.on('browser-window-created', (_event, window) => {
+  // One it waited for may be the last in sight.
+  window.on('hide', graphicsRest.otherWindowLeft);
+  window.on('closed', graphicsRest.otherWindowLeft);
+});
+registerWindowHoldsIpc(getMainWindow, {
+  pageSaid: (holds, answered) => {
+    // Its word is also its arrival, and that first: what was asked of a
+    // page that slept goes out before anybody decides whether it can go.
+    windowPage?.arrived();
+    windowUnload.pageSaid(holds, answered);
+  },
+});
+// What plays from the window itself, a video or a Karaoke song, when the
+// window is put away: the question its listener is asked, on the
+// desktop (`common/outOfSight.ts`).
+registerOutOfSightIpc({
+  getMainWindow,
+  megabytesOf: (page) =>
+    megabytesOf(app.getAppMetrics(), page.getOSProcessId()),
+  colours: lastWindowColours,
+});
+const { hideForSwitch, nextSwitch } = registerWindowIpc({
   getMainWindow,
   sendWindowState: placement.sendWindowState,
   getWindowState: () => placement.windowStateOf(mainWindow),
@@ -759,6 +894,8 @@ registerWindowIpc({
 const stopRemoteAudioLan = registerRemoteAudioIpc({
   getMainWindow,
   userDataDir,
+  isSinglePlayer: systemMedia.isSinglePlayer,
+  pausePlayersHere: () => pauseOtherSystemPlayers(''),
 });
 
 // Second outputs, played straight from the FluidEQ Engine where it can and
@@ -796,12 +933,71 @@ const secondOutputs = createSecondOutputs({
     }
   },
 });
-const stopOutputMirrors = registerOutputMirrorIpc(getMainWindow, secondOutputs);
+// Which second outputs the listener chose, kept and kept playing here, with
+// a window or without one (`secondOutputKeeper.ts`). They were the window's,
+// and stopped whenever its page went.
+const secondOutputRoutes = createSecondOutputRoutes(secondOutputs);
+const tellWindowOfSecondOutputs = (channel: string, ...said: unknown[]) => {
+  const window = getMainWindow();
+  if (window && !window.isDestroyed() && !window.webContents.isDestroyed()) {
+    window.webContents.send(channel, ...said);
+  }
+};
+const secondOutputKeeper = createSecondOutputKeeper({
+  routes: secondOutputRoutes,
+  ...secondOutputChoiceFile(path.join(userDataDir, 'second-outputs.json')),
+  tell: (said) => tellWindowOfSecondOutputs(SECOND_OUTPUTS_STATE, said),
+  tellDelay: (guid, delay) =>
+    tellWindowOfSecondOutputs(
+      SECOND_OUTPUTS_DELAY,
+      guid,
+      delay.milliseconds,
+      delay.kind,
+    ),
+});
+registerSecondOutputsIpc(getMainWindow, secondOutputKeeper);
+const stopOutputMirrors = () => {
+  // Closed first, or every output closed here would be asked for again.
+  secondOutputKeeper.close();
+  secondOutputRoutes
+    .reset()
+    .catch((error: unknown) =>
+      log.error('A second output did not close', error),
+    );
+};
 
 // Game profiles: what the launchers have installed, and which program
 // Windows has put in front. The watcher behind it runs only while the window
 // asks for it — see `ipc/games.ts`.
-registerGamesIpc({ getMainWindow });
+const games = registerGamesIpc({ getMainWindow });
+
+// The power switch, pressed from outside the window: the tray's, and the
+// on/off key's, which also says on the desktop which way it went. Decided
+// here, where the position is, with a window or without one.
+const power = createPowerSwitch({
+  state,
+  handleUpdate,
+  tellWindow: (isOn) => {
+    sayTrayMenuPower(isOn);
+    const window = getMainWindow();
+    if (window && !window.isDestroyed() && !window.webContents.isDestroyed()) {
+      window.webContents.send(POWER_CHANGED, isOn);
+    }
+  },
+});
+const pressPower = (showsCard: boolean): void => {
+  power
+    .toggle()
+    .then((isOn) => {
+      if (showsCard && isOn !== undefined) {
+        games.showCard(powerCard(isOn, getTrayLocale(), lastWindowColours()));
+      }
+      return undefined;
+    })
+    .catch((error: unknown) =>
+      log.error('The power switch could not be pressed', error),
+    );
+};
 
 // The system volume, for the compact player's slider when what is playing is
 // another program's. The helper behind it runs only while the window shows
@@ -843,6 +1039,7 @@ const windowCaptureIpc = registerWindowCaptureIpc(getMainWindow);
 const weekWindowIpc = registerWeekWindowIpc({
   getMainWindow,
   file: path.join(userDataDir, 'week-window.json'),
+  usualFile: path.join(userDataDir, 'usual-window.json'),
   logger: log,
 });
 
@@ -923,11 +1120,20 @@ session.systemRackEnabled = (deviceId) => {
     )
   );
 };
-registerSourceAnalysisIpc(getMainWindow, sourceAnalysis);
+registerSourceAnalysisIpc(getMainWindow, sourceAnalysis, isLibraryPlayingOn);
 registerDspHostIpc({
   getMainWindow,
   onVoiceModelChanged: () => sourceAnalysis.refreshVoice(),
+  source: sourceAnalysis,
+  // A sound of its own is put on by the page (`libraryPlaysOn.ts`).
+  songNeedsPage: (song) => {
+    const identity = libraryTrackIdentity(song);
+    return identity !== undefined && songSoundWake.hasSound(identity)
+      ? 'the next one has a sound of its own'
+      : undefined;
+  },
 });
+const keepLibraryLeft = registerLibraryLeft(userDataDir, libraryLeftAt);
 // Dynamic lighting (Plus): keyboards, mice and headsets in the colours of the
 // scene on the graph. Starts nothing until the window sends a frame or opens
 // the page — the helper, Razer's service and the identity registration all
@@ -1085,6 +1291,7 @@ const comeBack = createComeBackWatch({
     ...accountComeBackSteps({
       entitlement: members.accountIpc.entitlement,
       sceneStore: members.sceneOwnership,
+      serverListings: members.serverListings,
       scenePacks: members.scenePacksIpc,
       memberSharing: members.memberSharingIpc,
       plusGallery: members.plusGalleryIpc,
@@ -1097,6 +1304,7 @@ const comeBack = createComeBackWatch({
   ],
   getActiveAutoUpdater: updates.getActiveAutoUpdater,
   applyUpdateIfUnattended: updates.applyUpdateIfUnattended,
+  onWindowHidden: members.serverListings.windowHidden,
   logger: log,
 });
 
@@ -1128,6 +1336,16 @@ const createMainWindow = createMainWindowFactory({
   startMemoryProbe: memoryTrace.startMemoryProbe,
   startsHidden: () => didRestartForUnattendedUpdate || startedInTray,
   syncDatabasesOnStartup,
+  windowUnload,
+  setWindowPage: (next) => {
+    windowPage = next;
+  },
+  pageAsleep: () => {
+    // Ended, it is weighed once another is up (`onReplaced`).
+    if (!graphicsRest.rest()) {
+      sleepWeights.asleep();
+    }
+  },
 });
 
 /**
@@ -1172,6 +1390,13 @@ features.onChange((off, before) => {
 // (`crashDumps.ts`).
 startCrashDumps();
 installCrashLogging();
+// The one ended for a window that sleeps is not told of here
+// (`graphicsRest.ts`): any that is went by itself.
+app.on('child-process-gone', (_event, { type }) => {
+  if (type === 'GPU') {
+    graphicsRest.wentByItself();
+  }
+});
 
 // The first line of every launch, so a start with no window after it shows in
 // the log as a start with no window after it, rather than as the absence of
@@ -1228,6 +1453,7 @@ app.on('before-quit', (event) => {
     // handler asks for later finds it on disk and has nothing left to do; and
     // a memory trace still recording is written rather than lost.
     placement.saveWindowState();
+    keepLibraryLeft();
     Promise.all([flushPendingWrites(), memoryTrace.stopMemoryTrace()])
       .catch(() => undefined)
       .then(resetActiveEngineForQuit)
@@ -1345,29 +1571,35 @@ const onAppReady = async () => {
   // this one answers its requests and has to run after.
   handleLibraryMedia({ userDataDir, getTrackPath: libraryIpc.trackPath });
   // Before the window, so before anything writes an engine configuration: the
-  // FluidEQ Engine only applies one while this process holds its pipe open,
-  // which is how a FluidEQ ended from Task Manager stops shaping the audio.
-  // See `engineOwnerPipe.ts`. Never rejects.
+  // FluidEQ Engine only applies one while FluidEQ holds its line, which is
+  // how a FluidEQ ended from Task Manager stops shaping the audio. The sound
+  // core holds it where it runs, from here until FluidEQ ends, whatever
+  // becomes of the window (`soundCore/engineLine.ts`). Never rejects.
   await startEngineAnalysisPipe(getMainWindow);
   startChannelLines(getMainWindow, outputChannels);
-  // Not from a copy run beside the one in use: that one holds the pipe, and
+  // Not from a copy run beside the one in use: that one holds the line, and
   // with it gone the engine must not take this copy for it (`besideCopy.ts`).
   if (!leavesEngineAlone()) {
-    await startEngineOwnerPipe(undefined, undefined, () => {
-      // The FluidEQ that had it emptied the engine's folder as it left, the
-      // microphones' racks, the second outputs and the song with the rest.
-      const takeOver = async () => {
-        await reflushCurrentState();
-        republishMicRacks();
-        await Promise.all([
-          secondOutputs.republish(),
-          songProgramme.reflush(),
-          sourceAnalysis.reflush(),
-        ]);
-      };
-      takeOver().catch((error: unknown) =>
-        log.error('Could not take the engine over', error),
-      );
+    engineLine = await holdEngineLine({
+      userDataDir,
+      configPath: () => session.configPath,
+      isQuitting: isAppQuitting,
+      writeSoundAgain: () => {
+        // Whoever had the line emptied the engine's folder as it left, the
+        // microphones' racks, the second outputs and the song with the rest.
+        const takeOver = async () => {
+          await reflushCurrentState();
+          republishMicRacks();
+          await Promise.all([
+            secondOutputs.republish(),
+            songProgramme.reflush(),
+            sourceAnalysis.reflush(),
+          ]);
+        };
+        takeOver().catch((error: unknown) =>
+          log.error('Could not take the engine over', error),
+        );
+      },
     });
   }
   if (process.platform === 'linux') {
@@ -1382,6 +1614,15 @@ const onAppReady = async () => {
       log.info(`Desktop draws tray icons: ${startedInTray}`);
     }
   }
+  // The on/off key, held from the saved choice before there is a window to
+  // ask about it, and by the sound core where it runs: it is FluidEQ's for
+  // as long as FluidEQ runs, and no window's.
+  installEngineKey({
+    getWindow: getMainWindow,
+    core: engineLine?.core,
+    onPress: () => pressPower(true),
+    isQuitting: isAppQuitting,
+  });
   try {
     await createMainWindow();
     // AFTER THE WINDOW, NOT BEFORE IT.
@@ -1403,11 +1644,15 @@ const onAppReady = async () => {
       // The menu FluidEQ draws itself (`trayMenu.ts`), which shows which of
       // the two the window is and switches between them.
       drawnMenu: {
+        power: () => pressPower(false),
         mode: () => windowModes.mode(),
-        setMode: (mode) =>
-          mainWindow && !mainWindow.isDestroyed()
-            ? windowModes.setMode(mainWindow, mode)
-            : Promise.resolve(),
+        switchTo: createWindowSwitch({
+          getMainWindow,
+          mode: windowModes.mode,
+          setMode: windowModes.setMode,
+          hideForSwitch,
+          nextSwitch,
+        }),
         version: appVersion(),
       },
       // The full app, in the middle of the screen. Both halves matter: a

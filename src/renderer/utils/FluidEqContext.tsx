@@ -39,6 +39,7 @@ import {
   TApoLayer,
   IHeadphoneSettings,
 } from '../../common/constants';
+import { POWER_CHANGED } from '../../common/power';
 import { DEFAULT_VOICING, IVoicingSettings } from '../../common/voicing';
 import { DEFAULT_DRIVER, IDriverSettings } from '../../common/driver';
 import { ISmartEqSettings } from '../../common/smartEq';
@@ -69,6 +70,7 @@ import {
 } from './fluidEqContextTypes';
 import filterReducer from './filterReducer';
 import { FluidEqSmartEqContext } from './fluidEqSmartEq';
+import { useSettling } from '../shell/appSettled';
 
 export { FilterActionEnum } from './fluidEqContextTypes';
 export type {
@@ -457,6 +459,9 @@ export const FluidEqProvider = ({ children }: IFluidEqProviderProps) => {
   }, []);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  // What main knows of the sound is on its way until it is read: a window
+  // coming back is not shown with its dials still at rest (`appSettled.ts`).
+  useSettling('state', isLoading);
   const [activeDeviceId, setActiveDeviceId] = useState('');
 
   const setSelectedFilterIds = useCallback((newValue: string[]) => {
@@ -637,6 +642,22 @@ export const FluidEqProvider = ({ children }: IFluidEqProviderProps) => {
         )?.result?.preAmp;
         if (typeof applied === 'number' && Number.isFinite(applied)) {
           setPreAmp(applied);
+        }
+      },
+    );
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  // The power switch pressed from outside this window, by the on/off key or
+  // the tray: main made the change, and says where the switch is now.
+  useEffect(() => {
+    const unsubscribe = window.electron.ipcRenderer.on(
+      POWER_CHANGED,
+      (isOn) => {
+        if (typeof isOn === 'boolean') {
+          setIsEnabled(isOn);
         }
       },
     );

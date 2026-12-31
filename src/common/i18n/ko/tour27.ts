@@ -19,7 +19,7 @@ const tour27 = {
   'tour.v27.tune.kicker': 'DSP · AI로 조율하기',
   'tour.v27.tune.title': '원하는 소리를 말하고, 그에 맞춘 프로필을 들어 보세요',
   'tour.v27.tune.lead':
-    '곡, 앨범, 아티스트를 말하거나 원하는 소리를 말하세요. 어시스턴트가 커브와 필터를 맞춥니다. 무료이며 내 Claude Code로, 또는 Codex나 Copilot처럼 이미 쓰는 AI에서 작동합니다.',
+    '곡, 앨범, 아티스트를 말하거나 원하는 소리를 말하세요. 어시스턴트가 커브와 필터를 맞춥니다. 내 유료 Claude 요금제로, 또는 Codex나 Copilot처럼 이미 쓰는 AI에서 작동합니다. FluidEQ는 비용을 받지 않습니다.',
   'tour.v27.tune.point1':
     'DSP 페이지에서 ‘AI로 조율하기’를 누르면 페이지 옆에 채팅이 열립니다.',
   'tour.v27.tune.point2':
@@ -358,7 +358,8 @@ const tour27 = {
   'tour.v27.getPlus.appsLine':
     '같은 Plus가 FluidEQ와 FluidWallpapers에서, 로그인하는 모든 컴퓨터에서 통합니다.',
   'tour.v27.getPlus.joins': '정해진 날짜에 Plus에 추가',
-  'tour.v27.getPlus.trial': 'Plus가 처음인가요? {days}일 무료, 카드 없이.',
+  'tour.v27.getPlus.trial':
+    'Plus가 처음인가요? {days}일 동안 무료로 써 보세요. 카드가 필요 없고, 끝나도 요금이 청구되지 않습니다.',
   'tour.v27.getPlus.credits':
     '크레딧으로는 장면이나 룩 하나를 영원히 간직합니다.',
 } as const;

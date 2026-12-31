@@ -96,6 +96,7 @@ interface IGuardedStatusEndpoint {
   backupExists?: unknown;
   effects?: unknown;
   emptySlots?: unknown;
+  effectsKey?: unknown;
   slot?: unknown;
   modeMissing?: unknown;
   slotsTried?: unknown;
@@ -207,7 +208,7 @@ const parseStatusEndpoints = (value: unknown): IFluidEngineEndpoint[] =>
   Array.isArray(value)
     ? value.filter(isRawStatusEndpoint).map((endpoint) => {
         const effects = parseEffects(endpoint.effects);
-        const { emptySlots } = endpoint;
+        const { emptySlots, effectsKey } = endpoint;
         const slot = parseSlot(endpoint.slot);
         const slotsTried = parseSlotList(endpoint.slotsTried);
         const slotsHeld = parseSlotList(endpoint.slotsHeld);
@@ -220,6 +221,7 @@ const parseStatusEndpoints = (value: unknown): IFluidEngineEndpoint[] =>
           guid: endpoint.guid,
           attached: endpoint.attached,
           backupExists: endpoint.backupExists === true,
+          ...(typeof effectsKey === 'boolean' ? { effectsKey } : {}),
           ...(slot ? { slot } : {}),
           ...(endpoint.modeMissing === true ? { modeMissing: true } : {}),
           ...(slotsTried ? { slotsTried } : {}),
@@ -268,6 +270,7 @@ interface IRawStatus {
   configDir?: unknown;
   endpoints?: unknown;
   microphones?: unknown;
+  microphonesError?: unknown;
   error?: unknown;
   unsignedAllowed?: unknown;
   runtimeBeside?: unknown;
@@ -337,6 +340,9 @@ export const parseFluidEngineStatus = (stdout: string): IFluidEngineStatus => {
   // Only from a helper that lists them: none at all is not "no mics".
   if (Array.isArray(raw.microphones)) {
     status.microphones = parseStatusMicrophones(raw.microphones);
+  }
+  if (typeof raw.microphonesError === 'string') {
+    status.microphonesError = raw.microphonesError;
   }
   return status;
 };
@@ -565,14 +571,14 @@ export const readFluidEngineStatus = (): Promise<IFluidEngineStatus> =>
   process.platform === 'linux' ? readLinuxEngineStatus() : readHelperStatus();
 
 /**
- * `isEqualizerAPOInstalled` goes through `regedit`, a real process spawn that
- * can reject (a locked hive, a missing `reg.exe`) rather than only ever
- * resolving `false` — same failure shape as any other registry read in this
- * app. Caught here rather than left to reach `readAudioEngineStatus`'s
- * `Promise.all`, because an unguarded rejection there would reject the whole
- * status read and break the "never throws" contract every other probe in
- * this file already honours; logged with context, then folded into the same
- * "not installed" answer a genuine absence would produce.
+ * `isEqualizerAPOInstalled` asks Windows' registry, which can refuse (a locked
+ * hive), so it can reject rather than only ever resolve `false` — same
+ * failure shape as any other registry read in this app. Caught here rather
+ * than left to reach `readAudioEngineStatus`'s `Promise.all`, because an
+ * unguarded rejection there would reject the whole status read and break the
+ * "never throws" contract every other probe in this file already honours;
+ * logged with context, then folded into the same "not installed" answer a
+ * genuine absence would produce.
  */
 const probeApoInstalled = async (): Promise<boolean> => {
   try {
@@ -654,8 +660,8 @@ export const readFluidEngineUpdateReady = async (
  * `'fluid'` reported `apo.installed: false` on a machine that has Equalizer
  * APO installed, and the "switch back to Equalizer APO" path reads exactly
  * that field to decide whether to run APO's installer — so every switch back
- * re-ran the installer and asked for a reboot. One `regedit` round trip on a
- * screen the user has deliberately opened is the cheaper side of that trade.
+ * re-ran the installer and asked for a reboot. One registry read is the
+ * cheaper side of that trade.
  * The ordinary flush path still never asks this question under `'fluid'`.
  */
 export const readAudioEngineStatus = async (

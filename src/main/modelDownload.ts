@@ -22,8 +22,8 @@ import fs from 'fs';
  *
  * Read from the body's own reader and written by hand — never through
  * `pipeline`, which crashes inside Node's HTTP parser when the disk is slower
- * than the socket (CLAUDE.md). Awaiting each write before the next read is
- * what lets a slow disk hold the download back instead.
+ * than the socket (docs/rules/scripted-edits.md). Awaiting each write before the
+ * next read is what lets a slow disk hold the download back instead.
  */
 
 const MEBIBYTE = 1024 * 1024;

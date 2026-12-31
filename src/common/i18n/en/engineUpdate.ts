@@ -7,18 +7,18 @@
  * `restart.close`: the same action should read the same everywhere.
  */
 const engineUpdate = {
-  'engineUpdate.title': 'A new FluidEQ Engine is ready',
+  'engineUpdate.title': 'Update FluidEQ’s audio engine',
   'engineUpdate.body':
-    'This version of FluidEQ comes with an updated audio engine. Installing it asks Windows for permission and restarts audio for a few seconds.',
-  'engineUpdate.action': 'Update engine',
-  'engineUpdate.running': 'Updating the engine…',
-  'engineUpdate.doneTitle': 'The FluidEQ Engine is up to date',
+    'The audio engine is the part of FluidEQ that changes your sound, and the one on this PC is not this version’s. Until you update it, some sound features may not work. Windows will ask for permission, and the sound stops for a few seconds.',
+  'engineUpdate.action': 'Update audio engine',
+  'engineUpdate.running': 'Updating the audio engine…',
+  'engineUpdate.doneTitle': 'FluidEQ’s audio engine is up to date',
   'engineUpdate.doneBody':
     'Windows audio restarted onto the new engine, with your outputs and your EQ as they were. Reopen any app that is still silent.',
   'engineUpdate.declined':
-    'Windows permission was declined, so the engine you had is still the one playing your EQ.',
+    'Windows permission was declined, so the audio engine was not updated. Until it is, some sound features may not work.',
   'engineUpdate.failed':
-    'The engine couldn’t be updated, so the one you had is still playing your EQ.',
+    'The audio engine couldn’t be updated. Until it is, some sound features may not work.',
 } as const;
 
 export default engineUpdate;

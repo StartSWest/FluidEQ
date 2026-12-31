@@ -39,8 +39,14 @@ import {
 import { flushPendingWrites, sealDirectory, writeFileNow } from './asyncWriter';
 import { DISABLED_ROOT_TEXT } from './deviceProfiles';
 import { FLUIDEQ_CONFIG_FILENAME } from './flush';
-import { forgetOutputSoundFile, outputSoundFiles } from './outputConfigCleanup';
+import { OUTPUT_CONFIG_PREFIXES } from '../common/outputConfigFiles';
+import {
+  forgetOutputSoundFile,
+  outputSoundFiles,
+  SHARED_OUTPUT_SOUND_FILES,
+} from './outputConfigCleanup';
 import { forgetRoomHead } from './roomHead';
+import type { IQuitRecipe } from './soundCore/coreWire';
 
 const describe = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
@@ -73,6 +79,25 @@ const removedOnQuit = (configDirPath: string) => [
   { file: programmePath(configDirPath), what: 'the playing song' },
   { file: splitPath(configDirPath), what: 'the second outputs' },
 ];
+
+/**
+ * The same reset as data, for the sound core to carry out once main is gone
+ * (`soundCore/`): a crash and End task run nothing here, and the core then
+ * still takes the EQ off every output. The files `removedOnQuit` names, a
+ * per-output one by what it starts with, since the core reads the folder as
+ * it stands at that moment.
+ */
+export const quitRecipe = (configDirPath: string): IQuitRecipe => ({
+  configDir: configDirPath,
+  rootName: FLUIDEQ_CONFIG_FILENAME,
+  rootText: DISABLED_ROOT_TEXT,
+  removeNames: [
+    ...SHARED_OUTPUT_SOUND_FILES,
+    FLUID_ENGINE_PROGRAMME_FILENAME,
+    FLUID_ENGINE_SPLIT_FILENAME,
+  ],
+  removePrefixes: [...OUTPUT_CONFIG_PREFIXES],
+});
 
 /**
  * For a quit from inside the app: the tray's Quit, an update restarting it.

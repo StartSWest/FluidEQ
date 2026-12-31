@@ -97,6 +97,24 @@
   FileClose $9
 !macroend
 
+; The window is made and nothing is shown or done yet. MUI reads this when it is
+; given its languages, before `customHeader`, hence up here.
+!ifndef BUILD_UNINSTALLER
+  !define MUI_CUSTOMFUNCTION_GUIINIT CheckRoom
+!endif
+
+; What is free for this person where the folder is, in MB, in $1. Empty when
+; Windows does not say: then setup goes on.
+!macro FreeMB FOLDER
+  System::Call 'kernel32::GetDiskFreeSpaceEx(t "${FOLDER}", *l .r1, p 0, p 0) i .r0'
+  ${If} $0 == 0
+    StrCpy $1 ""
+  ${Else}
+    System::Int64Op $1 / 1048576
+    Pop $1
+  ${EndIf}
+!macroend
+
 ; Record the engine the user chose, where the app reads it on every launch.
 ;
 ; The shape is `IAudioEnginePreference` from src/common/audioEngine.ts and it
@@ -303,6 +321,210 @@
         StrCpy $EngineChoice "fluid"
       ${EndIf}
     FunctionEnd
+
+    ; The last page: setup waits here until somebody closes it, and opens
+    ; FluidEQ then if the box is still ticked.
+    ;
+    ; The one-click template has no such page. It opened the app and closed
+    ; itself the moment the engine's permission prompt was answered, which reads
+    ; as setup having died in the middle.
+    ;
+    ; Declared here and not beside the engine page at the top: pages run in the
+    ; order they are declared, and `customHeader` is inserted after
+    ; MUI_PAGE_INSTFILES, so this one comes after the files.
+    Page custom ClosePageCreate ClosePageLeave
+
+    ; Setup unpacks the app in the temporary folder and copies it from there,
+    ; and before that it takes out the version that is installed. With no room
+    ; for it all it would leave a computer without FluidEQ, so this comes
+    ; before anything is touched. In MB. An update that nobody is watching
+    ; gives up in silence, and opens the FluidEQ that is there.
+    Function CheckRoom
+      FileOpen $0 "$EXEPATH" r
+      FileSeek $0 0 END $6
+      FileClose $0
+      ; What it carries packed, and what it is once unpacked.
+      IntOp $6 $6 / 1048576
+      IntOp $7 ${APP_64_UNPACKED_SIZE} / 1024
+      ; What the version that is taken out gives back: not measured yet.
+      StrCpy $8 ""
+
+      again:
+        StrCpy $3 $TEMP 2
+        StrCpy $9 $INSTDIR 2
+        IntOp $4 $6 + $7
+        IntOp $4 $4 + 50
+        ${If} $3 == $9
+          IntOp $4 $4 + $7
+          IntOp $4 $4 - $8
+        ${EndIf}
+        !insertmacro FreeMB "$TEMP"
+        ${If} $1 != ""
+        ${AndIf} $1 < $4
+          Goto short
+        ${EndIf}
+        ${If} $3 == $9
+          Return
+        ${EndIf}
+        StrCpy $3 $9
+        IntOp $4 $7 + 50
+        IntOp $4 $4 - $8
+        !insertmacro FreeMB "$9\"
+        ${If} $1 == ""
+        ${OrIf} $1 >= $4
+          Return
+        ${EndIf}
+
+      short:
+        ; Measured only now: it takes seconds, and the window waits for it.
+        ${If} $8 == ""
+          ${GetSize} "$INSTDIR" "/S=0M" $8 $0 $1
+          IntOp $8 $8 + 0
+          Goto again
+        ${EndIf}
+        !insertmacro InstallLog "NO ROOM: $4 MB needed on $3, $1 MB free. Nothing was changed."
+        MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(NoRoom)" /SD IDCANCEL IDRETRY again
+        ${If} ${isForceRun}
+        ${AndIf} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+          ${StdUtils.ExecShellAsUser} $0 "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "open" ""
+        ${EndIf}
+        SetErrorLevel 2
+        Quit
+    FunctionEnd
+
+    ; "no" when the app's files did not all arrive.
+    Var FilesWhole
+
+    ; What is in the folder against what electron-builder packed, both in KB.
+    ; An install has a little more, its uninstaller, and never less. The folder's
+    ; own figure is rounded down, hence the one KB.
+    Function CheckFilesWhole
+      StrCpy $FilesWhole "yes"
+      ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
+      IntOp $0 $0 + 1
+      ; An antivirus may take Equalizer APO's unsigned installer away, and
+      ; FluidEQ works without it: its own path below says when it is missing.
+      ${IfNot} ${FileExists} "$INSTDIR\resources\equalizer-apo\equalizer-apo-setup.exe"
+        IntOp $0 $0 + ${APO_SETUP_KB}
+      ${EndIf}
+      ${If} $0 < ${APP_64_UNPACKED_SIZE}
+      ${OrIfNot} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+        StrCpy $FilesWhole "no"
+      ${EndIf}
+    FunctionEnd
+
+    ; Setup gave up half-way: the disk filled while it was unpacking. What was
+    ; unpacking has named the file, and the window waits to be closed; this
+    ; runs then, and says that FluidEQ is not installed and what to do.
+    Function .onInstFailed
+      !insertmacro InstallLog "FAILED: setup stopped before the end."
+      ${IfNot} ${Silent}
+        SpiderBanner::Destroy
+        MessageBox MB_OK|MB_ICONEXCLAMATION "$(FailTitle)$\r$\n$\r$\n$(FailSubtitle) $(FailHint)"
+      ${EndIf}
+      SetErrorLevel 2
+      Quit
+    FunctionEnd
+
+    Var ClosePageDialog
+    Var ClosePageOpen
+    Var ClosePageFont
+
+    Function ClosePageCreate
+      ; Nobody is there to close it. `WaitToBeClosed` has already left the
+      ; ending to the template in both cases, so this is the second lock on the door.
+      ${If} ${Silent}
+      ${OrIf} ${isUpdated}
+        Abort
+      ${EndIf}
+
+      ${If} $FilesWhole == "no"
+        !insertmacro MUI_HEADER_TEXT "$(FailTitle)" "$(FailSubtitle)"
+      ${Else}
+        !insertmacro MUI_HEADER_TEXT "$(CloseTitle)" "$(CloseSubtitle)"
+      ${EndIf}
+
+      nsDialogs::Create 1018
+      Pop $ClosePageDialog
+      ${If} $ClosePageDialog == error
+        ${If} $FilesWhole != "no"
+          Call OpenFluidEq
+        ${EndIf}
+        Abort
+      ${EndIf}
+
+      ${NSD_CreateIcon} 0u 6u 32u 32u ""
+      Pop $0
+      ${If} $FilesWhole == "no"
+        ; Windows' own warning sign (IDI_WARNING), shared.
+        System::Call 'user32::LoadImage(p 0, p 32515, i ${IMAGE_ICON}, i 48, i 48, i 0x8000) p .r1'
+      ${Else}
+        ; The installed program's own icon, at the size it is drawn here: the
+        ; installer's is loaded at 32 pixels and would be stretched.
+        System::Call 'user32::PrivateExtractIcons(t "$INSTDIR\${APP_EXECUTABLE_FILENAME}", i 0, i 48, i 48, *p .r1, p 0, i 1, i 0) i .r2'
+      ${EndIf}
+      SendMessage $0 ${STM_SETIMAGE} ${IMAGE_ICON} $1
+
+      ${NSD_CreateLabel} 40u 8u 260u 16u "${PRODUCT_NAME} ${VERSION}"
+      Pop $0
+      ; Latin in every language, so not the language's own font: Simplified
+      ; Chinese asks for SimSun, whose Latin letters are a typewriter's.
+      CreateFont $ClosePageFont "Segoe UI" 14 700
+      SendMessage $0 ${WM_SETFONT} $ClosePageFont 1
+
+      ${If} $FilesWhole == "no"
+        ; No box: there is nothing to open.
+        ${NSD_CreateLabel} 40u 26u 260u 60u "$(FailHint)"
+        Pop $0
+      ${Else}
+        ${NSD_CreateLabel} 40u 26u 260u 20u "$(CloseHint)"
+        Pop $0
+        ${NSD_CreateCheckbox} 40u 52u 260u 12u "$(CloseOpen)"
+        Pop $ClosePageOpen
+        ${NSD_Check} $ClosePageOpen
+      ${EndIf}
+
+      ; Over: there is nothing to go back to and nothing left to cancel,
+      ; and Close takes Cancel's place at the right edge. NSIS leaves Cancel off
+      ; after the files, and the window's own × with it, so Close is the one way
+      ; out and the box is always what decides. (0x15: no resize, no reorder, no
+      ; activation; NSIS ships no names for SetWindowPos.)
+      GetDlgItem $0 $HWNDPARENT 3
+      ShowWindow $0 ${SW_HIDE}
+      GetDlgItem $0 $HWNDPARENT 2
+      ShowWindow $0 ${SW_HIDE}
+      System::Call '*(i, i, i, i) p .r1'
+      System::Call 'user32::GetWindowRect(p r0, p r1)'
+      System::Call 'user32::MapWindowPoints(p 0, p $HWNDPARENT, p r1, i 2)'
+      System::Call '*$1(i .r2, i .r3)'
+      System::Free $1
+      GetDlgItem $0 $HWNDPARENT 1
+      System::Call 'user32::SetWindowPos(p r0, p 0, i r2, i r3, i 0, i 0, i 0x15)'
+      SendMessage $0 ${WM_SETTEXT} 0 "STR:$(CloseButton)"
+      EnableWindow $0 1
+
+      ${If} $FilesWhole == "no"
+        SetErrorLevel 2
+      ${Else}
+        SetErrorLevel 0
+      ${EndIf}
+      ; The permission prompt leaves whatever was behind it in front.
+      BringToFront
+      nsDialogs::Show
+    FunctionEnd
+
+    Function ClosePageLeave
+      ${NSD_GetState} $ClosePageOpen $0
+      ${If} $0 == ${BST_CHECKED}
+        HideWindow
+        Call OpenFluidEq
+      ${EndIf}
+    FunctionEnd
+
+    ; As the signed-in user and never as setup, whatever setup runs as.
+    Function OpenFluidEq
+      ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" ""
+    FunctionEnd
   !endif
 !macroend
 
@@ -311,11 +533,49 @@
 ; default can be set for them.
 !macro customInit
   StrCpy $EngineChoice "keep"
+  ; With a window it waits for the window (MUI_CUSTOMFUNCTION_GUIINIT): the
+  ; language just chosen is not in use before this function ends.
+  ${If} ${Silent}
+    Call CheckRoom
+  ${EndIf}
 !macroend
 
 ; The Equalizer APO installer this build was made with
 ; (`src/common/equalizerApoInstaller.ts`).
 !define APO_SETUP_SHA256 "7403be7427bbe1936a40dded082829b6e217fc4f5990fee5cba501f0ae055afa"
+!define APO_SETUP_KB 11700
+
+; The template copies the app and never looks at what arrived. A full disk
+; leaves files out or cut short with no error raised, and setup used to go on:
+; the engine, "installed", an app that does not start. A visible install stops
+; here instead, and its last page says what happened.
+!macro StopIfIncomplete
+  Call CheckFilesWhole
+  ${If} $FilesWhole == "no"
+    !insertmacro InstallLog "INCOMPLETE: FluidEQ's files were not all written to $INSTDIR."
+    !insertmacro WaitToBeClosed
+  ${EndIf}
+!macroend
+
+; Somebody is at the machine, so setup goes on to its last page (ClosePageCreate)
+; instead of opening the app and closing itself.
+;
+; It is the last line of `customInstall`, which is the last thing in the
+; template's install section but for that ending, and `Return` is what leaves
+; the ending out. A silent run and an update keep it: nobody is there to press
+; Close, and the app that asked for the update expects to come back by itself.
+!macro WaitToBeClosed
+  ${IfNot} ${Silent}
+  ${AndIfNot} ${isUpdated}
+    !insertmacro InstallLog "Waiting for somebody to close setup."
+    ; The banner the template laid over the window, and its word to Windows that
+    ; a shutdown would interrupt an installation. Both are over.
+    SpiderBanner::Destroy
+    System::Call 'user32::ShutdownBlockReasonDestroy(p $HWNDPARENT)'
+    SetAutoClose true
+    Return
+  ${EndIf}
+!macroend
 
 !macro customInstall
   ; Nothing identifying goes in this file. Ever.
@@ -329,6 +589,7 @@
   ; where they should be, not the absolute path they were at — and the layout
   ; under the install directory is fixed and already known from the build.
   !insertmacro InstallLog "--- FluidEQ ${VERSION} install ---"
+  !insertmacro StopIfIncomplete
 
   ${If} $EngineChoice == "keep"
     ; A silent install, an update, or a machine that has already answered.
@@ -474,6 +735,8 @@ at any time from the button inside the app."
 
     !insertmacro WriteEngineChoice "apo"
   ${EndIf}
+
+  !insertmacro WaitToBeClosed
 !macroend
 
 ; What can still take the engine out, kept where this uninstaller deletes

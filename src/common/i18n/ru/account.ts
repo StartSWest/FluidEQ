@@ -29,8 +29,7 @@ const account = {
   'account.suspended.asked':
     'Возврат запрошен: {amount}. Он поступит {date}, когда аккаунт будет удалён.',
   'account.suspended.ask': 'Запросить возврат',
-  'account.suspended.maker':
-    'Ваших сцен больше нет в галерее, а ожидавшие выплаты средства отменены.',
+  'account.suspended.maker': 'Ваших сцен больше нет в галерее.',
   'account.suspended.paid': 'Оплачено в эти дни',
   'account.suspended.bodyAsked':
     'Ваш аккаунт приостановлен за нарушение правил. Вы больше не можете им пользоваться и совершать покупки.',

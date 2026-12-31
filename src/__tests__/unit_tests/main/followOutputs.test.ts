@@ -60,6 +60,8 @@ jest.mock('../../../main/audioDevices', () => ({
 }));
 
 // eslint-disable-next-line import/first
+import * as outputMirror from '../../../main/ipc/outputMirror';
+// eslint-disable-next-line import/first
 import { registerProfilesIpc } from '../../../main/ipc/profiles';
 
 const speakers: IAudioDevice = {
@@ -166,6 +168,23 @@ describe('following the outputs Windows reported', () => {
       result: devices,
     });
     expect(guardAgainstApo).toHaveBeenCalledWith(devices);
+  });
+
+  it('tells whoever keeps the second outputs every reading it followed, moved or not', async () => {
+    // That is how a second output comes to play, stops or trades places
+    // with no window asking: an output plugged in is a reading like this.
+    const told = jest.spyOn(outputMirror, 'tellSecondOutputs');
+    try {
+      await profiles.followOutputs([headset, idleSpeakers], jest.fn());
+      await profiles.followOutputs([headset, idleSpeakers], jest.fn());
+
+      expect(told.mock.calls).toEqual([
+        [[headset, idleSpeakers]],
+        [[headset, idleSpeakers]],
+      ]);
+    } finally {
+      told.mockRestore();
+    }
   });
 
   it('only passes the list on when the default has not moved', async () => {

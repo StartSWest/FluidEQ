@@ -28,6 +28,7 @@ import createSoundLibrary, { type ISoundLibrary } from './soundLibrary';
 import findKaraokeSongFile from '../karaokeSongFile';
 import { createOutputLock } from './outputLock';
 import { createSoundSongSets } from './soundSongSets';
+import { createSoundSongNotes } from './soundSongNotes';
 import writeFileAtomically from '../atomicWrite';
 import { createSoundTuning, type TSoundTuning } from './soundTuning';
 import { readSoundAgentActivity } from '../../common/soundChat/soundAgentActivity';
@@ -40,6 +41,7 @@ import {
   systemLaunch,
 } from './agentProviders/agentOpen';
 import { systemEnv } from '../studioChat/claudeCode';
+import { keepWindowPage } from '../windowUnload';
 import createClaudeCodeProvider from './agentProviders/claudeCodeProvider';
 import {
   createFileProviders,
@@ -109,6 +111,7 @@ export const createSoundChat = ({
     pageOf,
     signalOf,
     read: readSoundAnswer,
+    keep: () => keepWindowPage('sound-agent'),
   });
   /** Work the window does for the tuning `key`, asked of it with the key. */
   const askFor =
@@ -138,6 +141,8 @@ export const createSoundChat = ({
     (songId) => findKaraokeSongFile(userDataDir, songId),
     songSets.read,
   );
+  // One set of notes for every assistant, the member's own included.
+  const notes = createSoundSongNotes(root, logger);
   // Smart EQ reads the same Library with no chat and no assistant between
   // (`smartMeasure.ts`), and measures with a player of its own. It had the
   // chat's: each stops the player when its own work ends, so a Smart EQ run
@@ -222,6 +227,7 @@ export const createSoundChat = ({
       factsFile: factsOf(soundChatFolderName(key)),
       ask: askFor(key),
       songs,
+      notes,
       output,
       replySignal: () => signalOf(key),
       progress: (progress: ISoundProgress) =>
@@ -331,6 +337,7 @@ export const createSoundChat = ({
     factsFile: factsOf('own-ai'),
     ask: askFor(SOUND_CHAT_KEY),
     songs,
+    notes,
     output,
     replySignal: () => undefined,
     progress: (progress: ISoundProgress) =>
@@ -344,6 +351,7 @@ export const createSoundChat = ({
   const ownDoor = createSoundAgentDoor({
     userDataDir,
     tools: ownTuning.tools,
+    notes,
     log: ownLog,
     about,
     // What was measured is kept on disk with the draft, and it was measured
@@ -451,6 +459,10 @@ export const createSoundChat = ({
   // A set of songs to tune, kept for its pin; and read back for its Keep.
   handle('sound-set-put', undefined, (raw) => songSets.put(raw));
   handle('sound-set-read', undefined, (id) => songSets.read(id));
+  // The request written for the member's own AI, as that AI may have it.
+  handle('sound-request-for-ai', undefined, (raw) =>
+    typeof raw === 'string' ? notes.hide(raw) : undefined,
+  );
   handle('sound-output-lock-read', undefined, () => ({
     ...(output.holder() ? { holder: output.holder() } : {}),
     waiting: output.waiting(),

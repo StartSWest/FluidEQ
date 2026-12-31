@@ -272,6 +272,7 @@ describe("What's new's drawings", () => {
     '2.6.0',
     '3.0.0',
     '3.1.0',
+    '3.2.0',
     '9.9.0',
   ];
   const listed = new Set(

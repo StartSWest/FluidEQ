@@ -41,9 +41,10 @@ import {
   seekAnswered,
   seekSettled,
 } from './pendingSeek';
-import { MIN_LEAD_IN_TRIM_MS } from './playerContract';
+import { MIN_LEAD_IN_TRIM_MS } from '../../../common/library/normalization';
 import { useQuietWhileEngaging } from '../../dsp/hostResidency';
 import { useMuteWhileEngaging } from '../../dsp/mirrorElements';
+import { endTakeOver, readTakeOver } from '../../dsp/takeOver';
 import {
   useNativeBackend,
   useNativeDeviceGeneration,
@@ -290,6 +291,8 @@ export const usePlayerEngine = (options: {
         : undefined,
     },
     {
+      takeOver: readTakeOver,
+      onTaken: endTakeOver,
       onClockTrack: (path) =>
         setHostClock({ path, namedOver: readDspNativeTransport() }),
     },

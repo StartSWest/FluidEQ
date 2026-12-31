@@ -237,7 +237,6 @@ onnxruntime-node    Copyright (c) Microsoft Corporation
 onnxruntime-web     Copyright (c) Microsoft Corporation
 react               Copyright (c) Meta Platforms, Inc. and affiliates
 react-dom           Copyright (c) Meta Platforms, Inc. and affiliates
-regedit            Copyright (c) 2014 ironSource
 swift-f0 (weights)  Copyright (c) 2025-2026 Lars Nieradzik
 three               Copyright (c) 2010-2026 three.js authors
 uid                 Copyright (c) Luke Edwards <luke.edwards05@gmail.com>
@@ -290,13 +289,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 music-metadata reads the tags, cover art and durations behind the Library tab.
 koffi calls the Windows functions the window's title bar and taskbar buttons
-need. ws carries Share Audio between computers on the local network.
+need, and the registry reads that find Equalizer APO. ws carries Share Audio
+between computers on the local network.
 The three onnxruntime packages are the inference runtime the Karaoke Maker's
 models are executed by; they are published by the ONNX Runtime project at
 https://github.com/microsoft/onnxruntime.
-
-regedit's VBS scripts ship separately from the application bundle, in the
-resources\vbs directory, and are covered by the notice above.
 
 MIT LICENSE
 

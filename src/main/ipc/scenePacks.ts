@@ -11,7 +11,10 @@ import { MAX_ENVELOPE_BYTES as MAX_PACK_ENVELOPE_BYTES } from '../plus/officialG
 import { fetchSceneMedia } from '../plus/sceneMediaApi';
 import { bringSceneParts } from '../plus/scenePartStore';
 import type { ISceneOwnership } from '../plus/sceneOwnership';
-import { createScenePackCatalogue } from '../scenePackCatalogue';
+import {
+  createScenePackCatalogue,
+  type TOfficialListing,
+} from '../scenePackCatalogue';
 import { verifyScenePackEnvelope } from '../scenePackVerify';
 import {
   createScenePackPublications,
@@ -62,6 +65,11 @@ export interface IScenePacksIpcDeps {
    * everything owned at every come-back (Ivan, 2026-11-30). Absent, true.
    */
   sweepsUpdates?: () => boolean;
+  /**
+   * The gallery's listing, which already names FluidEQ's own scenes: while it
+   * is held the server is asked for none of them (`scenePackCatalogue.ts`).
+   */
+  gallery?: TOfficialListing;
   /** A scene was handed to the renderer to draw (`scene-packs-load`). */
   onPlayed?: (id: string) => void;
   now?: () => number;
@@ -93,7 +101,7 @@ export interface IScenePacksIpcRegistration {
   announce(): void;
   /**
    * Announce an event. An entitled account asks which scenes changed every
-   * time; the catalogue for one that is not is fetched only when stale.
+   * time; the catalogue for one that is not says itself when it is time.
    */
   refreshIfDue(reason: string): Promise<void>;
   /**
@@ -105,8 +113,6 @@ export interface IScenePacksIpcRegistration {
   refreshFor(id: string, version: number): Promise<boolean>;
   dispose(): void;
 }
-
-export const SCENE_PACKS_STALE_AFTER_MS = 4 * 60 * 60 * 1000;
 
 const CHANNELS = [
   'scene-packs-list',
@@ -151,6 +157,7 @@ export const registerScenePacksIpc = ({
   logger,
   refreshGalleryScenes,
   sweepsUpdates = () => true,
+  gallery,
   onPlayed,
   now = Date.now,
   fetchImpl = fetch,
@@ -159,13 +166,14 @@ export const registerScenePacksIpc = ({
   const catalogue = createScenePackCatalogue({
     userDataDir,
     config,
+    gallery,
+    now,
     fetchImpl,
     logger,
   });
 
   const publications = createScenePackPublications({ userDataDir, logger });
 
-  let catalogueFetchedAt = 0;
   let inFlight: Promise<void> | undefined;
 
   const entitled = () => entitlement.status().state !== 'none';
@@ -194,17 +202,26 @@ export const registerScenePacksIpc = ({
     sceneListeners.forEach((listener) => listener());
   };
 
+  /** The list as the window last had it: a listing that says the same is no news. */
+  let told = JSON.stringify(catalogue.list());
+  const announceIfChanged = () => {
+    const next = JSON.stringify(catalogue.list());
+    if (next !== told) {
+      told = next;
+      announce();
+    }
+  };
+  // Whoever asked the gallery's listing again, the picker hears of a new scene.
+  const unsubscribeGallery = gallery?.subscribe(announceIfChanged);
+
   /**
    * What an account that is not entitled fetches instead of the packs: the
    * public list of what it is missing. Anonymous on purpose — the picker is
    * on screen before anyone has signed in.
    */
   const fetchCatalogue = async () => {
-    const changed = await catalogue.refresh();
-    catalogueFetchedAt = now();
-    if (changed) {
-      announce();
-    }
+    await catalogue.refresh();
+    announceIfChanged();
   };
 
   /** One read of the packs table, parsed; undefined when it did not answer. */
@@ -238,8 +255,8 @@ export const registerScenePacksIpc = ({
       return undefined;
     }
     try {
-      // Whole body, never streamed: see CLAUDE.md on `pipeline` and Node's
-      // HTTP parser. A scene with artwork is about 11 MB; held, not piped.
+      // Whole body, never streamed: see `scripted-edits.md` on `pipeline`
+      // and Node's HTTP parser. A scene with artwork is about 11 MB; held, not piped.
       return JSON.parse(
         Buffer.from(await response.arrayBuffer()).toString('utf8'),
       );
@@ -386,20 +403,16 @@ export const registerScenePacksIpc = ({
    * so a scene republished reaches the listener the next time the window
    * comes back or the looks are opened — while no gallery catalog is held;
    * with one, `fetchListings` asks nothing and a scene is updated when it is
-   * played (`sweepsUpdates`). The catalogue an account that is not
-   * entitled fetches is still rationed; it only names what Plus holds.
+   * played (`sweepsUpdates`). The catalogue an account that is not entitled
+   * hears instead rations itself, launches included.
+   *
+   * A subscription starting: whoever just paid wants the looks now. One ending
+   * changes what the picker may offer — the looks turn into locked rows — and
+   * the renderer has to hear that too, with a catalogue to paint them from if
+   * it has none.
    */
-  const isDue = () =>
-    entitled() || now() - catalogueFetchedAt >= SCENE_PACKS_STALE_AFTER_MS;
-
-  // A subscription starting is the one moment "recent enough" does not apply:
-  // whoever just paid wants the looks now. A subscription ending changes what
-  // the picker may offer — the looks turn into locked rows — and the renderer
-  // has to hear that too, with a catalogue to paint them from if it has none.
-  const unsubscribe = entitlement.subscribe((status) => {
-    if (status.state !== 'none' || isDue()) {
-      refreshNow().catch(() => undefined);
-    }
+  const unsubscribe = entitlement.subscribe(() => {
+    refreshNow().catch(() => undefined);
   });
   // A buy, an account changing, Plus: which looks play changed. Plus reaches
   // the list through here too, so the picker is told once.
@@ -409,9 +422,7 @@ export const registerScenePacksIpc = ({
     // The renderer asking is an event like any other: the picker is about to
     // be painted, which is when a list worth having is worth fetching. Not
     // awaited — the cache answers now and a change is announced when it comes.
-    if (isDue()) {
-      refreshNow().catch(() => undefined);
-    }
+    refreshNow().catch(() => undefined);
     return listing();
   });
 
@@ -461,14 +472,9 @@ export const registerScenePacksIpc = ({
       };
     },
     announce,
-    refreshIfDue: async () => {
-      // Not logged: for an entitled account this is every focus of the
-      // window. A download says so when one happens.
-      if (!isDue()) {
-        return;
-      }
-      await refreshNow();
-    },
+    // Not logged: this is every focus of the window. A download says so when
+    // one happens.
+    refreshIfDue: () => refreshNow(),
     refreshFor: async (id, version) => {
       // A check already under way asked before the publication existed:
       // its answer cannot hold it, so a fresh one follows it.
@@ -479,6 +485,7 @@ export const registerScenePacksIpc = ({
     },
     dispose: () => {
       unsubscribe();
+      unsubscribeGallery?.();
       unsubscribeOwnership();
       CHANNELS.forEach((channel) => ipcMain.removeHandler(channel));
     },

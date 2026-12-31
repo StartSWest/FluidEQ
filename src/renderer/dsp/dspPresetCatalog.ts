@@ -27,6 +27,7 @@ import {
   DSP_PRESETS_CHANGED,
   readFavouriteDspPresets,
 } from './favouriteDspPresets';
+import { dspStageIsOn } from './dspStageSwitch';
 import { genreHookKey } from './genreNotesModel';
 import { editedPresetName } from '../eq/ownPresets/presetEditSession';
 import {
@@ -36,6 +37,7 @@ import {
   readUserDspPresets,
 } from './userDspPresets';
 import { findLinkedPreset } from './linkedPresets';
+import { PRESET_RUN_STAGES } from './sections';
 
 /**
  * The chains most people come for, in the order both pickers lead with them:
@@ -123,30 +125,27 @@ export const dspPresetCatalog = (t: Translate): IDspCatalogEntry[] =>
   catalogOf(t, readUserDspPresets());
 
 /**
- * What a chain does, in the names of its stages, in rack order: the EQ
- * page's Preset tab shows them as chips, a picker's row joins them into its
- * hint. Its tone counts as EQ wherever it plays: a preset whose curve moved
- * to the main EQ still shapes the sound with one, and the list saying
- * otherwise would be wrong about it.
+ * The stages a chain runs, in the rail's order. Its tone counts as EQ
+ * wherever it plays: a preset whose curve moved to the main EQ still shapes
+ * the sound with one, and the list saying otherwise would be wrong about it.
+ */
+export const dspPresetStagesOn = ({
+  settings,
+  curve,
+}: Pick<IDspCatalogEntry, 'settings' | 'curve'>) =>
+  PRESET_RUN_STAGES.filter(
+    ({ id }) =>
+      dspStageIsOn(id, settings) || (id === 'eq' && curve !== undefined),
+  );
+
+/**
+ * What a chain does, in the names of its stages: the EQ page's Preset tab
+ * shows them as chips, a picker's row joins them into its hint.
  */
 export const dspPresetStages = (
-  { settings, curve }: Pick<IDspCatalogEntry, 'settings' | 'curve'>,
+  preset: Pick<IDspCatalogEntry, 'settings' | 'curve'>,
   t: Translate,
-): string[] =>
-  [
-    settings.normalizer.mode !== 'off' ? t('dsp.normalizer.title') : '',
-    settings.denoise.enabled ? t('dsp.denoise.title') : '',
-    settings.deEsser.enabled ? t('dsp.deEsser.title') : '',
-    settings.exciter.enabled ? t('dsp.exciter.title') : '',
-    settings.bassForge.enabled ? t('dsp.bassForge.title') : '',
-    settings.eq.enabled || curve ? t('dsp.eq.title') : '',
-    settings.footsteps.enabled ? t('dsp.footsteps.title') : '',
-    settings.bassPunch.enabled ? t('dsp.bassPunch.title') : '',
-    settings.room.enabled ? t('dsp.room.title') : '',
-    settings.dimension.enabled ? t('dsp.dimension.title') : '',
-    settings.maximizer.enabled ? t('dsp.maximizer.title') : '',
-    settings.master.enabled ? t('dsp.master.title') : '',
-  ].filter(Boolean);
+): string[] => dspPresetStagesOn(preset).map(({ labelKey }) => t(labelKey));
 
 export const dspPresetHint = (
   entry: Pick<IDspCatalogEntry, 'settings' | 'curve'>,

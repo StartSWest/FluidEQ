@@ -28,7 +28,7 @@ const account = {
   'account.suspended.asked':
     '已申请退款：{amount}。将在 {date} 账户删除时退还给你。',
   'account.suspended.ask': '申请退款',
-  'account.suspended.maker': '你的场景已不在图库中，待支付给你的款项已取消。',
+  'account.suspended.maker': '你的场景已不在图库中。',
   'account.suspended.paid': '这段时间的付款',
   'account.suspended.bodyAsked':
     '你的账户因违反规则已被暂停。你不能再使用它或购买任何东西。',

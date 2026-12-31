@@ -2,7 +2,6 @@
 
 @use 'buttonFaces' as *;
 @use 'color' as *;
-@use 'framePanes' as frame;
 @use 'constant' as *;
 @use 'motion' as *;
 @use 'theme' as *;
@@ -12,6 +11,9 @@
 $dress-foot: calc(
   10px + var(--frame-fitting-inset, 0px) + var(--frame-fitting-size, 0px)
 );
+
+// Words on the colour of a theme on view, or on what is lit.
+$dress-ink: #04131a;
 
 // "Dress your FluidEQ" in the sound panel (`DressPanel.tsx`): over the panel's
 // own content, which keeps its place and its state under it.
@@ -136,25 +138,35 @@ $dress-foot: calc(
   text-wrap: pretty;
 }
 
-// The free week is over: said over the shelves, before what they offer.
-.dress-spent {
-  margin: 0;
-  color: $text-primary;
-  font-size: $text-title;
-  font-weight: $weight-semibold;
-  line-height: 1.3;
-  text-wrap: balance;
+// What the panel says first, for whoever is looking.
+.dress-said {
+  display: grid;
+  gap: 5px;
+
+  h4,
+  p {
+    margin: 0;
+  }
+
+  h4 {
+    color: $text-primary;
+    font-size: calc(#{$text-title} * 1.35);
+    font-weight: $weight-bold;
+    line-height: 1.16;
+    text-wrap: balance;
+  }
+
+  p {
+    color: $text-muted;
+    font-size: $text-lead;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
 }
 
 .dress-fine {
   font-size: $text-body;
-}
-
-.dress-heading {
-  margin: 4px 0 0;
-  color: $text-primary;
-  font-size: $text-title;
-  font-weight: $weight-bold;
+  text-align: center;
 }
 
 // The one loud button of a step, across the panel.
@@ -169,15 +181,16 @@ $dress-foot: calc(
   font-weight: $weight-bold;
 }
 
-.button.dress-more,
-.button.dress-back,
-.button.dress-only {
-  width: 100%;
-  justify-content: center;
-}
+// In the colour of the theme on view (`dressTint.ts`), so the button is the
+// theme's own invitation. Always light enough for dark words, on any window.
+.dress-panel.has-tint .button.dress-loud:not(:disabled) {
+  border-color: transparent;
+  background: var(--dress-tint);
+  color: $dress-ink;
 
-.button.dress-back {
-  margin-top: auto;
+  &:hover {
+    background: color-mix(in srgb, var(--dress-tint) 84%, #{$white});
+  }
 }
 
 // ----------------------------------------------------------------- the shelves
@@ -194,10 +207,14 @@ $dress-foot: calc(
   gap: 8px;
 
   h4 {
+    min-width: 0;
     margin: 0;
+    overflow: clip visible;
     color: $text-primary;
     font-size: $text-lead;
     font-weight: $weight-bold;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -227,23 +244,23 @@ $dress-foot: calc(
 
   display: grid;
   grid-template-columns: repeat(var(--dress-columns), minmax(0, 1fr));
-  gap: 10px;
+  gap: 10px 9px;
 
-  .dress-shelf--theme &,
-  .dress-shelf--waves & {
-    --dress-columns: 1;
+  .dress-shelf--knob &,
+  .dress-shelf--meter & {
+    --dress-columns: 3;
   }
 
-  .dress-shelf--knobs &,
-  .dress-shelf--meters & {
-    --dress-columns: 3;
+  .dress-shelf--wave & {
+    --dress-columns: 1;
   }
 }
 
 .dress-tile {
   display: grid;
   min-width: 0;
-  gap: 5px;
+  align-content: start;
+  gap: 4px;
   padding: 0;
   border: 0;
   background: none;
@@ -258,46 +275,44 @@ $dress-foot: calc(
 }
 
 // Sized by the kind, never by the picture: nothing moves as pictures arrive.
+// Each is the shape of what `wornPlaces.ts` shows of the window for it.
 .dress-tile__picture {
   position: relative;
   display: block;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 3 / 2;
   border: 2px solid $card-edge;
   border-radius: $radius-m;
   background: $surface-block;
   transition: border-color $motion-fast $ease-out;
 
-  > * {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
-  }
-
   .dress-tile--theme & {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 5 / 3;
   }
 
   .dress-tile--knob & {
-    aspect-ratio: 1;
+    aspect-ratio: 196 / 228;
   }
 
   .dress-tile--meter & {
-    aspect-ratio: 2 / 3;
+    aspect-ratio: 264 / 440;
   }
 
   .dress-tile--wave & {
-    aspect-ratio: 5 / 1;
+    aspect-ratio: 500 / 110;
   }
 
   .dress-tile:hover & {
     border-color: color-mix(in srgb, $active 60%, transparent);
   }
 
-  .dress-tile.is-worn & {
+  .dress-tile.is-worn &,
+  .dress-tile.is-on-view & {
     border-color: $active;
+  }
+
+  .dress-panel.has-tint .dress-tile.is-on-view & {
+    border-color: var(--dress-tint);
   }
 
   .dress-tile:focus-visible & {
@@ -317,6 +332,42 @@ $dress-foot: calc(
   .dress-tile.is-worn & {
     color: $text-accent;
   }
+
+  // Three to a row: a long one takes a second line sooner than lose its end.
+  .dress-tile--knob &,
+  .dress-tile--meter & {
+    display: -webkit-box;
+    overflow: hidden;
+    line-height: 1.2;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+.dress-tile__kind {
+  min-width: 0;
+  margin-top: -3px;
+  overflow: clip visible;
+  color: $text-muted;
+  font-size: $text-micro;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dress-tile__worn {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  max-width: calc(100% - 10px);
+  padding: 1px 7px 2px;
+  border-radius: $radius-xs;
+  background: $active;
+  color: $dress-ink;
+  font-size: $text-micro;
+  font-weight: $weight-bold;
+  @include truncate;
 }
 
 // On its way to this computer: the edge breathes, and nothing else moves.
@@ -335,26 +386,104 @@ $dress-foot: calc(
   }
 }
 
-.dress-waiting {
-  display: grid;
-  gap: 24px;
+// That there are many more, where the ones shown end: the way to them.
+.dress-many {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1.5px dashed color-mix(in srgb, #{$text-accent} 50%, transparent);
+  border-radius: $radius-m;
+  background: none;
+  color: $text-accent;
+  font: inherit;
+  font-size: $text-body;
+  font-weight: $weight-semibold;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  cursor: pointer;
 
-  span {
-    display: block;
-    aspect-ratio: 16 / 9;
-    border-radius: $radius-m;
-    background: $surface-block;
+  .dress-shelf > & {
+    margin-top: 6px;
+  }
+
+  &:hover {
+    border-style: solid;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
   }
 }
 
-// A free account, under the windows and never over them: in reach however far
-// they are scrolled, on the pane's own ground with its edge below.
-.dress-join {
+// ------------------------------------------------- what they have, and had
+
+.dress-gains {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 13px 14px;
+  border-radius: $radius-m;
+  background: $surface-block;
+  color: $text-primary;
+  font-size: $text-lead;
+  line-height: 1.4;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  svg {
+    width: 15px;
+    height: 15px;
+    margin-top: 0.15em;
+    color: $text-accent;
+  }
+}
+
+.dress-had {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  color: $text-muted;
+  font-size: $text-micro;
+  list-style: none;
+
+  li {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+  }
+
+  .worn-picture {
+    position: relative;
+    aspect-ratio: 5 / 3;
+    border-radius: $radius-s;
+  }
+
+  li > span:last-child {
+    @include truncate;
+  }
+}
+
+// ----------------------------------------------------------------- the foot
+
+// The one thing to do next, under what scrolls and never over it: in reach
+// however far that has been scrolled, on the pane's own ground.
+.dress-foot {
   position: relative;
   display: grid;
   flex: none;
   gap: 8px;
-  padding: 12px 8px $dress-foot;
+  padding: 11px 8px $dress-foot;
   border-top: 1px solid $border-subtle;
 
   .button {
@@ -363,93 +492,46 @@ $dress-foot: calc(
   }
 }
 
-// A graph and a knob side by side: one height for the two.
-.dress-shelf--shipped .dress-tile .dress-tile__picture {
-  aspect-ratio: 16 / 10;
-}
-
-.dress-tile__shipped {
-  object-fit: cover;
-}
-
-// ------------------------------------------------------------------- the offer
-
-.dress-offer {
+.dress-safe {
   display: grid;
-  gap: 13px;
-  padding: 16px 14px;
-  border: 1.5px solid $active;
-  border-radius: $radius-l;
-  background: color-mix(in srgb, $active 12%, $surface-block);
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 7px;
+  margin: 0;
+  color: $text-primary;
+  font-size: $text-lead;
+  font-weight: $weight-semibold;
+  line-height: 1.35;
 
-  h4,
-  p,
-  ul {
-    margin: 0;
-  }
-
-  h4 {
-    color: $text-primary;
-    font-size: calc(#{$text-title} * 1.2);
-    font-weight: $weight-bold;
-    line-height: 1.2;
-    text-wrap: balance;
-  }
-
-  p {
-    font-size: $text-body;
-    line-height: 1.45;
-  }
-
-  // After a week that ended: what Plus is now, under what is over.
-  .dress-offer__next {
-    padding-top: 13px;
-    border-top: 1px solid color-mix(in srgb, $active 40%, transparent);
-    color: $text-primary;
-    font-size: $text-title;
-    font-weight: $weight-semibold;
-  }
-
-  ul {
-    display: grid;
-    gap: 8px;
-    padding: 0;
-    font-size: $text-lead;
-    line-height: 1.4;
-    list-style: none;
-  }
-
-  li {
-    display: grid;
-    grid-template-columns: 16px minmax(0, 1fr);
-    gap: 8px;
-
-    svg {
-      width: 15px;
-      height: 15px;
-      margin-top: 0.15em;
-      color: $text-accent;
-    }
+  svg {
+    width: 15px;
+    height: 15px;
+    margin-top: 0.12em;
+    color: $text-accent;
   }
 }
 
-.dress-window {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: $radius-m;
+.dress-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .button {
+    width: auto;
+    flex: 1 1 auto;
+  }
 }
 
 .dress-pay {
   display: grid;
-  gap: 11px;
+  gap: 9px;
 
   .plus-plans {
+    gap: 8px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
   }
 
   .plus-plan {
-    padding: 11px 12px 12px;
+    padding: 9px 11px 10px;
   }
 
   .plus-plan__price {
@@ -470,160 +552,4 @@ $dress-foot: calc(
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-// ------------------------------------------------- the look, large over the page
-
-//
-// Over the side pane and the page's, exactly, and nothing else (Ivan,
-// 2026-12-21: "tiene que ser exacto, cubriendo ... el panel de la izquierda y
-// el centro. Exactamente"). Tied to the columns themselves: it stopped at the
-// sound panel's width without a theme, and one with a frame makes that column
-// wider, so it lay 13px over the panel. The page's column is
-// `--theme-pane` (`ThemeOrnaments.scss`).
-.side-bar {
-  anchor-name: --side-pane;
-}
-
-.right-content__panel {
-  anchor-name: --sound-pane;
-}
-
-.dress-preview {
-  // The page's side of the sound panel, wherever that stands over the page in
-  // a narrow window.
-  --page-end: max(
-    anchor(--theme-pane right, 0px),
-    anchor(--sound-pane left, 0px)
-  );
-  position: fixed;
-  z-index: 60;
-  top: anchor(--theme-pane top, #{$title-bar-height});
-  right: var(--page-end);
-  bottom: anchor(--theme-pane bottom, 0px);
-  left: anchor(--side-pane left, 0px);
-  display: grid;
-  place-items: center;
-  padding: clamp(12px, 4%, 48px);
-}
-
-.dress-preview__ground {
-  position: absolute;
-  inset: 0;
-  border: 0;
-  background: none;
-  cursor: default;
-
-  // The veil itself: one on each pane, on the lines a theme's frame draws it
-  // at (`ThemeFrame.scss`), its corners too. With no frame the two meet.
-  &::before,
-  &::after {
-    content: '';
-    position: fixed;
-    top: calc(
-      anchor(--theme-pane top, #{$title-bar-height}) + var(--frame-top, 0px)
-    );
-    bottom: calc(anchor(--theme-pane bottom, 0px) + var(--frame-foot, 0px));
-    background: rgba(4, 6, 14, 0.74);
-  }
-
-  &::before {
-    right: calc(anchor(--side-pane right, 100%) + var(--frame-half, 0px));
-    left: calc(anchor(--side-pane left, 0px) + var(--frame-gap, 0px));
-  }
-
-  &::after {
-    right: calc(var(--page-end) + var(--frame-half, 0px));
-    left: calc(anchor(--theme-pane left, 0px) + var(--frame-half, 0px));
-  }
-}
-
-:root[data-theme-plate] .dress-preview__ground::before,
-:root[data-theme-plate] .dress-preview__ground::after {
-  border-radius: frame.$frame-radius;
-}
-
-.dress-preview__figure {
-  position: relative;
-  display: grid;
-  width: min(100%, 1100px);
-  max-height: 100%;
-  gap: 10px;
-  margin: 0;
-  animation: dress-rise 320ms $ease-out both;
-  pointer-events: none;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-
-  figcaption {
-    justify-self: start;
-    padding: 6px 13px 7px;
-    border-radius: $radius-s;
-    background: #0b0e1c;
-    color: #fff;
-    font-size: $text-title;
-    font-weight: $weight-semibold;
-  }
-
-  .look-picture,
-  .gallery-picture,
-  .dress-preview__shipped {
-    width: 100%;
-    max-height: calc(100vh - #{$title-bar-height} - 190px);
-    overflow: hidden;
-    border-radius: $radius-l;
-  }
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  // Kept to its own shape, however low the window.
-  .dress-preview__shipped {
-    height: auto;
-    object-fit: contain;
-    object-position: 0 0;
-  }
-
-  .gallery-picture {
-    aspect-ratio: 16 / 9;
-
-    img {
-      object-fit: cover;
-    }
-  }
-}
-
-.dress-preview__figure--knob,
-.dress-preview__figure--slider,
-.dress-preview__figure--meter {
-  width: min(100%, 560px);
-}
-
-// A DSP skin's photos (`SkinReel`), each whole at its own shape: the figure is
-// as wide as the height left over it, its bar and its caption allows, and the
-// photo fills its frame. Kept inside a box of another shape, the photo beside
-// it on the sheet showed at the edge.
-.dress-preview__figure--photos {
-  width: min(100%, 1100px, calc((100vh - #{$title-bar-height} - 210px) * 1.29));
-
-  .look-picture {
-    max-height: none;
-    border-radius: 0;
-  }
-
-  .look-picture img {
-    object-fit: cover;
-  }
-}
-
-@keyframes dress-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
 }

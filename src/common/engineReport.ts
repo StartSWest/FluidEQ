@@ -34,6 +34,7 @@ import type { IAudioDevice } from './constants';
 import type {
   IEndpointEffect,
   IFluidEngineEndpoint,
+  IFluidEngineMicrophone,
   IFluidEngineStatus,
   TAudioEngine,
 } from './audioEngine';
@@ -41,6 +42,7 @@ import {
   normaliseEndpointGuid,
   type IEngineHealth,
   type IEngineLoad,
+  type IEngineOutputHealth,
 } from './engineHealth';
 
 export interface IEngineReportFacts {
@@ -82,6 +84,23 @@ const describeLoad = (load: IEngineLoad): string => {
   );
 };
 
+/** What the engine says from inside a device it has been loaded on. */
+const describeEngineStatus = (status: IEngineOutputHealth): string =>
+  `Windows is running it=${yesNo(status.locked)}, ` +
+  `changing the sound=${yesNo(status.processing)}, ` +
+  `sees FluidEQ=${yesNo(status.owner)}` +
+  `${status.reason ? `, passing through: ${status.reason}` : ''}` +
+  `${status.problems.length ? `, problems: ${status.problems.join(', ')}` : ''}`;
+
+const statusOf = (
+  guid: string,
+  health: IEngineHealth,
+): IEngineOutputHealth | undefined =>
+  health.outputs.find(
+    (output) =>
+      normaliseEndpointGuid(output.endpoint) === normaliseEndpointGuid(guid),
+  );
+
 /**
  * One output, in four lines: who it is, what Windows allows on it, whether
  * the engine is on it, and what the engine says from inside it.
@@ -94,16 +113,10 @@ const describeOutput = (
   const attached = facts.fluid?.endpoints.find(
     (endpoint) => normaliseEndpointGuid(endpoint.guid) === guid,
   );
-  const status = facts.health.outputs.find(
-    (output) => normaliseEndpointGuid(output.endpoint) === guid,
-  );
+  const status = statusOf(guid, facts.health);
 
   const engineLine = status
-    ? `Windows is running it=${yesNo(status.locked)}, ` +
-      `changing the sound=${yesNo(status.processing)}, ` +
-      `sees FluidEQ=${yesNo(status.owner)}` +
-      `${status.reason ? `, passing through: ${status.reason}` : ''}` +
-      `${status.problems.length ? `, problems: ${status.problems.join(', ')}` : ''}`
+    ? describeEngineStatus(status)
     : // No file is a fact, not a gap: the engine writes one the moment
       // Windows loads it on an output, before any audio passes.
       'never loaded on this output (no status written)';
@@ -154,10 +167,58 @@ const describeSlots = (endpoint: IFluidEngineEndpoint): string => {
     ? `; the engine's slot (${endpoint.slot ?? 'unknown'}) has no processing ` +
       'mode, so Windows never reaches it'
     : '';
+  // A device with none is one Windows guards: the key has to be made before
+  // an effect can go on it, and "Access denied" there is about that.
+  const key =
+    endpoint.effectsKey === undefined
+      ? ''
+      : `; has an effects key in Windows=${yesNo(endpoint.effectsKey)}`;
   return (
     `  Slots: ${inLists.join(' · ')}${free}` +
-    `${elsewhere.length ? `; old single values: ${elsewhere.join(', ')}` : ''}${mode}`
+    `${elsewhere.length ? `; old single values: ${elsewhere.join(', ')}` : ''}${mode}${key}`
   );
+};
+
+/**
+ * One microphone. Its id with its name, because the setup log beside this
+ * section names a device by nothing else: a report whose log said an attach
+ * to one id was refused could not say which microphone that was.
+ *
+ * The engine is on a microphone only where somebody put it, so one without
+ * it says nothing about having never been loaded there.
+ */
+const describeMicrophone = (
+  microphone: IFluidEngineMicrophone,
+  health: IEngineHealth,
+): string[] => {
+  const status = statusOf(microphone.guid, health);
+  const engineLine = status
+    ? describeEngineStatus(status)
+    : 'never loaded on this microphone (no status written)';
+  return [
+    `- ${microphone.name || '(no name)'} ${microphone.guid}`,
+    `  Attached: FluidEQ Engine=${yesNo(microphone.attached)}`,
+    ...(microphone.effects ? [describeSlots(microphone)] : []),
+    ...(status || microphone.attached ? [`  Engine says: ${engineLine}`] : []),
+    ...(status?.load ? [`  Engine load: ${describeLoad(status.load)}`] : []),
+  ];
+};
+
+const describeMicrophones = (facts: IEngineReportFacts): string[] => {
+  const { microphones, microphonesError } = facts.fluid ?? {};
+  if (microphonesError) {
+    return [`Microphones: could not be listed (${microphonesError})`];
+  }
+  if (!microphones) {
+    return ['Microphones: unknown'];
+  }
+  if (!microphones.length) {
+    return ['Microphones: none Windows would list'];
+  }
+  return [
+    'Microphones:',
+    ...microphones.flatMap((each) => describeMicrophone(each, facts.health)),
+  ];
 };
 
 /**
@@ -184,14 +245,13 @@ export const describeAudioEngine = (facts: IEngineReportFacts): string => {
   if (fluid?.configDir) {
     header.push(`Engine configuration: ${fluid.configDir}`);
   }
-  if (!devices.length) {
-    return [...header, 'Outputs: none Windows would list'].join('\n');
-  }
-  return [
-    ...header,
-    'Outputs:',
-    ...devices.flatMap((device) => describeOutput(device, facts)),
-  ].join('\n');
+  const outputs = devices.length
+    ? [
+        'Outputs:',
+        ...devices.flatMap((device) => describeOutput(device, facts)),
+      ]
+    : ['Outputs: none Windows would list'];
+  return [...header, ...outputs, ...describeMicrophones(facts)].join('\n');
 };
 
 export default describeAudioEngine;

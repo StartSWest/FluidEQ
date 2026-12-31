@@ -1,8 +1,21 @@
 /* FluidEQ — GPL-3.0-or-later */
 import { ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron';
 import log from 'electron-log';
+import type { TOutputDelayCallback } from '../../common/outputDelay';
+import type { IAudioDevice } from '../../common/profileTypes';
+import {
+  isEndpointGuid,
+  SECOND_OUTPUTS_ADOPT,
+  SECOND_OUTPUTS_GET,
+  SECOND_OUTPUTS_TOGGLE,
+  SECOND_OUTPUTS_VOLUME,
+} from '../../common/secondOutputs';
 import { discoverAudioDevices } from '../audioDevices';
 import type { INativeOutputMirror } from '../remoteAudioCapture';
+import type {
+  ISecondOutputKeeper,
+  ISecondOutputRoutes,
+} from '../secondOutputKeeper';
 import type { ISecondOutputs } from '../secondOutputRoute';
 
 let stopAll: () => Promise<void> = () => Promise.resolve();
@@ -56,40 +69,52 @@ export const followOutputMirrorMain = (targetId: string) =>
     ? Promise.resolve()
     : withOutputMirrorsRetargeted(targetId, async () => undefined);
 
+let outputsRead: (devices: IAudioDevice[]) => void = () => undefined;
+
 /**
- * The window's second outputs. Which way each one plays — straight from the
- * FluidEQ Engine or as the helper's copy — is `secondOutputs`' choice, and
- * nothing the window sees.
+ * Windows' outputs as main has just read and followed them
+ * (`followOutputs.ts`), for whoever keeps the second outputs: an output
+ * plugged in, pulled out or made the main one is how a second output comes
+ * to play, stops, or trades places.
  */
-export const registerOutputMirrorIpc = (
-  getWindow: () => BrowserWindow | null,
+export const tellSecondOutputs = (devices: IAudioDevice[]): void =>
+  outputsRead(devices);
+
+/**
+ * Each second output open or closed, by its endpoint. Which way one plays —
+ * straight from the FluidEQ Engine or as the helper's copy — is
+ * `secondOutputs`' choice; which ones are wanted is the keeper's
+ * (`secondOutputKeeper.ts`). What is here is the order of things: a start
+ * against a stop that overtakes it, and both against a change of output.
+ *
+ * They belong to FluidEQ and end with it. They were a window's, each under
+ * a token the page made up, and every one of them was closed when that page
+ * went, reloaded or crashed.
+ */
+export const createSecondOutputRoutes = (
   secondOutputs: ISecondOutputs,
-) => {
+): ISecondOutputRoutes & {
+  /** Every one closed; resolves when they have, and what was opening has. */
+  reset: () => Promise<void>;
+} => {
   const mirrors = new Map<string, INativeOutputMirror>();
   const pending = new Set<string>();
   const inFlight = new Set<Promise<void>>();
   let generation = 0;
-  let owner: BrowserWindow['webContents'] | undefined;
+  let onReset: () => void = () => undefined;
+  const keyOf = (guid: string) => guid.toLowerCase();
   const reset = () => {
-    const resetOwner = owner;
     generation += 1;
     const stopping = [...mirrors.values()].map((mirror) => mirror.close());
     mirrors.clear();
     pending.clear();
-    return Promise.all([...stopping, ...inFlight]).then(() => {
-      if (resetOwner && !resetOwner.isDestroyed()) {
-        resetOwner.send('output-mirrors-reset');
-      }
-      return undefined;
-    });
+    // Told at once, with nothing of the old ones left in the way: the
+    // keeper asks for what it wants again, and those starts wait below for
+    // the change this is part of to end.
+    onReset();
+    return Promise.all([...stopping, ...inFlight]).then(() => undefined);
   };
   stopAll = reset;
-  /** The same, for an event nobody waits on: what fails is said, not thrown. */
-  const resetNow = () => {
-    reset().catch((error: unknown) =>
-      log.error('A second output did not close', error),
-    );
-  };
   retargetMain = async (targetId, changeOutput, afterChange) => {
     // Already-started work settles first; new starts wait at outputsSettled.
     // There is no receiver readiness wait, only ownership of local handles.
@@ -101,151 +126,167 @@ export const registerOutputMirrorIpc = (
     }
     await secondOutputs.retargetMain(target, changeOutput, afterChange);
   };
-  const authorize = (event: IpcMainInvokeEvent) => {
-    const window = getWindow();
+
+  const start = async (
+    guid: string,
+    volume: number,
+    onFailure: () => void,
+    onDelay: TOutputDelayCallback,
+  ): Promise<boolean> => {
+    const key = keyOf(guid);
     if (
-      !window ||
-      event.sender !== window.webContents ||
-      event.senderFrame !== window.webContents.mainFrame
+      pending.has(key) ||
+      mirrors.has(key) ||
+      !isEndpointGuid(guid) ||
+      typeof volume !== 'number' ||
+      !Number.isFinite(volume) ||
+      volume < 0 ||
+      volume > 1
     ) {
-      throw new Error('Second output request came from an unknown window.');
+      throw new Error('Invalid second output request.');
     }
-    if (owner !== event.sender) {
-      resetNow();
-      owner = event.sender;
-      owner.on('render-process-gone', resetNow);
-      owner.on('did-start-navigation', (_event, _url, inPlace, mainFrame) => {
-        if (mainFrame && !inPlace) {
-          resetNow();
-        }
-      });
-      owner.once('destroyed', resetNow);
+    pending.add(key);
+    const startedGeneration = generation;
+    // Windows can announce the new default before its switch request
+    // returns. Preserved secondary selections wait for that request rather
+    // than becoming permanent playback failures. These waiters cannot join
+    // inFlight: stopAll waits for it before the switch can finish.
+    while (outputSwitches > 0) {
+      await outputsSettled;
     }
-  };
-  ipcMain.handle(
-    'output-mirror-start',
-    async (event, token: unknown, guid: unknown, volume: unknown) => {
-      authorize(event);
-      if (
-        typeof token !== 'string' ||
-        token.length > 100 ||
-        pending.has(token) ||
-        mirrors.has(token) ||
-        typeof guid !== 'string' ||
-        !/^\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}$/i.test(
-          guid,
-        ) ||
-        typeof volume !== 'number' ||
-        !Number.isFinite(volume) ||
-        volume < 0 ||
-        volume > 1
-      ) {
-        throw new Error('Invalid second output request.');
+    if (!pending.has(key) || generation !== startedGeneration) {
+      return false;
+    }
+    let finish: () => void = () => undefined;
+    const completion = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    inFlight.add(completion);
+    let failed = false;
+    const failure = () => {
+      failed = true;
+      mirrors.get(key)?.close();
+      mirrors.delete(key);
+      onFailure();
+    };
+    try {
+      const devices = await discoverAudioDevices();
+      const device = devices.find(
+        (candidate) => candidate.guid.toLowerCase() === key,
+      );
+      const main = devices.find(
+        (candidate) => candidate.isDefault && candidate.isActive,
+      );
+      if (!device?.isActive || device.isDefault || !main) {
+        throw new Error(
+          'The second output is unavailable or is now the main output.',
+        );
       }
-      pending.add(token);
-      const startedGeneration = generation;
-      // Windows can announce the new default before its switch request
-      // returns. Preserved secondary selections wait for that request rather
-      // than becoming permanent playback failures. These waiters cannot join
-      // inFlight: stopAll waits for it before the switch can finish.
-      while (outputSwitches > 0) {
-        await outputsSettled;
-      }
-      if (!pending.has(token) || generation !== startedGeneration) {
+      if (!pending.has(key) || generation !== startedGeneration) {
         return false;
       }
-      let finish: () => void = () => undefined;
-      const completion = new Promise<void>((resolve) => {
-        finish = resolve;
-      });
-      inFlight.add(completion);
-      let failed = false;
-      const failure = () => {
-        failed = true;
-        mirrors.get(token)?.close();
-        mirrors.delete(token);
-        if (!event.sender.isDestroyed()) {
-          event.sender.send('output-mirror-failed', token);
-        }
-      };
-      try {
-        const devices = await discoverAudioDevices();
-        const device = devices.find(
-          (candidate) => candidate.guid.toLowerCase() === guid.toLowerCase(),
-        );
-        const main = devices.find(
-          (candidate) => candidate.isDefault && candidate.isActive,
-        );
-        if (!device?.isActive || device.isDefault || !main) {
-          throw new Error(
-            'The second output is unavailable or is now the main output.',
-          );
-        }
-        if (!pending.has(token) || generation !== startedGeneration) {
-          return false;
-        }
-        const mirror = await secondOutputs.start(
-          main,
-          device,
-          volume,
-          failure,
-          (milliseconds, kind) => {
-            if (!event.sender.isDestroyed()) {
-              event.sender.send(
-                'output-mirror-delay',
-                token,
-                milliseconds,
-                kind,
-              );
-            }
-          },
-        );
-        if (failed || !pending.has(token) || generation !== startedGeneration) {
-          await mirror.close();
-          return false;
-        }
-        mirrors.set(token, mirror);
-        return true;
-      } finally {
-        pending.delete(token);
-        inFlight.delete(completion);
-        finish();
+      const mirror = await secondOutputs.start(
+        main,
+        device,
+        volume,
+        failure,
+        onDelay,
+      );
+      if (failed || !pending.has(key) || generation !== startedGeneration) {
+        await mirror.close();
+        return false;
       }
-    },
-  );
-  ipcMain.handle('output-mirror-stop', async (event, token: unknown) => {
-    authorize(event);
-    if (typeof token !== 'string') {
-      return;
+      mirrors.set(key, mirror);
+      return true;
+    } finally {
+      pending.delete(key);
+      inFlight.delete(completion);
+      finish();
     }
-    pending.delete(token);
-    const stopping = mirrors.get(token)?.close();
-    mirrors.delete(token);
+  };
+
+  const stop = async (guid: string): Promise<void> => {
+    const key = keyOf(guid);
+    pending.delete(key);
+    const stopping = mirrors.get(key)?.close();
+    mirrors.delete(key);
     await stopping;
+  };
+
+  const setVolume = async (guid: string, volume: number): Promise<void> => {
+    const key = keyOf(guid);
+    if (
+      typeof volume !== 'number' ||
+      !Number.isFinite(volume) ||
+      volume < 0 ||
+      volume > 1
+    ) {
+      throw new Error('Invalid second output volume.');
+    }
+    try {
+      await mirrors.get(key)?.setVolume(volume);
+    } catch (error) {
+      log.error('Second output volume failed', error);
+      mirrors.get(key)?.close();
+      mirrors.delete(key);
+      throw error;
+    }
+  };
+
+  return {
+    start,
+    stop,
+    setVolume,
+    onReset: (listener) => {
+      onReset = listener;
+    },
+    reset,
+  };
+};
+
+/**
+ * The window's side of the second outputs: it asks what is chosen and what
+ * plays, and sends what a hand changed. Only the app's own page is
+ * answered, by its contents and its frame.
+ */
+export const registerSecondOutputsIpc = (
+  getWindow: () => BrowserWindow | null,
+  keeper: ISecondOutputKeeper,
+): void => {
+  outputsRead = keeper.outputsRead;
+  const fromWindow = (event: IpcMainInvokeEvent): boolean => {
+    const window = getWindow();
+    return (
+      window !== null &&
+      !window.isDestroyed() &&
+      event.sender === window.webContents &&
+      event.senderFrame === window.webContents.mainFrame
+    );
+  };
+  ipcMain.handle(SECOND_OUTPUTS_GET, (event) =>
+    fromWindow(event) ? keeper.state() : undefined,
+  );
+  ipcMain.handle(SECOND_OUTPUTS_TOGGLE, (event, guid: unknown) => {
+    if (fromWindow(event) && isEndpointGuid(guid)) {
+      keeper.toggle(guid);
+    }
   });
   ipcMain.handle(
-    'output-mirror-volume',
-    async (event, token: unknown, volume: unknown) => {
-      authorize(event);
+    SECOND_OUTPUTS_VOLUME,
+    (event, guid: unknown, volume: unknown) => {
       if (
-        typeof token !== 'string' ||
-        typeof volume !== 'number' ||
-        !Number.isFinite(volume) ||
-        volume < 0 ||
-        volume > 1
+        fromWindow(event) &&
+        isEndpointGuid(guid) &&
+        typeof volume === 'number' &&
+        Number.isFinite(volume)
       ) {
-        throw new Error('Invalid second output volume.');
-      }
-      try {
-        await mirrors.get(token)?.setVolume(volume);
-      } catch (error) {
-        log.error('Second output volume failed', error);
-        mirrors.get(token)?.close();
-        mirrors.delete(token);
-        event.sender.send('output-mirror-failed', token);
-        throw error;
+        keeper.setVolume(guid, volume);
       }
     },
   );
-  return reset;
+  ipcMain.handle(SECOND_OUTPUTS_ADOPT, (event, choice: unknown) => {
+    if (fromWindow(event)) {
+      keeper.adopt(choice);
+    }
+  });
 };

@@ -276,6 +276,7 @@ export default function SoundChat() {
           <StudioChatSetup
             availability={availability}
             missingTitle={t('soundChat.missingTitle')}
+            missingBody={t('soundChat.missingBody')}
             fine={t('soundChat.fine')}
           />
           {/* With no AI at all, FluidEQ makes the preset by its own rules.

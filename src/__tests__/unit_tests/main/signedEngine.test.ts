@@ -121,11 +121,13 @@ describe('who signed it', () => {
 describe('the release gate', () => {
   const APO = Buffer.from('upstream Equalizer APO installer');
   const engine = Buffer.from('the signed engine');
+  const runtimeDigest = sha256Hex(Buffer.from('a runtime of Microsoft'));
   /** The helper carries each DLL's digest as text among its own bytes. */
   const helperFor = (dll: Buffer) =>
     Buffer.concat([
       Buffer.from('MZ helper code '),
       Buffer.from(sha256Hex(dll), 'ascii'),
+      Buffer.from(runtimeDigest, 'ascii'),
       Buffer.from(' more code'),
     ]);
   const good: IPackagedEngine = {
@@ -153,6 +155,7 @@ describe('the release gate', () => {
           subject:
             'CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, C=US',
         },
+        digest: runtimeDigest,
       },
     ],
   };
@@ -214,6 +217,7 @@ describe('the release gate', () => {
         {
           name: 'resources\\native\\vcruntime140.dll',
           signature: { status, subject },
+          digest: runtimeDigest,
         },
       ],
     });
@@ -227,6 +231,19 @@ describe('the release gate', () => {
         runtime('Valid', 'CN=Microsoft Corporation, O=Microsoft Corporation'),
       ),
     ).toEqual([]);
+  });
+
+  // The signed 3.2.0 carried the output list's helper there, and its setup
+  // installed no engine on any machine.
+  it('refuses a library beside the setup program that it does not know', () => {
+    const [known] = good.runtimes;
+    const stranger = { ...known, name: 'resources\\native\\stranger.dll' };
+    const beside = (digest: string) =>
+      problems({ ...good, runtimes: [known, { ...stranger, digest }] });
+    const found = beside(sha256Hex(Buffer.from('another library')));
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('stranger.dll is beside FluidEQ-Engine-Setup');
+    expect(beside(runtimeDigest)).toEqual([]);
   });
 });
 

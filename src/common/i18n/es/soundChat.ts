@@ -18,8 +18,10 @@ const soundChat = {
   'soundChat.placeholderFirst': 'Nombra una referencia…',
   'soundChat.placeholder': 'Pide un cambio o nombra otra referencia',
   'soundChat.missingTitle': 'Afina tu sonido chateando con tu IA',
+  'soundChat.missingBody':
+    '«Afinar con IA» chatea a través del Claude Code de este ordenador, con tu propio plan de Claude. Claude Code todavía no está instalado.',
   'soundChat.fine':
-    'Al asistente solo le llegan números de tu música: niveles por banda y volumen. Nunca el audio.',
+    'Al asistente le llegan lo que escribes y la imagen que añadas, nombres (canciones, artistas, álbumes, géneros, listas, carpetas, presets, dispositivos), si una canción que no está en tu Biblioteca suena en el Karaoke o en otro programa, y números (niveles, volumen, tus ajustes de sonido). Nunca el audio.',
   'soundChat.draft.playing': 'Borrador sonando',
   'soundChat.draft.before': 'Oyes tu sonido de antes',
   'soundChat.draft.note':
@@ -147,7 +149,7 @@ const soundChat = {
     'En pausa: suena otra canción. Vuelve a poner «{title}» y la escucha continúa',
   'soundChat.own.title': 'Usa tu propia IA',
   'soundChat.own.body':
-    'Abre las herramientas de sonido de FluidEQ a un asistente de IA tuyo: lee tu sonido, mide tus canciones, pone borradores y guarda presets, como este chat. Solo en este equipo y con tu clave; números sobre tu música, nunca el audio.',
+    'Abre las herramientas de sonido de FluidEQ a un asistente de IA tuyo: lee tu sonido, mide tus canciones, pone borradores y guarda presets, como este chat. Solo en este equipo y con tu clave; nombres y números sobre tu música y tu sonido, y si una canción suena en el Karaoke o en otro programa, pero nunca el audio.',
   'soundChat.own.bodyOn':
     'FluidEQ se ha añadido él solo a las IA de este ordenador:',
   'soundChat.own.connected': '{name} está conectado',

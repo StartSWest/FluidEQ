@@ -56,6 +56,7 @@ const VERSIONS = [
   '2.6.0',
   '3.0.0',
   '3.1.0',
+  '3.2.0',
 ];
 
 describe("What's New: the sound's and the visualizers'", () => {
@@ -275,7 +276,34 @@ describe('2.5’s opening page', () => {
   it('says what is free and that the gallery’s scenes are sold', () => {
     const page = tourLines('en', /^\s*'tour\.signed\./).join(' ');
     expect(page).toContain('FluidEQ itself costs nothing');
-    expect(page).toContain('sold by their makers');
+    expect(page).toContain('sold separately');
+  });
+
+  // A maker is given credits and never paid: no language may say that makers
+  // sell their scenes, as each of them did until 3.2.
+  const SOLD_BY_MAKERS =
+    /sold by|las venden|von denen verkauft|vendues par|продают их|vendidas por|vendute da|बनाने वाले बेचते|作った人が販売|만든 사람이 판매|作者出售|製作者販售/i;
+
+  it.each(LOCALES)('never says makers sell scenes, in %s', (locale) => {
+    const page = tourLines(locale, /^\s*'tour\.signed\./).join(' ');
+    expect(page).not.toMatch(SOLD_BY_MAKERS);
+  });
+
+  it('and the pattern knows what each language said', () => {
+    [
+      'Scenes in the gallery are sold by their makers.',
+      'Las escenas de la Galería las venden quienes las crean.',
+      'Die Szenen in der Galerie werden von denen verkauft, die sie gemacht haben.',
+      'Les scènes de la Galerie sont vendues par leurs créateurs.',
+      'Сцены в Галерее продают их авторы.',
+      'As cenas da Galeria são vendidas por quem as cria.',
+      'Le scene della Galleria sono vendute da chi le crea.',
+      'गैलरी के सीन उन्हें बनाने वाले बेचते हैं।',
+      'ギャラリーのシーンは、作った人が販売しています。',
+      '갤러리의 장면은 만든 사람이 판매합니다.',
+      '图库里的场景由它们的作者出售。',
+      '畫廊裡的場景由它們的製作者販售。',
+    ].forEach((said) => expect(said).toMatch(SOLD_BY_MAKERS));
   });
 
   it('keeps the notes’ opening to what is true of the app', () => {
@@ -283,7 +311,8 @@ describe('2.5’s opening page', () => {
     expect(app).not.toMatch(STALE);
     expect(app).not.toMatch(NOTHING_TO_BUY);
     expect(app).toContain('FluidEQ itself costs nothing');
-    expect(app).toContain('sold by their makers');
+    expect(app).toContain('sold separately');
+    expect(app).not.toMatch(SOLD_BY_MAKERS);
   });
 });
 
@@ -488,6 +517,7 @@ describe('the release notes and the version', () => {
 describe.each([
   ['3.0.0', '#### Tune with AI', 'Plus: scenes and looks'],
   ['3.1.0', 'Dialogue: the voices', 'Themes that dress the window'],
+  ['3.2.0', 'Far less memory', 'Plus is called Plus'],
 ])('%s’s notes', (version, app, scenes) => {
   const words = release(version);
   const PRICE_OR_LICENCE =

@@ -706,9 +706,8 @@ with the pencil on its row.
 | `src/renderer/` | React. `FluidEqContext` holds the live EQ, `I18nContext` holds the language.                                                                                                                            |
 | `native/`       | The C++ audio engine: `dsp-core` is the chain itself, `dsp-host` the executable that runs it in a process of its own, `remote-audio-capture` the Share Audio capture binary. Built with CMake.          |
 | `.erb/scripts/` | Every build, check, smoke-test and packaging script.                                                                                                                                                    |
-| `docs/`         | [ARCHITECTURE.md](docs/ARCHITECTURE.md), the generated user guide, the project rules under `docs/rules/` and the design briefs.                                                                    |
+| `docs/`         | [ARCHITECTURE.md](docs/ARCHITECTURE.md), the generated user guide, the project rules under `docs/rules/` and the design briefs.                                                                         |
 | `CHANGELOG.md`  | The release notes, which the app opens from its **What's new** tour.                                                                                                                                    |
-| `CLAUDE.md`     | Instructions for coding agents; `AGENTS.md` points at it.                                                                                                                                               |
 
 ## Supporting the work
 

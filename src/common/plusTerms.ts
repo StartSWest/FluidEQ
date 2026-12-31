@@ -321,6 +321,38 @@
  * them as well, up to 1 GB: half for the looks and what they draw with
  * (`lookPageStore.ts`), half for the pictures (`lookPreviewDiskCache.ts`).
  */
+/*
+ * Revision 23, for 3.2 (Ivan, 2026-12-25: "the system sends emails"; premium
+ * 0215): somebody whose free week ended can ask for up to three emails about
+ * what is new in Plus, by a box that is never ticked for them. A paragraph
+ * under the account, a row among what the app sends, and the sentence that
+ * said nothing is used for advertising, which now names them. The box is offered by nobody until this text is out
+ * in the app and on the site (`PLUS-NEWS-MAIL-ROLLOUT.md` on the server).
+ *
+ * And the two limits of the payments review (Ivan, 2026-12-22, "haz todo";
+ * premium 0209 and 0210), as FluidWallpapers' revision 22 has them: one Plus
+ * member earns one maker at most 5 credits in any 30 days, and the free week
+ * is once for a person, by their mailbox, where it said once for an account.
+ * The server holds neither until both apps say them. 22 is the other app's
+ * alone: the two share one sequence.
+ *
+ * Completed before its first release (Ivan, 2026-12-28: the terms are to
+ * match what the app does). Four things it already did were not named: a
+ * Gaming profile shared as a link, the answer to why the free week ended
+ * without Plus, the Studio's chat with Higgsfield, and the album search in
+ * the browser. Tune with AI's line now lists the sound that is on, the
+ * presets and the Library's names, which its assistant reads as well.
+ *
+ * It also says, in the same words as FluidWallpapers' 26: the maker's part of a
+ * buy whose payment is given back (premium 0206), the free week's total of 40
+ * scenes and 40 looks (0227), 7 days of Plus after a renewal that cannot be
+ * paid (0228), what the credits of a refunded pack got going back (0229), and
+ * what is kept to limit sign-ups and code emails (0233).
+ * And that the server says over a line kept open when a look or a scene is new
+ * (`src/main/plus/listingLine.ts`).
+ * Nobody had been shown 23 when they were added. The hour's exports and
+ * publishes are 100, as the server counts them since premium 0241.
+ */
 /** Internal acceptance revision used by checkout, publishing and saved agreements.
  * Do not reset it: pre-release revisions may already be recorded by the server.
  *
@@ -331,14 +363,14 @@
  * carries the text all the same, or its record names a text it has not
  * published.
  */
-export const PLUS_TERMS_VERSION = 21;
+export const PLUS_TERMS_VERSION = 23;
 
 /** Published editions. Pre-release acceptance revisions are not editions. */
-export const PLUS_TERMS_EDITION = 12;
+export const PLUS_TERMS_EDITION = 13;
 export const PLUS_TERMS_FIRST_PUBLIC_REVISION = 7;
 
 /** The day this version took effect, as a calendar date. */
-export const PLUS_TERMS_EFFECTIVE = '2026-12-26';
+export const PLUS_TERMS_EFFECTIVE = '2026-12-30';
 
 /**
  * Days Plus keeps working without the server confirming the subscription: a
@@ -377,7 +409,7 @@ export const PLUS_TASTE_SECONDS = 10;
  * Exports and publishes together, per account per hour, refused attempts
  * included. The server's `member_share_refusal` counts them; keep in step.
  */
-export const PLUS_SHARES_PER_HOUR = 30;
+export const PLUS_SHARES_PER_HOUR = 100;
 
 /** Scenes one account may have published at once, enforced by the server. */
 export const PLUS_MAX_PUBLISHED_SCENES = 200;

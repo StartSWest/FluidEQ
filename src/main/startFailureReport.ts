@@ -142,7 +142,12 @@ const sendReport = async (cause: string, userDataDir: string) => {
     ...facts,
     description: `${PRODUCT_NAME} could not start: ${cause}`,
   });
-  clipboard.writeText(report);
+  // Before anything opens over it. Refused, the report still goes.
+  await clipboard
+    .writeText(report)
+    .catch((error: unknown) =>
+      log.warn('The report could not be copied', error),
+    );
   const opened = REPORT_EMAIL
     ? await openSupportEmail(buildMailtoUrl(report, appVersion()).url)
     : false;

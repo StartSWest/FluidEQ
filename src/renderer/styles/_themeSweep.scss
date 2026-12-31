@@ -11,28 +11,27 @@ $slide-slant: 15deg;
 // The edge across a picture `$wide` broad, and what it leaves behind it kept
 // where it is: the same undone, in the other order, so that at every moment the
 // two are nothing.
-@mixin slide-frames($name, $wide, $reach) {
+@mixin slide-frames($name, $wide, $reach, $slant: $slide-slant) {
   @keyframes #{$name}-edge {
     from {
       transform: translateX(calc((#{$wide} + #{$reach}) * var(--slide-from)))
-        skewX(-$slide-slant);
+        skewX(-$slant);
     }
 
     to {
       transform: translateX(calc(#{$reach} * var(--slide-from) * -1))
-        skewX(-$slide-slant);
+        skewX(-$slant);
     }
   }
 
   @keyframes #{$name}-comes {
     from {
-      transform: skewX($slide-slant)
+      transform: skewX($slant)
         translateX(calc((#{$wide} + #{$reach}) * var(--slide-from) * -1));
     }
 
     to {
-      transform: skewX($slide-slant)
-        translateX(calc(#{$reach} * var(--slide-from)));
+      transform: skewX($slant) translateX(calc(#{$reach} * var(--slide-from)));
     }
   }
 }

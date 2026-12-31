@@ -49,6 +49,17 @@ import { relayUncaughtErrors, type IWorkerScope } from '../graph/workerErrors';
  * drawings faster than it paints them, and four seconds of music left it half
  * a minute of them, a gigabyte held, and the whole window behind in the line
  * (2026-12-24).
+ *
+ * PUT AWAY, IT KEEPS ITS PICTURE AND NOTHING ELSE (`rest`). A window minimised
+ * or closed to the tray is there for hours, and every device of its theme went
+ * on holding what it draws with: its open pictures at four bytes a pixel, a
+ * ground as large as itself, its sheets, and a second thread with the theme's
+ * code. All of that is made again from what this thread was last told. The
+ * canvas is not let go: the frame Windows shows as the window comes back is
+ * the last one the page painted, before a line of the page has run, and a
+ * canvas whose thread had ended was a white hole in it (the scenes' own
+ * lesson, `useSceneRunner.ts`). So what is seen first is what was left, and
+ * the drawing made anew takes its place whole.
  */
 
 const scope = globalThis as unknown as {
@@ -80,7 +91,15 @@ let isWaiting = false;
 /** The screen has taken the last drawing: the next is not begun before. */
 let isTaken = true;
 let isShown = false;
-const sheet = createDeviceSheets();
+const sheets = createDeviceSheets();
+/** The ground was let go with a rest: the next drawing makes it again. */
+let isGroundGone = false;
+/**
+ * One more at each rest. A drawing waits for its pictures to open, and one
+ * begun before a rest is nobody's after it: painted all the same, it stood on
+ * the canvas over a ground that was gone. None can begin during one.
+ */
+let turns = 0;
 
 const paintOn = (
   target: OffscreenCanvasRenderingContext2D,
@@ -96,7 +115,7 @@ const paintOn = (
     height: target.canvas.height,
     nodes,
     pictures: open,
-    sheet,
+    sheet: sheets.sheet,
     names: under,
   });
 };
@@ -131,19 +150,21 @@ const show = async (answer: IDesignAnswer) => {
   if (!canvas || !context || !pictures) {
     return;
   }
+  const turn = turns;
   const { of, width, height, units } = drawing;
   const win = of?.win ?? '';
   const still = answer.still ?? onGround.still;
   // Unless it is the drawing that stands there already, at the same size.
   const isGroundOld =
     answer.still !== undefined &&
-    !(
-      still === onGround.still &&
-      win === onGround.win &&
-      width === onGround.width &&
-      height === onGround.height &&
-      units === onGround.units
-    );
+    (isGroundGone ||
+      !(
+        still === onGround.still &&
+        win === onGround.win &&
+        width === onGround.width &&
+        height === onGround.height &&
+        units === onGround.units
+      ));
   if (!isGroundOld && answer.live === onGround.live) {
     return;
   }
@@ -162,6 +183,9 @@ const show = async (answer: IDesignAnswer) => {
   const opening = pictures.bring(named);
   if (opening) {
     await opening;
+    if (turn !== turns) {
+      return;
+    }
   }
   const scale = width / units;
   [canvas, over?.canvas].forEach((one) => {
@@ -188,6 +212,7 @@ const show = async (answer: IDesignAnswer) => {
       on.drawImage(under, 0, 0, width, height);
     }
     names = paintOn(on, stillNodes, scale, pictures.open);
+    isGroundGone = false;
   }
   const top = over ?? context;
   top.reset();
@@ -204,6 +229,7 @@ const show = async (answer: IDesignAnswer) => {
 };
 
 const answered = async (answer: IDesignAnswer) => {
+  const turn = turns;
   let { failed } = answer;
   if (failed === undefined) {
     try {
@@ -211,6 +237,13 @@ const answered = async (answer: IDesignAnswer) => {
     } catch (error) {
       failed = error instanceof Error ? error.message : String(error);
     }
+  }
+  if (turn !== turns) {
+    // Its pictures came open after every one had been let go.
+    if (!design) {
+      pictures?.shed();
+    }
+    return;
   }
   isDrawing = false;
   if (failed !== undefined) {
@@ -224,6 +257,44 @@ const answered = async (answer: IDesignAnswer) => {
   if (isWaiting || isStillOld) {
     ask();
   }
+};
+
+/** Answers are taken from the design in use, and from no other. */
+const listenTo = (port: MessagePort) => {
+  design = port;
+  port.onmessage = (event: MessageEvent<IDesignAnswer>) => {
+    // One let go with a rest may have an answer on its way still.
+    if (design === port) {
+      answered(event.data);
+    }
+  };
+};
+
+/** The window is put away: all a drawing is made with, and never the canvas. */
+const rest = () => {
+  turns += 1;
+  design?.close();
+  design = undefined;
+  pictures?.shed();
+  sheets.shed();
+  if (ground) {
+    // Emptied by its size, at once: forgotten alone, it is held until this
+    // thread next clears up, and a thread with nothing to draw does not.
+    ground.width = 0;
+    ground.height = 0;
+    ground = undefined;
+  }
+  isGroundGone = true;
+  isDrawing = false;
+  isWaiting = false;
+};
+
+/** It is back: the whole drawing again, as this thread was last told it. */
+const wake = (port: MessagePort) => {
+  listenTo(port);
+  isDrawing = false;
+  isStillOld = true;
+  ask();
 };
 
 /** The sound heard here, while the page may be held (`soundLine.ts`). */
@@ -269,11 +340,10 @@ const hear = (port: MessagePort, ear: TDeviceEar) => {
 
 scope.onmessage = ({ data }) => {
   if (data.kind === 'open') {
-    ({ canvas, design } = data);
+    ({ canvas } = data);
     context = canvas.getContext('2d');
     over = data.over?.getContext('2d') ?? null;
-    design.onmessage = (event: MessageEvent<IDesignAnswer>) =>
-      answered(event.data);
+    listenTo(data.design);
     pictures = createDevicePictures(data.pictures);
     ask();
   } else if (data.kind === 'size') {
@@ -299,6 +369,10 @@ scope.onmessage = ({ data }) => {
     hearing?.stop();
     hearing = undefined;
     hearLine(undefined);
+  } else if (data.kind === 'rest') {
+    rest();
+  } else if (data.kind === 'wake') {
+    wake(data.design);
   } else {
     isTold = true;
     if (isAhead) {

@@ -33,7 +33,7 @@ import {
   type TExportOutcome,
   type TImportOutcome,
 } from '../../../main/ipc/memberSharing';
-import { SCENE_PACKS_STALE_AFTER_MS } from '../../../main/ipc/scenePacks';
+import { CATALOGUE_STALE_AFTER_MS } from '../../../main/scenePackCatalogue';
 import { writeStarterProject } from '../../../main/memberScenes/project';
 import {
   createMemberSceneStore,
@@ -456,7 +456,7 @@ describe('opening a scene file', () => {
   it('asks for the block list on its own clock, not the catalogue’s', () => {
     expect(BLOCK_LIST_STALE_AFTER_MS).toBeLessThanOrEqual(15 * 60 * 1000);
     expect(BLOCK_LIST_STALE_AFTER_MS * 4).toBeLessThan(
-      SCENE_PACKS_STALE_AFTER_MS,
+      CATALOGUE_STALE_AFTER_MS,
     );
   });
 
